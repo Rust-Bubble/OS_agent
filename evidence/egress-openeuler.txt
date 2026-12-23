@@ -1,0 +1,1 @@
+{"real_hook": "cgroup_skb/egress", "scope": "isolated-test-cgroup", "payload_bytes": 4096, "observed_bytes": 4544}

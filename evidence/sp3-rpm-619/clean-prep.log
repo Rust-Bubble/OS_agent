@@ -1,0 +1,146 @@
+[    2.597977][    T1] integrity: Unable to open file: /etc/keys/x509_ima.der (-2)
+[    2.598088][    T1] integrity: Unable to open file: /etc/keys/x509_evm.der (-2)
+NAME="openEuler"
+VERSION="24.03 (LTS-SP3)"
+ID="openEuler"
+VERSION_ID="24.03"
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+ANSI_COLOR="0;31"
+
+6.6.0-145.3.45.176.oe2403sp3.x86_64
+/rpms/sp3/acl-2.3.1-5.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/cpio-2.14-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/dbus-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/dbus-common-1.14.8-3.oe2403sp3.noarch.rpm: digests signatures OK
+/rpms/sp3/dbus-daemon-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/dbus-libs-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/dbus-tools-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/device-mapper-1.02.195-23.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/dracut-059-14.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/file-5.45-4.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/findutils-4.9.0-1.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/gettext-0.22-4.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/grub2-common-2.12-47.oe2403sp3.noarch.rpm: digests signatures OK
+/rpms/sp3/grub2-tools-2.12-47.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/grub2-tools-minimal-2.12-47.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/grubby-8.40-37.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/kmod-30-11.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/kmod-libs-30-11.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/libfdisk-2.39.1-31.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/libkcapi-1.4.0-8.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/libseccomp-2.5.4-5.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/libsemanage-3.5-7.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/libutempter-1.2.1-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/os-prober-1.81-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/shadow-4.14.3-8.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/shadow-subid-devel-4.14.3-8.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/systemd-255-50.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/systemd-udev-255-50.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/util-linux-2.39.1-31.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/xz-5.4.7-6.oe2403sp3.x86_64.rpm: digests signatures OK
+
+Installed:
+  acl-2.3.1-5.oe2403sp3.x86_64                                                  
+  cpio-2.14-3.oe2403sp3.x86_64                                                  
+  dbus-1:1.14.8-3.oe2403sp3.x86_64                                              
+  dbus-common-1:1.14.8-3.oe2403sp3.noarch                                       
+  dbus-daemon-1:1.14.8-3.oe2403sp3.x86_64                                       
+  dbus-libs-1:1.14.8-3.oe2403sp3.x86_64                                         
+  dbus-tools-1:1.14.8-3.oe2403sp3.x86_64                                        
+  device-mapper-8:1.02.195-23.oe2403sp3.x86_64                                  
+  dracut-059-14.oe2403sp3.x86_64                                                
+  file-5.45-4.oe2403sp3.x86_64                                                  
+  findutils-2:4.9.0-1.oe2403sp3.x86_64                                          
+  gettext-0.22-4.oe2403sp3.x86_64                                               
+  grub2-common-1:2.12-47.oe2403sp3.noarch                                       
+  grub2-tools-1:2.12-47.oe2403sp3.x86_64                                        
+  grub2-tools-minimal-1:2.12-47.oe2403sp3.x86_64                                
+  grubby-8.40-37.oe2403sp3.x86_64                                               
+  kmod-30-11.oe2403sp3.x86_64                                                   
+  kmod-libs-30-11.oe2403sp3.x86_64                                              
+  libfdisk-2.39.1-31.oe2403sp3.x86_64                                           
+  libkcapi-1.4.0-8.oe2403sp3.x86_64                                             
+  libseccomp-2.5.4-5.oe2403sp3.x86_64                                           
+  libsemanage-3.5-7.oe2403sp3.x86_64                                            
+  libutempter-1.2.1-3.oe2403sp3.x86_64                                          
+  os-prober-1.81-3.oe2403sp3.x86_64                                             
+  shadow-2:4.14.3-8.oe2403sp3.x86_64                                            
+  shadow-subid-devel-2:4.14.3-8.oe2403sp3.x86_64                                
+  systemd-255-50.oe2403sp3.x86_64                                               
+  systemd-udev-255-50.oe2403sp3.x86_64                                          
+  util-linux-2.39.1-31.oe2403sp3.x86_64                                         
+  xz-5.4.7-6.oe2403sp3.x86_64                                                   
+
+kmod-30-11.oe2403sp3.x86_64
+cpio-2.14-3.oe2403sp3.x86_64
+dracut-059-14.oe2403sp3.x86_64
+systemd-255-50.oe2403sp3.x86_64
++ cat /etc/os-release
+NAME="openEuler"
+VERSION="24.03 (LTS-SP3)"
+ID="openEuler"
+VERSION_ID="24.03"
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+ANSI_COLOR="0;31"
+
++ uname -r
+6.6.0-145.3.45.176.oe2403sp3.x86_64
++ ver=6.19.10-300.fc44.x86_64
+++ uname -r
++ '[' 6.6.0-145.3.45.176.oe2403sp3.x86_64 = 6.19.10-300.fc44.x86_64 ']'
++ cd /rpms/fedora
++ echo 'a69aebcfe61ed91a593926dd008a5178e0a84dff04b3700cf25b4d92032c4b6d  kernel-core-6.19.10-300.fc44.x86_64.rpm
+97c409946fa6eeaf5d026bdb214a709d40a7a9204a3efb38ff23a59f518239d3  kernel-modules-core-6.19.10-300.fc44.x86_64.rpm'
++ sha256sum -c -
+kernel-core-6.19.10-300.fc44.x86_64.rpm: OK
+kernel-modules-core-6.19.10-300.fc44.x86_64.rpm: OK
++ rpm -Kv ./kernel-core-6.19.10-300.fc44.x86_64.rpm ./kernel-modules-core-6.19.10-300.fc44.x86_64.rpm
+./kernel-core-6.19.10-300.fc44.x86_64.rpm:
+    Header V4 RSA/SHA256 Signature, key ID 6d9f90a6: OK
+    Header SHA256 digest: OK
+    Header SHA1 digest: OK
+    Payload SHA256 digest: OK
+    MD5 digest: OK
+./kernel-modules-core-6.19.10-300.fc44.x86_64.rpm:
+    Header V4 RSA/SHA256 Signature, key ID 6d9f90a6: OK
+    Header SHA256 digest: OK
+    Header SHA1 digest: OK
+    Payload SHA256 digest: OK
+    MD5 digest: OK
++ mkdir -p /boot
++ for f in /boot/vmlinuz-$ver /boot/config-$ver /lib/modules/$ver
++ test '!' -e /boot/vmlinuz-6.19.10-300.fc44.x86_64
++ for f in /boot/vmlinuz-$ver /boot/config-$ver /lib/modules/$ver
++ test '!' -e /boot/config-6.19.10-300.fc44.x86_64
++ for f in /boot/vmlinuz-$ver /boot/config-$ver /lib/modules/$ver
++ test '!' -e /lib/modules/6.19.10-300.fc44.x86_64
+++ mktemp -d /usr/lib/modules/.proj2.XXXXXX
++ staging=/usr/lib/modules/.proj2.q6OtUL
++ cd /usr/lib/modules/.proj2.q6OtUL
++ for f in /rpms/fedora/*.rpm
++ rpm2cpio /rpms/fedora/kernel-core-6.19.10-300.fc44.x86_64.rpm
++ cpio -id --quiet --no-absolute-filenames './lib/modules/6.19.10-300.fc44.x86_64/*'
++ for f in /rpms/fedora/*.rpm
++ rpm2cpio /rpms/fedora/kernel-modules-core-6.19.10-300.fc44.x86_64.rpm
++ cpio -id --quiet --no-absolute-filenames './lib/modules/6.19.10-300.fc44.x86_64/*'
++ test -s lib/modules/6.19.10-300.fc44.x86_64/vmlinuz
++ grep -qx CONFIG_SCHED_CLASS_EXT=y lib/modules/6.19.10-300.fc44.x86_64/config
++ mv lib/modules/6.19.10-300.fc44.x86_64 /usr/lib/modules/
++ install -m 0644 /lib/modules/6.19.10-300.fc44.x86_64/config /boot/config-6.19.10-300.fc44.x86_64
++ install -m 0600 /lib/modules/6.19.10-300.fc44.x86_64/vmlinuz /boot/vmlinuz-6.19.10-300.fc44.x86_64
++ cd /
++ rmdir /usr/lib/modules/.proj2.q6OtUL/lib/modules /usr/lib/modules/.proj2.q6OtUL/lib /usr/lib/modules/.proj2.q6OtUL
++ depmod -a 6.19.10-300.fc44.x86_64
++ sha256sum /boot/vmlinuz-6.19.10-300.fc44.x86_64
+4b37e4e542a62c580c751787848be6c99e6f908f6712c8c6da85516b8d541de2  /boot/vmlinuz-6.19.10-300.fc44.x86_64
++ ls -lh /lib/modules/6.19.10-300.fc44.x86_64/modules.dep /boot/
+-rw-r--r-- 1 root root 180K Dec 22 21:10 /lib/modules/6.19.10-300.fc44.x86_64/modules.dep
+
+/boot/:
+total 18M
+-rw-r--r-- 1 root root 291K Dec 22 21:09 config-6.19.10-300.fc44.x86_64
+drwxr-xr-x 3 root root 4.0K Dec 22 21:08 efi
+drwx------ 2 root root 4.0K Dec 21  2025 grub2
+-rw------- 1 root root  18M Dec 22 21:09 vmlinuz-6.19.10-300.fc44.x86_64
+PROJ2_VM_EXIT=0
+[  115.253138][  T380] reboot: Power down

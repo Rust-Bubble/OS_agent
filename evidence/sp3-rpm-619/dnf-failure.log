@@ -1,0 +1,111 @@
+[    2.673220][    T1] integrity: Unable to open file: /etc/keys/x509_ima.der (-2)
+ -22 install.log
+[    2.673352][    T1] integrity: Unable to open file: /etc/keys/x509_evm.der (-2)
++ cat /etc/os-release
+NAME="openEuler"
+VERSION="24.03 (LTS-SP3)"
+ID="openEuler"
+VERSION_ID="24.03"
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+ANSI_COLOR="0;31"
+
++ uname -r
+6.6.0-145.3.45.176.oe2403sp3.x86_64
++ ver=6.19.10-300.fc44.x86_64
+++ uname -r
++ '[' 6.6.0-145.3.45.176.oe2403sp3.x86_64 = 6.19.10-300.fc44.x86_64 ']'
++ rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-openEuler
++ rpm -K /rpms/sp3/acl-2.3.1-5.oe2403sp3.x86_64.rpm /rpms/sp3/cpio-2.14-3.oe2403sp3.x86_64.rpm /rpms/sp3/dbus-1.14.8-3.oe2403sp3.x86_64.rpm /rpms/sp3/dbus-common-1.14.8-3.oe2403sp3.noarch.rpm /rpms/sp3/dbus-daemon-1.14.8-3.oe2403sp3.x86_64.rpm /rpms/sp3/dbus-libs-1.14.8-3.oe2403sp3.x86_64.rpm /rpms/sp3/dbus-tools-1.14.8-3.oe2403sp3.x86_64.rpm /rpms/sp3/device-mapper-1.02.195-23.oe2403sp3.x86_64.rpm /rpms/sp3/dracut-059-14.oe2403sp3.x86_64.rpm /rpms/sp3/file-5.45-4.oe2403sp3.x86_64.rpm /rpms/sp3/findutils-4.9.0-1.oe2403sp3.x86_64.rpm /rpms/sp3/gettext-0.22-4.oe2403sp3.x86_64.rpm /rpms/sp3/grub2-common-2.12-47.oe2403sp3.noarch.rpm /rpms/sp3/grub2-tools-2.12-47.oe2403sp3.x86_64.rpm /rpms/sp3/grub2-tools-minimal-2.12-47.oe2403sp3.x86_64.rpm /rpms/sp3/grubby-8.40-37.oe2403sp3.x86_64.rpm /rpms/sp3/kmod-30-11.oe2403sp3.x86_64.rpm /rpms/sp3/kmod-libs-30-11.oe2403sp3.x86_64.rpm /rpms/sp3/libfdisk-2.39.1-31.oe2403sp3.x86_64.rpm /rpms/sp3/libkcapi-1.4.0-8.oe2403sp3.x86_64.rpm /rpms/sp3/libseccomp-2.5.4-5.oe2403sp3.x86_64.rpm /rpms/sp3/libsemanage-3.5-7.oe2403sp3.x86_64.rpm /rpms/sp3/libutempter-1.2.1-3.oe2403sp3.x86_64.rpm /rpms/sp3/os-prober-1.81-3.oe2403sp3.x86_64.rpm /rpms/sp3/shadow-4.14.3-8.oe2403sp3.x86_64.rpm /rpms/sp3/shadow-subid-devel-4.14.3-8.oe2403sp3.x86_64.rpm /rpms/sp3/systemd-255-50.oe2403sp3.x86_64.rpm /rpms/sp3/systemd-udev-255-50.oe2403sp3.x86_64.rpm /rpms/sp3/util-linux-2.39.1-31.oe2403sp3.x86_64.rpm /rpms/sp3/xz-5.4.7-6.oe2403sp3.x86_64.rpm
+/rpms/sp3/acl-2.3.1-5.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/cpio-2.14-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/dbus-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/dbus-common-1.14.8-3.oe2403sp3.noarch.rpm: digests signatures OK
+/rpms/sp3/dbus-daemon-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/dbus-libs-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/dbus-tools-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/device-mapper-1.02.195-23.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/dracut-059-14.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/file-5.45-4.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/findutils-4.9.0-1.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/gettext-0.22-4.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/grub2-common-2.12-47.oe2403sp3.noarch.rpm: digests signatures OK
+/rpms/sp3/grub2-tools-2.12-47.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/grub2-tools-minimal-2.12-47.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/grubby-8.40-37.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/kmod-30-11.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/kmod-libs-30-11.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/libfdisk-2.39.1-31.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/libkcapi-1.4.0-8.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/libseccomp-2.5.4-5.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/libsemanage-3.5-7.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/libutempter-1.2.1-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/os-prober-1.81-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/shadow-4.14.3-8.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/shadow-subid-devel-4.14.3-8.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/systemd-255-50.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/systemd-udev-255-50.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/util-linux-2.39.1-31.oe2403sp3.x86_64.rpm: digests signatures OK
+/rpms/sp3/xz-5.4.7-6.oe2403sp3.x86_64.rpm: digests signatures OK
++ dnf -q '--disablerepo=*' --setopt=localpkg_gpgcheck=1 --setopt=install_weak_deps=False -y install /rpms/sp3/acl-2.3.1-5.oe2403sp3.x86_64.rpm /rpms/sp3/cpio-2.14-3.oe2403sp3.x86_64.rpm /rpms/sp3/dbus-1.14.8-3.oe2403sp3.x86_64.rpm /rpms/sp3/dbus-common-1.14.8-3.oe2403sp3.noarch.rpm /rpms/sp3/dbus-daemon-1.14.8-3.oe2403sp3.x86_64.rpm /rpms/sp3/dbus-libs-1.14.8-3.oe2403sp3.x86_64.rpm /rpms/sp3/dbus-tools-1.14.8-3.oe2403sp3.x86_64.rpm /rpms/sp3/device-mapper-1.02.195-23.oe2403sp3.x86_64.rpm /rpms/sp3/dracut-059-14.oe2403sp3.x86_64.rpm /rpms/sp3/file-5.45-4.oe2403sp3.x86_64.rpm /rpms/sp3/findutils-4.9.0-1.oe2403sp3.x86_64.rpm /rpms/sp3/gettext-0.22-4.oe2403sp3.x86_64.rpm /rpms/sp3/grub2-common-2.12-47.oe2403sp3.noarch.rpm /rpms/sp3/grub2-tools-2.12-47.oe2403sp3.x86_64.rpm /rpms/sp3/grub2-tools-minimal-2.12-47.oe2403sp3.x86_64.rpm /rpms/sp3/grubby-8.40-37.oe2403sp3.x86_64.rpm /rpms/sp3/kmod-30-11.oe2403sp3.x86_64.rpm /rpms/sp3/kmod-libs-30-11.oe2403sp3.x86_64.rpm /rpms/sp3/libfdisk-2.39.1-31.oe2403sp3.x86_64.rpm /rpms/sp3/libkcapi-1.4.0-8.oe2403sp3.x86_64.rpm /rpms/sp3/libseccomp-2.5.4-5.oe2403sp3.x86_64.rpm /rpms/sp3/libsemanage-3.5-7.oe2403sp3.x86_64.rpm /rpms/sp3/libutempter-1.2.1-3.oe2403sp3.x86_64.rpm /rpms/sp3/os-prober-1.81-3.oe2403sp3.x86_64.rpm /rpms/sp3/shadow-4.14.3-8.oe2403sp3.x86_64.rpm /rpms/sp3/shadow-subid-devel-4.14.3-8.oe2403sp3.x86_64.rpm /rpms/sp3/systemd-255-50.oe2403sp3.x86_64.rpm /rpms/sp3/systemd-udev-255-50.oe2403sp3.x86_64.rpm /rpms/sp3/util-linux-2.39.1-31.oe2403sp3.x86_64.rpm /rpms/sp3/xz-5.4.7-6.oe2403sp3.x86_64.rpm
+
+Installed:
+  acl-2.3.1-5.oe2403sp3.x86_64                                                  
+  cpio-2.14-3.oe2403sp3.x86_64                                                  
+  dbus-1:1.14.8-3.oe2403sp3.x86_64                                              
+  dbus-common-1:1.14.8-3.oe2403sp3.noarch                                       
+  dbus-daemon-1:1.14.8-3.oe2403sp3.x86_64                                       
+  dbus-libs-1:1.14.8-3.oe2403sp3.x86_64                                         
+  dbus-tools-1:1.14.8-3.oe2403sp3.x86_64                                        
+  device-mapper-8:1.02.195-23.oe2403sp3.x86_64                                  
+  dracut-059-14.oe2403sp3.x86_64                                                
+  file-5.45-4.oe2403sp3.x86_64                                                  
+  findutils-2:4.9.0-1.oe2403sp3.x86_64                                          
+  gettext-0.22-4.oe2403sp3.x86_64                                               
+  grub2-common-1:2.12-47.oe2403sp3.noarch                                       
+  grub2-tools-1:2.12-47.oe2403sp3.x86_64                                        
+  grub2-tools-minimal-1:2.12-47.oe2403sp3.x86_64                                
+  grubby-8.40-37.oe2403sp3.x86_64                                               
+  kmod-30-11.oe2403sp3.x86_64                                                   
+  kmod-libs-30-11.oe2403sp3.x86_64                                              
+  libfdisk-2.39.1-31.oe2403sp3.x86_64                                           
+  libkcapi-1.4.0-8.oe2403sp3.x86_64                                             
+  libseccomp-2.5.4-5.oe2403sp3.x86_64                                           
+  libsemanage-3.5-7.oe2403sp3.x86_64                                            
+  libutempter-1.2.1-3.oe2403sp3.x86_64                                          
+  os-prober-1.81-3.oe2403sp3.x86_64                                             
+  shadow-2:4.14.3-8.oe2403sp3.x86_64                                            
+  shadow-subid-devel-2:4.14.3-8.oe2403sp3.x86_64                                
+  systemd-255-50.oe2403sp3.x86_64                                               
+  systemd-udev-255-50.oe2403sp3.x86_64                                          
+  util-linux-2.39.1-31.oe2403sp3.x86_64                                         
+  xz-5.4.7-6.oe2403sp3.x86_64                                                   
+
++ rpm -q systemd dracut kmod grubby
+systemd-255-50.oe2403sp3.x86_64
+dracut-059-14.oe2403sp3.x86_64
+kmod-30-11.oe2403sp3.x86_64
+grubby-8.40-37.oe2403sp3.x86_64
++ rpm --import /rpms/fedora/fedora44.asc
++ rpm -Kv /rpms/fedora/kernel-core-6.19.10-300.fc44.x86_64.rpm /rpms/fedora/kernel-modules-core-6.19.10-300.fc44.x86_64.rpm
+/rpms/fedora/kernel-core-6.19.10-300.fc44.x86_64.rpm:
+    Header V4 RSA/SHA256 Signature, key ID 6d9f90a6: OK
+    Header SHA256 digest: OK
+    Header SHA1 digest: OK
+    Payload SHA256 digest: OK
+    MD5 digest: OK
+/rpms/fedora/kernel-modules-core-6.19.10-300.fc44.x86_64.rpm:
+    Header V4 RSA/SHA256 Signature, key ID 6d9f90a6: OK
+    Header SHA256 digest: OK
+    Header SHA1 digest: OK
+    Payload SHA256 digest: OK
+    MD5 digest: OK
++ dnf '--disablerepo=*' --setopt=localpkg_gpgcheck=1 --setopt=install_weak_deps=False -y install /rpms/fedora/kernel-core-6.19.10-300.fc44.x86_64.rpm /rpms/fedora/kernel-modules-core-6.19.10-300.fc44.x86_64.rpm
+Error: 
+ Problem 1: conflicting requests
+  - nothing provides /usr/bin/kernel-install needed by kernel-core-6.19.10-300.fc44.x86_64 from @commandline
+ Problem 2: package kernel-modules-core-6.19.10-300.fc44.x86_64 from @commandline requires kernel-uname-r = 6.19.10-300.fc44.x86_64, but none of the providers can be installed
+  - conflicting requests
+  - nothing provides /usr/bin/kernel-install needed by kernel-core-6.19.10-300.fc44.x86_64 from @commandline
+(try to add '--skip-broken' to skip uninstallable packages or '--nobest' to use not only best candidate packages)
+PROJ2_VM_EXIT=1
+[   61.989266][  T360] reboot: Power down

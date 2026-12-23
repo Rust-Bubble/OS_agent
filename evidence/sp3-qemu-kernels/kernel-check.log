@@ -1,0 +1,16 @@
+5171c66c7a65b03001b96e4998a802fcc90e677347f3ae3e9e6c92df43bdb999  kernel-6.6.0-145.3.45.176.oe2403sp3.x86_64.rpm
+/kernel.rpm: digests signatures OK
+total 22M
+-rw-r--r-- 1 root root 236K Dec 15 20:59 config-6.6.0-145.3.45.176.oe2403sp3.x86_64
+-rw-r--r-- 1 root root 317K Dec 15 20:59 symvers-6.6.0-145.3.45.176.oe2403sp3.x86_64.gz
+-rw-r--r-- 1 root root 6.9M Dec 15 20:59 System.map-6.6.0-145.3.45.176.oe2403sp3.x86_64
+-rw-r--r-- 1 root root  14M Dec 15 20:59 vmlinuz-6.6.0-145.3.45.176.oe2403sp3.x86_64
+CONFIG_BPF_SYSCALL=y
+CONFIG_BPF_JIT=y
+# CONFIG_SCHED_CLASS_EXT is not set
+CONFIG_PSI=y
+CONFIG_VIRTIO_BLK=m
+CONFIG_VIRTIO_PCI=y
+CONFIG_EXT4_FS=m
+CONFIG_DEBUG_INFO_BTF=y
+CONFIG_BPF_EVENTS=y

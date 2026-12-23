@@ -1,0 +1,120 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1,0x1)/Ata(Primary,Master,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1,0x1)/Ata(Primary,Master,0x0)
+[H[J[1;1H[?25l[m[H[J[1;1H[2;30HGNU GRUB  version 2.12
+
+[m[4;2H+----------------------------------------------------------------------------+[5;2H|[5;79H|[6;2H|[6;79H|[7;2H|[7;79H|[8;2H|[8;79H|[9;2H|[9;79H|[10;2H|[10;79H|[11;2H|[11;79H|[12;2H|[12;79H|[13;2H|[13;79H|[14;2H|[14;79H|[15;2H|[15;79H|[16;2H|[16;79H|[17;2H+----------------------------------------------------------------------------+[m[18;2H[19;2H[m     Use the ^ and v keys to select which entry is highlighted.          
+      Press enter to boot the selected OS, `e' to edit the commands       
+      before booting or `c' for a command-line.                           [5;80H [7m[5;3H*SP3 with Fedora RPM 6.19.10                                                [m[5;78H[m[m[6;3H                                                                            [m[6;78H[m[m[7;3H                                                                            [m[7;78H[m[m[8;3H                                                                            [m[8;78H[m[m[9;3H                                                                            [m[9;78H[m[m[10;3H                                                                            [m[10;78H[m[m[11;3H                                                                            [m[11;78H[m[m[12;3H                                                                            [m[12;78H[m[m[13;3H                                                                            [m[13;78H[m[m[14;3H                                                                            [m[14;78H[m[m[15;3H                                                                            [m[15;78H[m[m[16;3H                                                                            [m[16;78H[m[16;80H [5;78H[22;1H   The highlighted entry will be executed automatically in 1s.                 [5;78H[22;1H   The highlighted entry will be executed automatically in 0s.                 [5;78H[?25h[H[J[1;1H[H[J[1;1HGRUB found RPM kernel on hd1
+NAME="openEuler"
+VERSION="24.03 (LTS-SP3)"
+ID="openEuler"
+VERSION_ID="24.03"
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+ANSI_COLOR="0;31"
+
+6.19.10-300.fc44.x86_64
+4b37e4e542a62c580c751787848be6c99e6f908f6712c8c6da85516b8d541de2  /boot/vmlinuz-6.19.10-300.fc44.x86_64
+CONFIG_SCHED_CLASS_EXT=y
+CONFIG_DEBUG_INFO_BTF=y
+virtio_net 131072 0 - Live 0xffffffffc0403000
+net_failover 24576 1 virtio_net, Live 0xffffffffc0401000
++ cat /etc/os-release
+NAME="openEuler"
+VERSION="24.03 (LTS-SP3)"
+ID="openEuler"
+VERSION_ID="24.03"
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+ANSI_COLOR="0;31"
+
++ uname -r
+6.19.10-300.fc44.x86_64
++ cat /proc/sys/kernel/random/boot_id
+c8d2baba-1195-4d40-8208-c641c2671f0c
++ cat /sys/kernel/sched_ext/state
+disabled
++ sha256sum --quiet -c /unit.sha256
++ make -sB -C extensions matrix
++ sha256sum extensions/oe_latency.bpf.o extensions/oe_long_preempt.bpf.o extensions/oe_resident.bpf.o extensions/oe_service.bpf.o extensions/oe_short_head.bpf.o extensions/oe_throughput.bpf.o extensions/oe-scx
+603ccd62977db1d3604a39e9a11c2894fb488fa0fae95150cc0d6bf1dcc5566d  extensions/oe_latency.bpf.o
+198c49f8a2e1ced51b59c129747e25268df96a037ae3acb3a87e31e5cace72d2  extensions/oe_long_preempt.bpf.o
+d711423dd441775331d61e92052ca0d9d5a574e92d9b197280278922cd7c636d  extensions/oe_resident.bpf.o
+61e6751b3e625cdc3157a0a4a3b635dc9d3caa4c1695ef355a595c36ad313b7a  extensions/oe_service.bpf.o
+eef583de379e3b1cc90c536903a4c908d002b97b634d97bd70f5fa9608bd1661  extensions/oe_short_head.bpf.o
+4ebaf013414462984aedd911de8b953b3e8d8291d873e871354a85a341f44708  extensions/oe_throughput.bpf.o
+1479d1c3ac6db41e0a50d27db7af043c01d162c8abf1a3cd58d75e73db7e9d3a  extensions/oe-scx
++ python3 experiments/accept_sp3.py --config configs/partial.json --functional-only --execute --seconds 2 --repeat 1 --cpus 0,1 --out /results/accept
+{
+  "checks": {
+    "openEuler_24.03_SP3": true,
+    "kernel_scx_idle": true,
+    "btf": true,
+    "psi": true,
+    "root_for_acceptance": true,
+    "outside_container": true,
+    "executable_throughput": true,
+    "object_throughput": true,
+    "executable_latency": true,
+    "object_latency": true
+  },
+  "environment": {
+    "kernel": "6.19.10-300.fc44.x86_64",
+    "os_release": "NAME=\"openEuler\"\nVERSION=\"24.03 (LTS-SP3)\"\nID=\"openEuler\"\nVERSION_ID=\"24.03\"\nPRETTY_NAME=\"openEuler 24.03 (LTS-SP3)\"\nANSI_COLOR=\"0;31\"",
+    "python": "3.11.6",
+    "uid": 0,
+    "sched_ext_state": "disabled",
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": null,
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    },
+    "container_marker": false
+  },
+  "executables": {
+    "throughput": {
+      "path": "/proj2/extensions/oe-scx",
+      "sha256": "1479d1c3ac6db41e0a50d27db7af043c01d162c8abf1a3cd58d75e73db7e9d3a",
+      "bpf_sha256": "4ebaf013414462984aedd911de8b953b3e8d8291d873e871354a85a341f44708"
+    },
+    "latency": {
+      "path": "/proj2/extensions/oe-scx",
+      "sha256": "1479d1c3ac6db41e0a50d27db7af043c01d162c8abf1a3cd58d75e73db7e9d3a",
+      "bpf_sha256": "603ccd62977db1d3604a39e9a11c2894fb488fa0fae95150cc0d6bf1dcc5566d"
+    }
+  },
+  "functional_only": true
+}
+finished: /results/accept/comparison
++ cat /results/accept/comparison/raw.csv
+backend,repeat,scenario,arm,blocks_per_s,p99_ms,timer_samples,switches,observed_profiles,worker_ops
+scx,0,compute,adaptive,2497.675281391232,,0,1,"default,throughput",oe_throughput
+scx,0,mixed,default,2314.5310780237555,3.5745119992185437,399,0,default,
+scx,0,mixed,latency,2300.3971257216376,27.709348998996575,399,0,latency,oe_latency
+scx,0,mixed,adaptive,2159.887764408047,1.4425009995946425,399,1,"default,latency",oe_latency
+scx,0,compute,latency,2347.713352546173,,0,0,latency,oe_latency
+scx,0,mixed,throughput,2349.6967386529477,7.241258001684514,400,0,throughput,oe_throughput
+scx,0,compute,default,2468.3931785849686,,0,0,default,
+scx,0,compute,throughput,2594.136817042331,,0,0,throughput,oe_throughput
++ cat /sys/kernel/sched_ext/state
+disabled
++ redis-server --version
+Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6
++ python3 experiments/redis_interference.py --arm guarded --rate 200 --phase-seconds 4 --cpu 0 --client-cpu 1 --control-cpu 2 --period-us 10000 --blocks 1 --batch-floor 100 --out /results/redis
+guarded 6.329365 990.5490969848943
++ python3 experiments/check_interference.py /results/redis
+{"usage": {"controller_cpu_pct": 39.23286043628654, "loader_cpu_pct": 1.2613378574958374, "combined_cpu_pct": 40.49419829378238, "controller_peak_kib": 25912, "loader_peak_kib": 16616}, "outside_starts": 1, "activation_ms": [], "run": "redis", "arm": "guarded", "requests": 2400, "p99_ms": 6.329365, "missed": [4, 4, 4], "late": [100, 99, 99], "below_floor": 0, "blocks_per_s": 990.5490969848943, "switches": [["latency", 229.845287]], "periodic_blocks": 400, "counters": {"service_wakes": 2416, "other_wakes": 395, "service_preempts": 2374, "other_preempts": 0}, "episodes": [{"start_ms": 4007.762853, "end_ms": 7992.073682, "blocks": 400}], "proxy_p99_ms": null, "residual_p99_ms": null, "start_ms": 4007.762853, "end_ms": 7992.073682}
+{"arm": "guarded", "runs": 1, "requests": 2400, "median_usage": {"controller_cpu_pct": 39.23286043628654, "loader_cpu_pct": 1.2613378574958374, "combined_cpu_pct": 40.49419829378238, "controller_peak_kib": 25912, "loader_peak_kib": 16616}, "outside_starts": 1, "median_p99_ms": 6.329365, "median_blocks_per_s": 990.5490969848943, "missed": 12, "late": 298, "below_floor": 0, "service_preempts": 2374, "other_preempts": 0}
++ cat /sys/kernel/sched_ext/state
+disabled
++ python3 -m unittest discover -s tests -q
+----------------------------------------------------------------------
+Ran 82 tests in 14.096s
+
+OK
+PROJ2_VM_EXIT=0
+[  131.571006] reboot: Power down

@@ -1,0 +1,80 @@
+{
+  "args": {
+    "arm": "rules",
+    "out": "/opt/proj2/cross-app-v1/http-2.5-rules-20102",
+    "seed": 20102,
+    "service": "http",
+    "transfer": null,
+    "feedback_memory": null,
+    "target_ms": 2.5,
+    "min_progress": 13500,
+    "cpu": 0,
+    "client_cpu": 2,
+    "rate": 3500,
+    "sample_hz": 5,
+    "workers": 2,
+    "redis_server": "redis-server",
+    "phase_seconds": 4,
+    "seconds": 12,
+    "warmup": 2,
+    "proxy_us": null,
+    "episodes": [
+      {
+        "offset_us": 1272321,
+        "period_us": 6500,
+        "blocks": 29,
+        "bursts": 179
+      },
+      {
+        "offset_us": 5194350,
+        "period_us": 6500,
+        "blocks": 32,
+        "bursts": 208
+      },
+      {
+        "offset_us": 9318694,
+        "period_us": 4500,
+        "blocks": 18,
+        "bursts": 406
+      }
+    ]
+  },
+  "environment": {
+    "kernel": "7.0.0-44-generic",
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "python": "3.12.3",
+    "uid": 0,
+    "sched_ext_state": "disabled",
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": null,
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    }
+  },
+  "cmd": [
+    "/usr/bin/python3",
+    "-m",
+    "oeagent",
+    "run",
+    "--offline",
+    "--backend",
+    "scx",
+    "--config",
+    "/opt/proj2/os/configs/partial.json",
+    "--cpus",
+    "0",
+    "--cgroup",
+    "/sys/fs/cgroup/oeagent-bench-y1hv7dx2",
+    "--interval",
+    ".1",
+    "--samples",
+    "0"
+  ],
+  "cgroup_inode": 107357
+}

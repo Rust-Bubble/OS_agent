@@ -1,0 +1,44 @@
+START c-observe-20202
+feedback 133.557192 11347.621874001421
+OK c-observe-20202
+START c-protect-20202
+feedback 18.722879 11167.793144359943
+OK c-protect-20202
+START d-protect-20202
+feedback 27.819951 11132.870730671511
+OK d-protect-20202
+START d-observe-20202
+feedback 3.777244 11349.699012482946
+OK d-observe-20202
+START repeat-protect-20301
+feedback 86.739943 11458.280767637336
+OK repeat-protect-20301
+START repeat-observe-20301
+feedback 0.838495 11055.182587627365
+OK repeat-observe-20301
+START repeat-observe-20304
+feedback 0.567173 11336.294240357018
+OK repeat-observe-20304
+START repeat-protect-20304
+feedback 0.632968 11236.431927822643
+OK repeat-protect-20304
+oeagent/__main__.py: OK
+oeagent/feedback.py: OK
+oeagent/transfer.py: OK
+oeagent/experience.py: OK
+oeagent/core.py: OK
+oeagent/linux.py: OK
+oeagent/workloads.py: OK
+oeagent/scx.py: OK
+experiments/application_feedback.py: OK
+experiments/http_service.py: OK
+experiments/benchmark.py: OK
+experiments/redis_load.py: OK
+experiments/redis_interference.py: OK
+experiments/redis_schedule.py: OK
+configs/partial.json: OK
+extensions/oe-scx: OK
+extensions/oe_throughput.bpf.o: OK
+extensions/oe_latency.bpf.o: OK
+../cross-app-v1/redis.json: OK
+DONE

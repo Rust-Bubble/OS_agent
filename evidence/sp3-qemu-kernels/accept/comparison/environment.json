@@ -1,0 +1,70 @@
+{
+  "environment": {
+    "kernel": "7.0.0-44-generic",
+    "os_release": "NAME=\"openEuler\"\nVERSION=\"24.03 (LTS-SP3)\"\nID=\"openEuler\"\nVERSION_ID=\"24.03\"\nPRETTY_NAME=\"openEuler 24.03 (LTS-SP3)\"\nANSI_COLOR=\"0;31\"",
+    "python": "3.11.6",
+    "uid": 0,
+    "sched_ext_state": "disabled",
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": null,
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    }
+  },
+  "config": {
+    "thresholds": {
+      "busy": 0.7,
+      "pressure": 0.12,
+      "wake_ms": 2.0,
+      "egress_bps": 131072
+    },
+    "stable_samples": 2,
+    "benchmark_interval_s": 0.1,
+    "cooldown_s": 1.0,
+    "profiles": {
+      "throughput": {
+        "argv": [
+          "../extensions/oe-scx",
+          "throughput"
+        ],
+        "ops": "oe_throughput",
+        "scope": "partial"
+      },
+      "latency": {
+        "argv": [
+          "../extensions/oe-scx",
+          "latency"
+        ],
+        "ops": "oe_latency",
+        "scope": "partial"
+      }
+    },
+    "weights": {
+      "throughput": 125,
+      "latency": 200
+    }
+  },
+  "config_sha256": "b35c952359725ea10866b530d429ae0d313fac01e4cd4eba92217843858c1ad7",
+  "args": {
+    "functional_only": true,
+    "backend": "scx",
+    "out": "/results/accept/comparison",
+    "cpus": "0,1",
+    "seconds": 2.0,
+    "repeat": 1,
+    "workers": 3,
+    "seed": 42,
+    "config": "/proj2/configs/partial.json"
+  },
+  "cpus": [
+    0,
+    1
+  ],
+  "performance_evidence": false
+}

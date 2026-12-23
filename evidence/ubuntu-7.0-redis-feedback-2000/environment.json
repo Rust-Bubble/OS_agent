@@ -1,0 +1,86 @@
+{
+  "args": {
+    "calibration": "../results/redis-matrix-5x6",
+    "out": "../results/redis-feedback-2000",
+    "targets": [
+      2.5,
+      1.0,
+      2.5
+    ],
+    "phase_seconds": 8,
+    "rate": 2000,
+    "redis_server": "redis-server",
+    "cpu": 0,
+    "client_cpu": 2,
+    "control_cpu": 3,
+    "workers": 2,
+    "warmup": 2,
+    "seconds": 24
+  },
+  "environment": {
+    "kernel": "7.0.0-44-generic",
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "python": "3.12.3",
+    "uid": 0,
+    "sched_ext_state": "disabled",
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": null,
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    }
+  },
+  "config": {
+    "thresholds": {
+      "busy": 0.7,
+      "pressure": 0.12,
+      "wake_ms": 2.0,
+      "egress_bps": 131072
+    },
+    "stable_samples": 2,
+    "benchmark_interval_s": 0.1,
+    "cooldown_s": 1.0,
+    "profiles": {
+      "throughput": {
+        "argv": [
+          "/opt/proj2/os/extensions/oe-scx",
+          "short_head"
+        ],
+        "ops": "oe_short_head",
+        "scope": "partial"
+      },
+      "latency": {
+        "argv": [
+          "/opt/proj2/os/extensions/oe-scx",
+          "latency"
+        ],
+        "ops": "oe_latency",
+        "scope": "partial"
+      }
+    },
+    "weights": {
+      "throughput": 125,
+      "latency": 200
+    }
+  },
+  "initial": "throughput",
+  "reason": "best measured batch rate within latency target",
+  "measurements": [
+    {
+      "profile": "throughput",
+      "worst_p99_ms": 2.035762,
+      "median_blocks_per_s": 16422.90148219026
+    },
+    {
+      "profile": "latency",
+      "worst_p99_ms": 0.244433,
+      "median_blocks_per_s": 15952.985699670522
+    }
+  ],
+  "redis": "Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6"
+}

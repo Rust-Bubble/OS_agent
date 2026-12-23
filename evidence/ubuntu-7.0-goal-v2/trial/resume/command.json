@@ -1,0 +1,1 @@
+["/usr/bin/python3", "-B", "-m", "oeagent", "goal", "--offline", "--cgroup", "/sys/fs/cgroup/oeagent-bench-xftl7abb", "--target-ms", "10", "--min-progress", "1000000000", "--interval", ".1", "--samples", "13", "--reports-dir", "/opt/proj2/goal-v2/accept/trial/resume", "--apply", "--feedback-memory", "/opt/proj2/goal-v2/accept/trial/resume/memory.json"]

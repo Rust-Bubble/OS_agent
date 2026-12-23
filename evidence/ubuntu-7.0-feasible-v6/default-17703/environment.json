@@ -1,0 +1,78 @@
+{
+  "args": {
+    "out": "/opt/proj2/feasible-v6/default-17703",
+    "arm": "default",
+    "seed": 17703,
+    "proxy_us": null,
+    "proxy_cpu": 1,
+    "target_ms": 2.5,
+    "batch_floor": 12500.0,
+    "sample_hz": 50,
+    "rate": 3500,
+    "phase_seconds": 4,
+    "period_us": 4000,
+    "blocks": 20,
+    "redis_server": "redis-server",
+    "cpu": 0,
+    "client_cpu": 2,
+    "control_cpu": 3,
+    "seconds": 12,
+    "warmup": 2,
+    "workers": 2,
+    "episodes": [
+      {
+        "offset_us": 875660,
+        "period_us": 4500,
+        "blocks": 20,
+        "bursts": 418
+      },
+      {
+        "offset_us": 5044267,
+        "period_us": 4500,
+        "blocks": 20,
+        "bursts": 335
+      },
+      {
+        "offset_us": 9254726,
+        "period_us": 4500,
+        "blocks": 22,
+        "bursts": 231
+      }
+    ]
+  },
+  "environment": {
+    "kernel": "7.0.0-44-generic",
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "python": "3.12.3",
+    "uid": 0,
+    "sched_ext_state": "disabled",
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": null,
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    }
+  },
+  "redis": "Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6",
+  "sha256": {
+    "experiments/redis_proxy.py": "3d39fcb52e7863671757b6c9b1606c44faa1f432d76669cdf92dec4c1d826b8a",
+    "experiments/redis_schedule.py": "dd50d5c03fa9830f82f4bed571d1276f3a652e67da59aa3049d42425d7b81eba",
+    "experiments/redis_interference.py": "8e095fa6e3369cd2572f16dc3240f9f04f4f00f8060e10dcb6a1d82b246a88b0",
+    "experiments/redis_load.py": "8443dc6c0ee5c6613ef1db6225b236dc1fad6575c00a2ff389e593ab43186c2c",
+    "oeagent/scx.py": "67bbf201c61a67e33a2fc9e6ecbb7b3f46bf9747923ba02a4fe7ecfe7bf78234",
+    "oeagent/core.py": "b398bbfea1921d99fd987604a822c95c8b69153a91bf46da6a87f6ea293b8af9",
+    "oeagent/service.py": "9118e0ad897469266fd141346c636d1b48ee10ac78af2bf5ae3c439bd38dcc87",
+    "extensions/oe_scx.bpf.c": "5f40d1a2a4bb1046dc718e0c18dfb20fc9479285ca0d9e071528b03cab8b3914",
+    "extensions/oe_scx.c": "504110e4ef1a4ac568b749e64930e00aceb646484d3ec673f5f0948bbb765b3f",
+    "extensions/oe_service.bpf.c": "be4b8ec5acdab2c95fa83ddf330e6e9281951861613b5e6cbc79f9fdf0af0220",
+    "extensions/oe-scx": "ce4d92df8265a1df9661e6f17a2fead4386fd64b48c5aed079716b3a39e16880",
+    "extensions/oe_service.bpf.o": "a95adef9e8cb5ad8bffeae27b7bd695dab8c4416600c50f7e25b7dc8f6bc3c36",
+    "extensions/Makefile": "bc11c85a244a1e0c22221d28e0d254807d0ee24a9d233024cbd48b274558b368",
+    "configs/partial.json": "b35c952359725ea10866b530d429ae0d313fac01e4cd4eba92217843858c1ad7"
+  }
+}

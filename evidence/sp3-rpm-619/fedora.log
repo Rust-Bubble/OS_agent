@@ -1,0 +1,60 @@
+a69aebcfe61ed91a593926dd008a5178e0a84dff04b3700cf25b4d92032c4b6d  kernel-core-6.19.10-300.fc44.x86_64.rpm
+93642aec521a1e5e96dd715f7ae0ec0850ebc9de09a94ce03cae5263f26cc18a  fedora44.asc
+/kernel.rpm:
+    Header V4 RSA/SHA256 Signature, key ID 6d9f90a6: OK
+    Header SHA256 digest: OK
+    Header SHA1 digest: OK
+    Payload SHA256 digest: OK
+    MD5 digest: OK
+((linux-firmware >= 20150904-56.git6ebf5d57) if linux-firmware)
+/bin/sh
+/bin/sh
+/bin/sh
+/usr/bin/kernel-install
+coreutils
+dracut >= 027
+kernel-modules-core-uname-r = 6.19.10-300.fc44.x86_64
+rpmlib(CompressedFileNames) <= 3.0.4-1
+rpmlib(FileDigests) <= 4.6.0-1
+rpmlib(PayloadFilesHavePrefix) <= 4.0-1
+rpmlib(PayloadIsXz) <= 5.2-1
+rpmlib(RichDependencies) <= 4.12.0-1
+systemd >= 200
+systemd >= 203-2
+postinstall scriptlet (using /bin/sh):
+
+mkdir -p /var/lib/rpm-state/kernel
+touch /var/lib/rpm-state/kernel/installing_core_6.19.10-300.fc44.x86_64
+preuninstall scriptlet (using /bin/sh):
+entry_type=""
+ 
+/bin/kernel-install --help|grep -q -- '--entry-type=' &&
+    entry_type="--entry-type type1" 
+
+/bin/kernel-install remove 6.19.10-300.fc44.x86_64 $entry_type || exit $?
+if [ -x /usr/bin/weak-modules ]
+then
+    /usr/bin/weak-modules --remove-kernel 6.19.10-300.fc44.x86_64 || exit $?
+fi
+posttrans scriptlet (using /bin/sh):
+rm -f /var/lib/rpm-state/kernel/installing_core_6.19.10-300.fc44.x86_64
+/bin/kernel-install add 6.19.10-300.fc44.x86_64 /lib/modules/6.19.10-300.fc44.x86_64/vmlinuz || exit $?
+if [[ ! -e "/boot/symvers-6.19.10-300.fc44.x86_64.xz" ]]; then
+    cp "/lib/modules/6.19.10-300.fc44.x86_64/symvers.xz" "/boot/symvers-6.19.10-300.fc44.x86_64.xz"
+    if command -v restorecon &>/dev/null; then
+        restorecon "/boot/symvers-6.19.10-300.fc44.x86_64.xz"
+    fi
+fi
+/boot/config-6.19.10-300.fc44.x86_64
+/boot/vmlinuz-6.19.10-300.fc44.x86_64
+/lib/modules/6.19.10-300.fc44.x86_64/config
+/lib/modules/6.19.10-300.fc44.x86_64/vmlinuz
+kernel-core-6.19.10-300.fc44.x86_64.rpm-extract/lib/modules/6.19.10-300.fc44.x86_64/config:CONFIG_BPF_SYSCALL=y
+kernel-core-6.19.10-300.fc44.x86_64.rpm-extract/lib/modules/6.19.10-300.fc44.x86_64/config:CONFIG_BPF_JIT=y
+kernel-core-6.19.10-300.fc44.x86_64.rpm-extract/lib/modules/6.19.10-300.fc44.x86_64/config:CONFIG_SCHED_CLASS_EXT=y
+kernel-core-6.19.10-300.fc44.x86_64.rpm-extract/lib/modules/6.19.10-300.fc44.x86_64/config:CONFIG_PSI=y
+kernel-core-6.19.10-300.fc44.x86_64.rpm-extract/lib/modules/6.19.10-300.fc44.x86_64/config:CONFIG_VIRTIO_BLK=y
+kernel-core-6.19.10-300.fc44.x86_64.rpm-extract/lib/modules/6.19.10-300.fc44.x86_64/config:CONFIG_VIRTIO_PCI=y
+kernel-core-6.19.10-300.fc44.x86_64.rpm-extract/lib/modules/6.19.10-300.fc44.x86_64/config:CONFIG_EXT4_FS=y
+kernel-core-6.19.10-300.fc44.x86_64.rpm-extract/lib/modules/6.19.10-300.fc44.x86_64/config:CONFIG_DEBUG_INFO_BTF=y
+kernel-core-6.19.10-300.fc44.x86_64.rpm-extract/lib/modules/6.19.10-300.fc44.x86_64/config:CONFIG_BPF_EVENTS=y

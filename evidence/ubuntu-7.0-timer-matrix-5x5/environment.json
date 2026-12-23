@@ -1,0 +1,81 @@
+{
+  "args": {
+    "out": "../results/timer-matrix-5x5",
+    "load": "timer",
+    "cpus": "0,1",
+    "workers": 4,
+    "seconds": 5,
+    "repeat": 5,
+    "seed": 42,
+    "arms": [
+      "default",
+      "short_head",
+      "latency",
+      "throughput",
+      "long_preempt"
+    ],
+    "redis_server": "redis-server",
+    "client_cpu": 2,
+    "rate": 2000,
+    "warmup": 2
+  },
+  "environment": {
+    "kernel": "7.0.0-44-generic",
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "python": "3.12.3",
+    "uid": 0,
+    "sched_ext_state": "disabled",
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": null,
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    }
+  },
+  "policies": {
+    "default": [
+      "default",
+      0,
+      "kernel"
+    ],
+    "short_head": [
+      "latency",
+      1,
+      "head"
+    ],
+    "latency": [
+      "latency",
+      1,
+      "preempt"
+    ],
+    "throughput": [
+      "throughput",
+      6,
+      "head"
+    ],
+    "long_preempt": [
+      "throughput",
+      6,
+      "preempt"
+    ]
+  },
+  "sha256": {
+    "extensions/oe-scx": "3796fbab1df56ded0632e8fd8b1e7b59c6270416e7feeb0fdef59723bdec7f3b",
+    "extensions/oe_scx.c": "cff0a38eaa3a33e0728599966da6732c1a300049bd481915e0fa9bd8ef655553",
+    "extensions/oe_scx.bpf.c": "5f40d1a2a4bb1046dc718e0c18dfb20fc9479285ca0d9e071528b03cab8b3914",
+    "extensions/Makefile": "90c624b8d4cb0ec7738c4a85c5721caf3f165f1a9e71fc740d6a692786b9300f",
+    "experiments/policy_matrix.py": "1af19c743f632eae28805ab35f2216d631d78e3c7c5f93d1b1af1f8a6b3e2c08",
+    "oeagent/scx.py": "70fa5bc473f69b3e8b5e286f859ae37f7873f1dc57896e91537c9741f8478a12",
+    "experiments/workload.py": "241db543093b89d97849a874795be32ec940d8a95f6a07cca2c704526c865cab",
+    "experiments/benchmark.py": "7c8f8c34644eeb4d74e3f06dd8dfcafdae205978b3de73ad4588dbc73f6bd8a8",
+    "extensions/oe_short_head.bpf.o": "6c7e3bfa9ce648151872d0a1042e60ebbac1854f5d43105193dbaab0f98f3400",
+    "extensions/oe_latency.bpf.o": "f026c75c9696c986a7dbc643a73a836f42fa43534c7a3b1d4783a4cc0290ed84",
+    "extensions/oe_throughput.bpf.o": "d1d1131f539409446a5746d4d951f02228d8a2d8ce281c8dc2f88688a3afa83c",
+    "extensions/oe_long_preempt.bpf.o": "388f18b1c4524d50a914f13336f34d0995dd14e42964bde58d26411f21625212"
+  }
+}

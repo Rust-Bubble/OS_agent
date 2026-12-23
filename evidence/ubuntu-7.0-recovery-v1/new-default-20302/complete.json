@@ -1,0 +1,13 @@
+{
+  "worker_ops": "",
+  "requests": 42000,
+  "p99_ms": 3.982436,
+  "wire_p99_ms": 3.88855,
+  "send_lag_p99_ms": 0.476924,
+  "late_2ms": 6147,
+  "elapsed_s": 12.001233697,
+  "blocks_per_s": 11881.611807596484,
+  "http_wait_ns": 4714701479,
+  "http_slices": 46182,
+  "restored": true
+}

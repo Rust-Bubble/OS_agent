@@ -1,0 +1,5 @@
+rm /trial.sh
+write unit-v1/trial.sh /trial.sh
+rm /proj2/experiments/redis_interference.py
+write /opt/proj2/os/experiments/redis_interference.py /proj2/experiments/redis_interference.py
+write unit-v1/unit.sha256 /unit.sha256

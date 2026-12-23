@@ -1,0 +1,24 @@
++ cat /etc/os-release
+NAME="openEuler"
+VERSION="24.03 (LTS-SP3)"
+ID="openEuler"
+VERSION_ID="24.03"
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+ANSI_COLOR="0;31"
+
++ uname -r
+7.0.0-44-generic
++ cat /proc/sys/kernel/random/boot_id
+c654b0b2-0590-4922-908e-96e4d87dbc21
++ redis-server --version
+Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6
++ make -sB -C extensions matrix
++ python3 experiments/redis_interference.py --arm guarded --rate 200 --phase-seconds 4 --cpu 0 --client-cpu 1 --control-cpu 2 --period-us 10000 --blocks 1 --batch-floor 100 --out /results/redis
+guarded 270.888018 1064.735992776919
++ python3 experiments/check_interference.py /results/redis
+{"usage": {"controller_cpu_pct": 38.937076256457395, "loader_cpu_pct": 1.3300913085088055, "combined_cpu_pct": 40.2671675649662, "controller_peak_kib": 25908, "loader_peak_kib": 16964}, "outside_starts": 1, "activation_ms": [], "run": "redis", "arm": "guarded", "requests": 2400, "p99_ms": 270.888018, "missed": [4, 4, 4], "late": [147, 74, 82], "below_floor": 0, "blocks_per_s": 1064.735992776919, "switches": [["latency", 277.377781]], "periodic_blocks": 400, "counters": {"service_wakes": 2384, "other_wakes": 390, "service_preempts": 2331, "other_preempts": 0}, "episodes": [{"start_ms": 4001.959311, "end_ms": 7996.176478, "blocks": 400}], "proxy_p99_ms": null, "residual_p99_ms": null, "start_ms": 4001.959311, "end_ms": 7996.176478}
+{"arm": "guarded", "runs": 1, "requests": 2400, "median_usage": {"controller_cpu_pct": 38.937076256457395, "loader_cpu_pct": 1.3300913085088055, "combined_cpu_pct": 40.2671675649662, "controller_peak_kib": 25908, "loader_peak_kib": 16964}, "outside_starts": 1, "median_p99_ms": 270.888018, "median_blocks_per_s": 1064.735992776919, "missed": 12, "late": 303, "below_floor": 0, "service_preempts": 2331, "other_preempts": 0}
++ cat /sys/kernel/sched_ext/state
+disabled
+PROJ2_VM_EXIT=0
+[   45.771356] reboot: Power down

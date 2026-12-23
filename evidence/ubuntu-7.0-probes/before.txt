@@ -1,0 +1,19 @@
+guarded 2.043244 14248.668565273128
+         1076022 function calls (1066865 primitive calls) in 14.665 seconds
+
+   Ordered by: cumulative time
+   List reduced from 654 to 10 due to restriction <'current|service_counters|verify|task_enabled|scx.py:.*ops|dumps'>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     2406    0.006    0.000    0.613    0.000 /opt/proj2/overhead-v4/before/oeagent/scx.py:165(current)
+      601    0.010    0.000    0.542    0.001 /opt/proj2/overhead-v4/before/experiments/redis_interference.py:114(verify)
+     2406    0.006    0.000    0.419    0.000 /opt/proj2/overhead-v4/before/oeagent/scx.py:84(current)
+     4209    0.013    0.000    0.283    0.000 /opt/proj2/overhead-v4/before/oeagent/scx.py:73(ops)
+     4808    0.120    0.000    0.235    0.000 /opt/proj2/overhead-v4/before/oeagent/scx.py:35(task_enabled)
+     2412    0.006    0.000    0.189    0.000 /opt/proj2/overhead-v4/before/oeagent/scx.py:156(_verify_mode)
+      601    0.004    0.000    0.121    0.000 /opt/proj2/overhead-v4/before/oeagent/scx.py:147(service_counters)
+      602    0.001    0.000    0.032    0.000 /usr/lib/python3.12/json/__init__.py:183(dumps)
+        3    0.000    0.000    0.000    0.000 /usr/lib/python3.12/multiprocessing/reduction.py:48(dumps)
+        2    0.000    0.000    0.000    0.000 /usr/lib/python3.12/multiprocessing/process.py:37(current_process)
+
+

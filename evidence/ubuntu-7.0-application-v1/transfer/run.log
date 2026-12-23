@@ -1,0 +1,27 @@
+train 19103
+feedback 6.706772 13893.41355350414
+memory 19104
+feedback 0.869705 13706.088203055284
+feedback 19104
+feedback 8.216919 13641.794381780548
+feedback 19105
+feedback 8.922608 13902.671079893384
+memory 19105
+feedback 0.933709 13646.24740088828
+oeagent/__main__.py: OK
+oeagent/feedback.py: OK
+oeagent/experience.py: OK
+oeagent/core.py: OK
+oeagent/linux.py: OK
+oeagent/workloads.py: OK
+oeagent/scx.py: OK
+experiments/application_feedback.py: OK
+experiments/benchmark.py: OK
+experiments/redis_load.py: OK
+experiments/redis_interference.py: OK
+experiments/redis_schedule.py: OK
+configs/partial.json: OK
+extensions/oe-scx: OK
+extensions/oe_throughput.bpf.o: OK
+extensions/oe_latency.bpf.o: OK
+DONE

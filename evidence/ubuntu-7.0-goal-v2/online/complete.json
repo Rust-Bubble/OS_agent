@@ -1,0 +1,164 @@
+{
+  "provider": "deepseek-flash",
+  "replaced_group_rejected": true,
+  "runs": [
+    {
+      "action": "preview",
+      "before": 536,
+      "after": 536,
+      "report": {
+        "assessment": {
+          "status": "missed",
+          "required": 3,
+          "available": 3,
+          "met": 0,
+          "policy": "observed",
+          "max_window_p99_ms": 0.547464,
+          "min_progress_per_s": 3064.103126569047
+        },
+        "windows": {
+          "missed": 10
+        },
+        "misses": {
+          "progress": 10
+        },
+        "switches": 0,
+        "interruptions": 0,
+        "recoveries": 0,
+        "restored": null,
+        "stopped": false,
+        "last_decision": {
+          "desired": "throughput",
+          "active": "observed",
+          "action": "observe",
+          "reason": "trial: application progress below floor",
+          "decision_source": "application"
+        },
+        "target_ms": 10.0,
+        "min_progress": 1000000000.0,
+        "rollbacks": 0,
+        "mode": "observe"
+      },
+      "message": "DeepSeek目标 · 只读诊断 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。输入 /result 查看进度，/stop 提前结束。",
+      "summary": "DeepSeek目标 · 只读诊断 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。只读。最近 3/3 个有效窗，0 窗达标，结论为未达标。窗口 P99 最高 0.547 ms，最低进度 3064.1/秒。全程 10 个有效窗，延迟超标 0 窗，进度不足 10 窗。切换 0 次，回滚 0 次，断报 0 次，恢复观测 0 次。末次候选 throughput，依据为 trial: application progress below floor。 输入 /apply 对同一工作组执行本次目标。"
+    },
+    {
+      "action": "apply",
+      "before": 536,
+      "after": 537,
+      "report": {
+        "assessment": {
+          "status": "missed",
+          "required": 3,
+          "available": 3,
+          "met": 0,
+          "policy": "default",
+          "max_window_p99_ms": 0.384355,
+          "min_progress_per_s": 3181.100572522552
+        },
+        "windows": {
+          "missed": 10
+        },
+        "misses": {
+          "progress": 10
+        },
+        "switches": 2,
+        "interruptions": 0,
+        "recoveries": 0,
+        "restored": true,
+        "stopped": false,
+        "last_decision": {
+          "desired": "default",
+          "active": "default",
+          "action": "hold",
+          "reason": "skip previously unsuccessful progress trial",
+          "decision_source": "application"
+        },
+        "target_ms": 10.0,
+        "min_progress": 1000000000.0,
+        "rollbacks": 1,
+        "mode": "apply"
+      },
+      "message": "本地目标 · 执行 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。输入 /result 查看进度，/stop 提前结束。",
+      "summary": "本地目标 · 执行 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。执行，已恢复默认调度。最近 3/3 个有效窗，0 窗达标，结论为未达标。窗口 P99 最高 0.384 ms，最低进度 3181.1/秒。全程 10 个有效窗，延迟超标 0 窗，进度不足 10 窗。切换 2 次，回滚 1 次，断报 0 次，恢复观测 0 次。末次候选 default，依据为 skip previously unsuccessful progress trial。最近回滚依据为 rollback: latency or progress objective missed"
+    },
+    {
+      "action": "offline",
+      "before": 537,
+      "after": 537,
+      "report": {
+        "assessment": {
+          "status": "missed",
+          "required": 3,
+          "available": 3,
+          "met": 0,
+          "policy": "observed",
+          "max_window_p99_ms": 0.376336,
+          "min_progress_per_s": 3192.202279803034
+        },
+        "windows": {
+          "missed": 10
+        },
+        "misses": {
+          "progress": 10
+        },
+        "switches": 0,
+        "interruptions": 0,
+        "recoveries": 0,
+        "restored": null,
+        "stopped": false,
+        "last_decision": {
+          "desired": "throughput",
+          "active": "observed",
+          "action": "observe",
+          "reason": "trial: application progress below floor",
+          "decision_source": "application"
+        },
+        "target_ms": 10.0,
+        "min_progress": 1000000000.0,
+        "rollbacks": 0,
+        "mode": "observe"
+      },
+      "message": "本地目标 · 只读诊断 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。输入 /result 查看进度，/stop 提前结束。",
+      "summary": "本地目标 · 只读诊断 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。只读。最近 3/3 个有效窗，0 窗达标，结论为未达标。窗口 P99 最高 0.376 ms，最低进度 3192.2/秒。全程 10 个有效窗，延迟超标 0 窗，进度不足 10 窗。切换 0 次，回滚 0 次，断报 0 次，恢复观测 0 次。末次候选 throughput，依据为 trial: application progress below floor。 输入 /apply 对同一工作组执行本次目标。"
+    },
+    {
+      "action": "stop",
+      "before": 537,
+      "after": 538,
+      "report": {
+        "assessment": {
+          "status": "unknown",
+          "required": 3,
+          "available": 0,
+          "met": 0,
+          "reason": "await_post_switch_window"
+        },
+        "windows": {
+          "missed": 2
+        },
+        "misses": {
+          "progress": 2
+        },
+        "switches": 1,
+        "interruptions": 0,
+        "recoveries": 0,
+        "restored": true,
+        "stopped": true,
+        "last_decision": {
+          "desired": "throughput",
+          "active": "throughput",
+          "action": "switch",
+          "reason": "trial: application progress below floor",
+          "decision_source": "application"
+        },
+        "target_ms": 10.0,
+        "min_progress": 1000000000.0,
+        "rollbacks": 0,
+        "mode": "apply"
+      },
+      "message": "本地目标 · 执行 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。输入 /result 查看进度，/stop 提前结束。",
+      "summary": "本地目标 · 执行 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。执行，已恢复默认调度，提前停止。最近 0/3 个有效窗，0 窗达标，结论为证据不足。原因 await_post_switch_window。全程 2 个有效窗，延迟超标 0 窗，进度不足 2 窗。切换 1 次，回滚 0 次，断报 0 次，恢复观测 0 次。末次候选 throughput，依据为 trial: application progress below floor。"
+    }
+  ]
+}

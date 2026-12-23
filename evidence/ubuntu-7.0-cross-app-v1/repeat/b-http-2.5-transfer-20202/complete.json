@@ -1,0 +1,13 @@
+{
+  "worker_ops": "oe_latency",
+  "requests": 42000,
+  "p99_ms": 4.454929,
+  "wire_p99_ms": 4.385542,
+  "send_lag_p99_ms": 0.137562,
+  "late_2ms": 2219,
+  "elapsed_s": 12.000122764,
+  "blocks_per_s": 11354.217175906884,
+  "http_wait_ns": 833681453,
+  "http_slices": 77957,
+  "restored": true
+}

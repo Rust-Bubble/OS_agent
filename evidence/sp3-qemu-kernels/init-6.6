@@ -1,0 +1,16 @@
+#!/bin/busybox sh
+set -e
+/bin/busybox mount -t devtmpfs devtmpfs /dev
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sysfs /sys
+/bin/busybox insmod /virtio_blk.ko
+/bin/busybox insmod /jbd2.ko
+/bin/busybox insmod /mbcache.ko
+/bin/busybox insmod /crc32c-intel.ko
+/bin/busybox insmod /ext4.ko
+/bin/busybox sleep 1
+/bin/busybox mount -t ext4 /dev/vda /newroot
+/bin/busybox mount --move /dev /newroot/dev
+/bin/busybox umount /proc
+/bin/busybox umount /sys
+exec /bin/busybox switch_root /newroot /init-sp3

@@ -1,0 +1,48 @@
+0-0-rules 617 618
+0-0-native 618 618
+0-0-adaptive 618 619
+0-0-latency 619 620
+0-1-rules 620 621
+0-1-latency 621 622
+0-1-adaptive 622 623
+0-1-native 623 623
+1-1-rules 623 624
+1-1-adaptive 624 625
+1-1-native 625 625
+1-1-latency 625 626
+1-0-rules 626 627
+1-0-native 627 627
+1-0-latency 627 628
+1-0-adaptive 628 629
+2-1-rules 629 630
+2-1-native 630 630
+2-1-adaptive 630 631
+2-1-latency 631 632
+2-0-rules 632 633
+2-0-adaptive 633 634
+2-0-native 634 634
+2-0-latency 634 635
+3-1-native 635 635
+3-1-adaptive 635 636
+3-1-latency 636 637
+3-1-rules 637 638
+3-0-latency 638 639
+3-0-rules 639 640
+3-0-native 640 640
+3-0-adaptive 640 641
+4-1-native 641 641
+4-1-latency 641 642
+4-1-adaptive 642 643
+4-1-rules 643 644
+4-0-adaptive 644 645
+4-0-rules 645 646
+4-0-native 646 646
+4-0-latency 646 647
+Traceback (most recent call last):
+  File "/opt/proj2/stage2/confirm/experiments/goal_trial.py", line 139, in <module>
+    main()
+  File "/opt/proj2/stage2/confirm/experiments/goal_trial.py", line 134, in main
+    exercise(case, root / case, args.transfer, args.sampling)
+  File "/opt/proj2/stage2/confirm/experiments/goal_trial.py", line 115, in exercise
+    raise RuntimeError(f'unexpected result for {case}: {summary}')
+RuntimeError: unexpected result for unmet: {'event': 'result', 'started_ns': 33086988609488, 'restored': True, 'stopped': False, 'transitions': [{'index': 0, 'stage': 'tracking', 'reason': 'trial: application progress below floor'}, {'index': 1, 'stage': 'verify_trial', 'reason': 'trial: application progress below floor'}, {'index': 5, 'stage': 'tracking', 'reason': 'rollback: latency or progress objective missed'}], 'interruptions': 0, 'recoveries': 0, 'outcome': {'status': 'missed', 'latency_ok': True, 'progress_ok': False, 'policy': 'default', 'end_ns': 33087882687416, 'p99_ms': 0.344006, 'progress_per_s': 3232.0096963482997}, 'assessment': {'status': 'unknown', 'required': 3, 'available': 2, 'met': 0, 'policy': 'default', 'max_window_p99_ms': 0.344006, 'min_progress_per_s': 3232.0096963482997, 'reason': 'insufficient_windows'}, 'by_policy': {'default': {'missed': 4}, 'throughput': {'missed': 4}}, 'last_decision': {'desired': 'default', 'active': 'default', 'action': 'hold', 'reason': 'skip previously unsuccessful progress trial', 'decision_source': 'application'}, 'misses': {'progress': 8}, 'windows': {'missed': 8}, 'observations': {'fresh': 8}, 'sources': {'application': 8}, 'switches': 2, 'rollbacks': [{'at_ns': 33087688685233, 'reason': 'rollback: latency or progress objective missed', 'restored': 'default'}]}

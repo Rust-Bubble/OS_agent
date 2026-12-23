@@ -1,0 +1,62 @@
+START a-protect-20202
+feedback 3.231828 11399.892590449006
+OK a-protect-20202
+START a-observe-20202
+feedback 1059.506072 10511.96172044819
+OK a-observe-20202
+START a-default-20202
+default 3.96148 11839.124085567755
+OK a-default-20202
+START b-observe-20202
+feedback 1225.478008 11601.418879978835
+OK b-observe-20202
+START b-protect-20202
+feedback 2.93983 11144.039707265632
+OK b-protect-20202
+START new-default-20301
+default 4.106739 11875.255312905927
+OK new-default-20301
+START new-observe-20301
+feedback 0.594545 11223.09886231489
+OK new-observe-20301
+START new-protect-20301
+feedback 68.202724 11279.953624206611
+OK new-protect-20301
+START new-protect-20302
+feedback 1.679087 11334.671841770314
+OK new-protect-20302
+START new-default-20302
+default 3.982436 11881.611807596484
+OK new-default-20302
+START new-observe-20302
+feedback 2.754073 11317.467386823077
+OK new-observe-20302
+START new-observe-20304
+feedback 0.592487 11272.547315753824
+OK new-observe-20304
+START new-protect-20304
+feedback 128.836476 11583.276821765598
+OK new-protect-20304
+START new-default-20304
+default 4.123187 11873.65404009646
+OK new-default-20304
+oeagent/__main__.py: OK
+oeagent/feedback.py: OK
+oeagent/transfer.py: OK
+oeagent/experience.py: OK
+oeagent/core.py: OK
+oeagent/linux.py: OK
+oeagent/workloads.py: OK
+oeagent/scx.py: OK
+experiments/application_feedback.py: OK
+experiments/http_service.py: OK
+experiments/benchmark.py: OK
+experiments/redis_load.py: OK
+experiments/redis_interference.py: OK
+experiments/redis_schedule.py: OK
+configs/partial.json: OK
+extensions/oe-scx: OK
+extensions/oe_throughput.bpf.o: OK
+extensions/oe_latency.bpf.o: OK
+../cross-app-v1/redis.json: OK
+DONE

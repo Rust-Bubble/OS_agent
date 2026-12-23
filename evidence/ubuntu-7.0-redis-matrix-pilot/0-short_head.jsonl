@@ -1,0 +1,3 @@
+{"second": 0, "requests": 2000, "p99_ms": 1.804394, "wire_p99_ms": 1.732767, "send_lag_p99_ms": 0.115903, "late_2ms": 0, "elapsed_s": 1.000163173, "blocks_per_s": 16569.296338208605, "redis_wait_ns": 830305103, "redis_slices": 500}
+{"second": 1, "requests": 2000, "p99_ms": 1.823154, "wire_p99_ms": 1.753825, "send_lag_p99_ms": 0.114771, "late_2ms": 0, "elapsed_s": 1.000006969, "blocks_per_s": 16253.886726663402, "redis_wait_ns": 830514971, "redis_slices": 500}
+{"second": 2, "requests": 2000, "p99_ms": 1.823399, "wire_p99_ms": 1.750405, "send_lag_p99_ms": 0.111522, "late_2ms": 0, "elapsed_s": 1.000212129, "blocks_per_s": 16441.51227844189, "redis_wait_ns": 834676131, "redis_slices": 501}

@@ -1,0 +1,6 @@
+{"event": "ready", "backend": "dry-run", "source": "live", "active": "default", "cpus": [0, 1], "cgroup": null}
+{"event": "sample", "backend": "dry-run", "source": "live", "t": 0.252388, "sample": {"busy": 0.9583333333333334, "pressure": 0.018751960203818446, "wake_ms": 1.2270689994693385, "extras": {}}, "before": "default", "desired": "throughput", "active": "default", "action": "debounce", "reason": "sustained CPU demand"}
+{"event": "sample", "backend": "dry-run", "source": "live", "t": 0.507546, "sample": {"busy": 1.0, "pressure": 0.008026377355453551, "wake_ms": 0.05054099983681226, "extras": {}}, "before": "default", "desired": "throughput", "active": "default", "action": "debounce", "reason": "sustained CPU demand"}
+{"event": "sample", "backend": "dry-run", "source": "live", "t": 0.791676, "sample": {"busy": 1.0, "pressure": 0.0155159635531551, "wake_ms": 0.06503699933091411, "extras": {}}, "before": "default", "desired": "throughput", "active": "throughput", "action": "switch", "reason": "sustained CPU demand"}
+{"event": "sample", "backend": "dry-run", "source": "live", "t": 1.042673, "sample": {"busy": 1.0, "pressure": 0.005383474142244812, "wake_ms": 0.024420000045211054, "extras": {}}, "before": "throughput", "desired": "throughput", "active": "throughput", "action": "hold", "reason": "sustained CPU demand"}
+{"event": "interrupted"}

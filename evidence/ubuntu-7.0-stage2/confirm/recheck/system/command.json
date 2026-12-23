@@ -1,0 +1,1 @@
+["/usr/bin/python3", "-B", "-m", "oeagent", "goal", "--offline", "--cgroup", "/sys/fs/cgroup/oeagent-bench-vtpsjhut", "--target-ms", "10", "--min-progress", "100", "--interval", ".1", "--samples", "8", "--sampling", "adaptive", "--apply"]

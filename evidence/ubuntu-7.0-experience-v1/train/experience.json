@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "environment": {
+    "kernel": "7.0.0-44-generic",
+    "host": "iv-yefrki20aoz5gcnmupqx",
+    "cpus": [
+      0,
+      1
+    ],
+    "hashes": [
+      "b35c952359725ea10866b530d429ae0d313fac01e4cd4eba92217843858c1ad7",
+      "ce4d92df8265a1df9661e6f17a2fead4386fd64b48c5aed079716b3a39e16880",
+      "f026c75c9696c986a7dbc643a73a836f42fa43534c7a3b1d4783a4cc0290ed84",
+      "d1d1131f539409446a5746d4d951f02228d8a2d8ce281c8dc2f88688a3afa83c"
+    ]
+  },
+  "pairs": {
+    "混合争用": [
+      {
+        "latency": {
+          "blocks_per_s": 32410.256266426673,
+          "p99_ms": 1.3587049397756346
+        },
+        "default": {
+          "blocks_per_s": 31040.330628848787,
+          "p99_ms": 2.9641679975611623
+        },
+        "throughput": {
+          "blocks_per_s": 32867.416376902416,
+          "p99_ms": 7.373123669822235
+        }
+      },
+      {
+        "latency": {
+          "blocks_per_s": 32617.001437455416,
+          "p99_ms": 1.1691367326420732
+        },
+        "default": {
+          "blocks_per_s": 32780.60840776915,
+          "p99_ms": 1.5494299950660206
+        },
+        "throughput": {
+          "blocks_per_s": 33117.64194901351,
+          "p99_ms": 6.01458951132372
+        }
+      },
+      {
+        "latency": {
+          "blocks_per_s": 31964.543934585996,
+          "p99_ms": 0.06694793773931451
+        },
+        "throughput": {
+          "blocks_per_s": 32931.81550686629,
+          "p99_ms": 6.903619501827052
+        },
+        "default": {
+          "blocks_per_s": 33086.23351027329,
+          "p99_ms": 2.969296598166693
+        }
+      },
+      {
+        "throughput": {
+          "blocks_per_s": 32429.093375526085,
+          "p99_ms": 7.954001863254234
+        },
+        "default": {
+          "blocks_per_s": 32794.7687767028,
+          "p99_ms": 2.9593228609883226
+        },
+        "latency": {
+          "blocks_per_s": 32499.784285505426,
+          "p99_ms": 0.07126685522962362
+        }
+      }
+    ],
+    "计算密集": [
+      {
+        "latency": {
+          "blocks_per_s": 33029.444206153545,
+          "p99_ms": null
+        },
+        "throughput": {
+          "blocks_per_s": 32752.904326483636,
+          "p99_ms": null
+        },
+        "default": {
+          "blocks_per_s": 32835.00607613096,
+          "p99_ms": null
+        }
+      },
+      {
+        "throughput": {
+          "blocks_per_s": 32788.87280673123,
+          "p99_ms": null
+        },
+        "default": {
+          "blocks_per_s": 32928.47896373967,
+          "p99_ms": null
+        },
+        "latency": {
+          "blocks_per_s": 32543.98919906558,
+          "p99_ms": null
+        }
+      },
+      {
+        "throughput": {
+          "blocks_per_s": 33054.87830918722,
+          "p99_ms": null
+        },
+        "default": {
+          "blocks_per_s": 33098.27763680284,
+          "p99_ms": null
+        },
+        "latency": {
+          "blocks_per_s": 32581.61302299173,
+          "p99_ms": null
+        }
+      },
+      {
+        "latency": {
+          "blocks_per_s": 32913.09421194797,
+          "p99_ms": null
+        },
+        "default": {
+          "blocks_per_s": 32701.79554752101,
+          "p99_ms": null
+        },
+        "throughput": {
+          "blocks_per_s": 33208.6304096426,
+          "p99_ms": null
+        }
+      }
+    ]
+  }
+}

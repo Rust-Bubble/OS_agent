@@ -1,0 +1,13 @@
+START http-2.5-transfer-20201
+Traceback (most recent call last):
+  File "/opt/proj2/os/experiments/application_feedback.py", line 99, in <module>
+    main()
+  File "/opt/proj2/os/experiments/application_feedback.py", line 87, in main
+    result = run_service(args, [args.cpu], group, args.arm != 'default',
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/proj2/os/experiments/redis_load.py", line 222, in run_service
+    samples = drive(endpoint, args.seconds, args.rate, snapshot, on_window,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/proj2/os/experiments/redis_load.py", line 92, in drive
+    client.sendall(request)
+TimeoutError: timed out

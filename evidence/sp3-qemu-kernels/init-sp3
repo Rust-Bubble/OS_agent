@@ -1,0 +1,16 @@
+#!/bin/bash
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin PYTHONDONTWRITEBYTECODE=1 LC_ALL=C.UTF-8
+bb=/bin/busybox
+$bb mount -t proc proc /proc
+$bb mount -t sysfs sysfs /sys
+$bb mkdir -p /dev/shm /dev/pts /sys/fs/cgroup /run /results
+$bb mount -t tmpfs tmpfs /dev/shm
+$bb mount -t devpts devpts /dev/pts
+$bb mount -t cgroup2 none /sys/fs/cgroup
+exec </dev/console >/dev/console 2>&1
+cd /proj2
+/bin/bash /trial.sh
+rc=$?
+echo PROJ2_VM_EXIT=$rc
+$bb sync
+$bb poweroff -f

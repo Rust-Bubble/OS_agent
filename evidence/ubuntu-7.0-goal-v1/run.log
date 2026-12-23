@@ -1,0 +1,34 @@
+7.0.0-44-generic
+4
+PRETTY_NAME="Ubuntu 24.04 LTS"
+518
+----------------------------------------------------------------------
+Ran 124 tests in 4.762s
+
+OK
+observe {"event": "result", "started_ns": 29944183708467, "restored": null, "outcome": {"status": "met", "latency_ok": true, "progress_ok": true, "policy": "observed", "end_ns": 29944960958265, "p99_ms": 0.514073, "progress_per_s": 3197.558919569622}, "windows": {"met": 8}, "observations": {"fresh": 8}, "sources": {"application": 8}, "switches": 0, "rollbacks": []}
+full {"event": "result", "started_ns": 29945214440064, "restored": true, "outcome": {"status": "met", "latency_ok": true, "progress_ok": true, "policy": "default", "end_ns": 29945988754574, "p99_ms": 0.540679, "progress_per_s": 3097.5232823339115}, "windows": {"met": 8}, "observations": {"fresh": 8}, "sources": {"application": 8}, "switches": 0, "rollbacks": []}
+system {"event": "result", "started_ns": 29946293062354, "restored": true, "outcome": {"status": "unknown", "reason": "not_configured"}, "windows": {}, "observations": {"not_configured": 8}, "sources": {"rules": 8}, "switches": 1, "rollbacks": []}
+interrupt {"event": "result", "started_ns": 29947416047360, "restored": true, "outcome": {"status": "unknown", "reason": "missing"}, "windows": {"missed": 2}, "observations": {"fresh": 2, "missing": 6}, "sources": {"application": 4, "rules": 4}, "switches": 2, "rollbacks": [{"at_ns": 29947895871189, "reason": "rollback: application observations interrupted", "restored": "default"}]}
+unmet {"event": "result", "started_ns": 29948535483110, "restored": true, "outcome": {"status": "missed", "latency_ok": true, "progress_ok": false, "policy": "default", "end_ns": 29949412954059, "p99_ms": 0.402496, "progress_per_s": 3177.782416318596}, "windows": {"missed": 8}, "observations": {"fresh": 8}, "sources": {"application": 8}, "switches": 2, "rollbacks": [{"at_ns": 29949031663122, "reason": "rollback: latency or progress objective missed", "restored": "default"}]}
+oeagent/__main__.py: OK
+oeagent/goal.py: OK
+oeagent/policy.py: OK
+oeagent/feedback.py: OK
+oeagent/transfer.py: OK
+oeagent/experience.py: OK
+oeagent/core.py: OK
+oeagent/linux.py: OK
+oeagent/workloads.py: OK
+oeagent/scx.py: OK
+experiments/goal_trial.py: OK
+experiments/benchmark.py: OK
+experiments/workload.py: OK
+tests/test_goal.py: OK
+configs/partial.json: OK
+extensions/oe-scx: OK
+extensions/oe_latency.bpf.o: OK
+extensions/oe_throughput.bpf.o: OK
+../cross-app-v1/redis.json: OK
+521
+DONE

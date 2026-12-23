@@ -1,0 +1,72 @@
+START http-2.5-transfer-20101
+feedback 5.742598 11243.931964710242
+OK http-2.5-transfer-20101
+START http-2.5-feedback-20101
+feedback 5.763124 11010.118869484264
+OK http-2.5-feedback-20101
+START http-2.5-rules-20101
+rules 3.548084 11226.210097611987
+OK http-2.5-rules-20101
+START http-2.5-latency-20101
+latency 3.255588 11005.458262720029
+OK http-2.5-latency-20101
+START http-2.5-default-20101
+default 4.009954 11565.821414651233
+OK http-2.5-default-20101
+START http-2.5-throughput-20101
+throughput 9.323419 12428.884251525837
+OK http-2.5-throughput-20101
+START http-2.5-throughput-20102
+throughput 9.544835 12591.504574169776
+OK http-2.5-throughput-20102
+START http-2.5-default-20102
+default 4.113325 11654.948867274516
+OK http-2.5-default-20102
+START http-2.5-latency-20102
+latency 4.440453 11437.023324547168
+OK http-2.5-latency-20102
+START http-2.5-rules-20102
+rules 1.012256 11188.771246206781
+OK http-2.5-rules-20102
+START http-2.5-feedback-20102
+feedback 8.384812 11468.108371728636
+OK http-2.5-feedback-20102
+START http-2.5-transfer-20102
+feedback 7.775695 11261.04047169346
+OK http-2.5-transfer-20102
+START http-15-feedback-20103
+feedback 7.206304 10951.035469611395
+OK http-15-feedback-20103
+START http-15-transfer-20103
+feedback 6.32532 10784.1034512235
+OK http-15-transfer-20103
+START http-15-transfer-20104
+feedback 9.178841 12672.798307517438
+OK http-15-transfer-20104
+START http-15-feedback-20104
+feedback 9.22327 12756.629731321236
+OK http-15-feedback-20104
+START redis-2.5-rules-20105
+rules 3.348061 13428.577464041502
+OK redis-2.5-rules-20105
+oeagent/__main__.py: OK
+oeagent/feedback.py: OK
+oeagent/transfer.py: OK
+oeagent/experience.py: OK
+oeagent/core.py: OK
+oeagent/linux.py: OK
+oeagent/workloads.py: OK
+oeagent/scx.py: OK
+experiments/application_feedback.py: OK
+experiments/http_service.py: OK
+experiments/freeze_trials.py: OK
+experiments/benchmark.py: OK
+experiments/redis_load.py: OK
+experiments/redis_interference.py: OK
+experiments/redis_schedule.py: OK
+configs/partial.json: OK
+extensions/oe-scx: OK
+extensions/oe_throughput.bpf.o: OK
+extensions/oe_latency.bpf.o: OK
+../cross-app-v1/redis.json: OK
+DONE

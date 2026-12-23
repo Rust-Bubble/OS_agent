@@ -1,0 +1,62 @@
+80f8b603cefefabfeaab332ef95ded2b30b80ef8f7fb2c78e75972c78fce4378  kernel-6.18.48-0.0.0.15.oe2609.x86_64.rpm
+/kernel.rpm:
+    Header V4 RSA/SHA256 Signature, key ID b675600b: OK
+    Header SHA256 digest: OK
+    Header SHA1 digest: OK
+    Payload SHA256 digest: OK
+    MD5 digest: OK
+/bin/sh
+/bin/sh
+/bin/sh
+/bin/sh
+dracut >= 001-7
+grubby >= 8.28-2
+initscripts >= 8.11.1-1
+linux-firmware >= 20100806-2
+module-init-tools >= 3.16-2
+rpmlib(CompressedFileNames) <= 3.0.4-1
+rpmlib(FileDigests) <= 4.6.0-1
+rpmlib(PayloadFilesHavePrefix) <= 4.0-1
+rpmlib(PayloadIsZstd) <= 5.4.18-1
+postinstall scriptlet (using /bin/sh):
+/usr/sbin/new-kernel-pkg --package kernel --install 6.18.48-0.0.0.15.oe2609.x86_64 || exit $?
+preuninstall scriptlet (using /bin/sh):
+if [ `uname -i` == "aarch64" ] &&
+        [ -f /boot/EFI/grub2/grub.cfg ]; then
+    /usr/bin/sh  /usr/sbin/mkgrub-menu-6.18.48-0.0.0.15.sh 6.18.48-0.0.0.15.oe2609.aarch64  /boot/EFI/grub2/grub.cfg  remove
+fi
+postuninstall scriptlet (using /bin/sh):
+/usr/sbin/new-kernel-pkg --rminitrd --rmmoddep --remove 6.18.48-0.0.0.15.oe2609.x86_64 || exit $?
+if [ -x /usr/sbin/weak-modules ]
+then
+    /usr/sbin/weak-modules --remove-kernel 6.18.48-0.0.0.15.oe2609.x86_64 || exit $?
+fi
+
+# remove empty directory
+if [ -d /lib/modules/6.18.48-0.0.0.15.oe2609.x86_64 ] && [ "`ls -A  /lib/modules/6.18.48-0.0.0.15.oe2609.x86_64`" = "" ]; then
+    rm -rf /lib/modules/6.18.48-0.0.0.15.oe2609.x86_64
+fi
+if [ `uname -i` == "loongarch64" ];then
+	[ -f /etc/grub2.cfg ] && GRUB_CFG=`readlink -f /etc/grub2.cfg`
+	[ "x${GRUB_CFG}" == "x" ] && [ -f /etc/grub2-efi.cfg ] && GRUB_CFG=`readlink -f /etc/grub2-efi.cfg`
+	[ "x${GRUB_CFG}" == "x" ] && [ -f /boot/efi/EFI/openEuler/grub.cfg ] && GRUB_CFG=/boot/efi/EFI/openEuler/grub.cfg
+	[ "x${GRUB_CFG}" != "x" ] && grub2-mkconfig -o ${GRUB_CFG}
+fi
+posttrans scriptlet (using /bin/sh):
+/usr/sbin/new-kernel-pkg --package kernel --mkinitrd --dracut --depmod --update 6.18.48-0.0.0.15.oe2609.x86_64 || exit $?
+/usr/sbin/new-kernel-pkg --package kernel --rpmposttrans 6.18.48-0.0.0.15.oe2609.x86_64 || exit $?
+if [ `uname -i` == "aarch64" ] &&
+        [ -f /boot/EFI/grub2/grub.cfg ]; then
+	/usr/bin/sh /usr/sbin/mkgrub-menu-6.18.48-0.0.0.15.sh 6.18.48-0.0.0.15.oe2609.aarch64  /boot/EFI/grub2/grub.cfg  update
+fi
+if [ `uname -i` == "loongarch64" ];then
+	[ -f /etc/grub2.cfg ] && GRUB_CFG=`readlink -f /etc/grub2.cfg`
+	[ "x${GRUB_CFG}" == "x" ] && [ -f /etc/grub2-efi.cfg ] && GRUB_CFG=`readlink -f /etc/grub2-efi.cfg`
+	[ "x${GRUB_CFG}" == "x" ] && [ -f /boot/efi/EFI/openEuler/grub.cfg ] && GRUB_CFG=/boot/efi/EFI/openEuler/grub.cfg
+	[ "x${GRUB_CFG}" != "x" ] && grub2-mkconfig -o ${GRUB_CFG}
+	grubby --set-default=/boot/vmlinuz-6.18.48-0.0.0.15.oe2609.x86_64
+fi
+if [ -x /usr/sbin/weak-modules ] && [ -f /boot/symvers-6.18.48-0.0.0.15.oe2609.x86_64* ]
+then
+    /usr/sbin/weak-modules --add-kernel 6.18.48-0.0.0.15.oe2609.x86_64 || exit $?
+fi

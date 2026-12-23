@@ -1,0 +1,46 @@
+{
+  "checks": {
+    "openEuler_24.03_SP3": true,
+    "kernel_scx_idle": true,
+    "btf": true,
+    "psi": true,
+    "root_for_acceptance": true,
+    "outside_container": true,
+    "executable_throughput": true,
+    "object_throughput": true,
+    "executable_latency": true,
+    "object_latency": true
+  },
+  "environment": {
+    "kernel": "6.19.10-300.fc44.x86_64",
+    "os_release": "NAME=\"openEuler\"\nVERSION=\"24.03 (LTS-SP3)\"\nID=\"openEuler\"\nVERSION_ID=\"24.03\"\nPRETTY_NAME=\"openEuler 24.03 (LTS-SP3)\"\nANSI_COLOR=\"0;31\"",
+    "python": "3.11.6",
+    "uid": 0,
+    "sched_ext_state": "disabled",
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": null,
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    },
+    "container_marker": false
+  },
+  "executables": {
+    "throughput": {
+      "path": "/proj2/extensions/oe-scx",
+      "sha256": "1479d1c3ac6db41e0a50d27db7af043c01d162c8abf1a3cd58d75e73db7e9d3a",
+      "bpf_sha256": "4ebaf013414462984aedd911de8b953b3e8d8291d873e871354a85a341f44708"
+    },
+    "latency": {
+      "path": "/proj2/extensions/oe-scx",
+      "sha256": "1479d1c3ac6db41e0a50d27db7af043c01d162c8abf1a3cd58d75e73db7e9d3a",
+      "bpf_sha256": "603ccd62977db1d3604a39e9a11c2894fb488fa0fae95150cc0d6bf1dcc5566d"
+    }
+  },
+  "functional_only": true
+}

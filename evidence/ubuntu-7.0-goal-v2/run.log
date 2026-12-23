@@ -1,0 +1,81 @@
+7.0.0-44-generic
+4
+PRETTY_NAME="Ubuntu 24.04 LTS"
+530
+----------------------------------------------------------------------
+Ran 132 tests in 4.793s
+
+OK
+observe {"event": "result", "started_ns": 31444003252790, "restored": null, "stopped": false, "transitions": [{"index": 0, "stage": "tracking", "reason": "keep measured application policy"}], "interruptions": 0, "recoveries": 0, "outcome": {"status": "met", "latency_ok": true, "progress_ok": true, "policy": "observed", "end_ns": 31444772032661, "p99_ms": 0.559194, "progress_per_s": 3016.040843185151}, "assessment": {"status": "met", "required": 3, "available": 3, "met": 3, "policy": "observed", "max_window_p99_ms": 0.58629, "min_progress_per_s": 2966.401481655823}, "by_policy": {"observed": {"met": 8}}, "last_decision": {"desired": "default", "active": "observed", "action": "observe", "reason": "keep measured application policy", "decision_source": "application"}, "misses": {}, "windows": {"met": 8}, "observations": {"fresh": 8}, "sources": {"application": 8}, "switches": 0, "rollbacks": []}
+full {"event": "result", "started_ns": 31445027705885, "restored": true, "stopped": false, "transitions": [{"index": 0, "stage": "tracking", "reason": "keep measured application policy"}], "interruptions": 0, "recoveries": 0, "outcome": {"status": "met", "latency_ok": true, "progress_ok": true, "policy": "default", "end_ns": 31445798594028, "p99_ms": 0.368188, "progress_per_s": 3197.9721658496346}, "assessment": {"status": "met", "required": 3, "available": 3, "met": 3, "policy": "default", "max_window_p99_ms": 0.434978, "min_progress_per_s": 3184.0304950520663}, "by_policy": {"default": {"met": 8}}, "last_decision": {"desired": "default", "active": "default", "action": "hold", "reason": "keep measured application policy", "decision_source": "application"}, "misses": {}, "windows": {"met": 8}, "observations": {"fresh": 8}, "sources": {"application": 8}, "switches": 0, "rollbacks": []}
+system {"event": "result", "started_ns": 31446097863000, "restored": true, "stopped": false, "transitions": [{"index": 0, "stage": "system_only", "reason": "\u8ba1\u7b97\u5bc6\u96c6 / 1.00 \u6838 \u00b7 \u4e3b\u52a8\u5207\u6362 0 \u6b21/s \u00b7 CPU \u7b49\u5f85 0.0% \u00b7 I/O \u7b49\u5f85 0.0%"}], "interruptions": 0, "recoveries": 0, "outcome": {"status": "unknown", "reason": "not_configured"}, "assessment": {"status": "unknown", "required": 3, "available": 0, "met": 0, "reason": "not_configured"}, "by_policy": {}, "last_decision": {"desired": "throughput", "active": "throughput", "action": "hold", "reason": "\u8ba1\u7b97\u5bc6\u96c6 / 0.99 \u6838 \u00b7 \u4e3b\u52a8\u5207\u6362 0 \u6b21/s \u00b7 CPU \u7b49\u5f85 0.0% \u00b7 I/O \u7b49\u5f85 0.0%", "decision_source": "rules"}, "misses": {}, "windows": {}, "observations": {"not_configured": 8}, "sources": {"rules": 8}, "switches": 1, "rollbacks": []}
+interrupt {"event": "result", "started_ns": 31447220701640, "restored": true, "stopped": false, "transitions": [{"index": 0, "stage": "tracking", "reason": "trial: application progress below floor"}, {"index": 1, "stage": "verify_trial", "reason": "trial: application progress below floor"}, {"index": 2, "stage": "interrupted", "reason": "rollback: application observations interrupted"}], "interruptions": 1, "recoveries": 0, "outcome": {"status": "unknown", "reason": "missing"}, "assessment": {"status": "unknown", "required": 3, "available": 0, "met": 0, "reason": "missing"}, "by_policy": {"default": {"missed": 2}}, "last_decision": {"desired": "default", "active": "default", "action": "hold", "reason": "await reliable application windows after interruption", "decision_source": "recovery"}, "misses": {"progress": 2}, "windows": {"missed": 2}, "observations": {"fresh": 2, "missing": 6}, "sources": {"application": 2, "recovery": 6}, "switches": 2, "rollbacks": [{"at_ns": 31447700074476, "reason": "rollback: application observations interrupted", "restored": "default"}]}
+unmet {"event": "result", "started_ns": 31448346990858, "restored": true, "stopped": false, "transitions": [{"index": 0, "stage": "tracking", "reason": "trial: application progress below floor"}, {"index": 1, "stage": "verify_trial", "reason": "trial: application progress below floor"}, {"index": 4, "stage": "tracking", "reason": "rollback: latency or progress objective missed"}], "interruptions": 0, "recoveries": 0, "outcome": {"status": "missed", "latency_ok": true, "progress_ok": false, "policy": "default", "end_ns": 31449223703386, "p99_ms": 0.381223, "progress_per_s": 3236.0846611684524}, "assessment": {"status": "missed", "required": 3, "available": 3, "met": 0, "policy": "default", "max_window_p99_ms": 0.51349, "min_progress_per_s": 3104.9503058674604}, "by_policy": {"default": {"missed": 5}, "throughput": {"missed": 3}}, "last_decision": {"desired": "default", "active": "default", "action": "hold", "reason": "skip previously unsuccessful progress trial", "decision_source": "application"}, "misses": {"progress": 8}, "windows": {"missed": 8}, "observations": {"fresh": 8}, "sources": {"application": 8}, "switches": 2, "rollbacks": [{"at_ns": 31448945385925, "reason": "rollback: latency or progress objective missed", "restored": "default"}]}
+resume {"event": "result", "started_ns": 31449471278789, "restored": true, "stopped": false, "transitions": [{"index": 0, "stage": "tracking", "reason": "trial: application progress below floor"}, {"index": 1, "stage": "verify_trial", "reason": "trial: application progress below floor"}, {"index": 2, "stage": "interrupted", "reason": "rollback: application observations interrupted"}, {"index": 4, "stage": "recovering", "reason": "await reliable application windows after interruption"}, {"index": 6, "stage": "tracking", "reason": "skip previously unsuccessful progress trial"}], "interruptions": 1, "recoveries": 1, "outcome": {"status": "missed", "latency_ok": true, "progress_ok": false, "policy": "default", "end_ns": 31450853432368, "p99_ms": 0.357065, "progress_per_s": 3195.728908314038}, "assessment": {"status": "missed", "required": 3, "available": 3, "met": 0, "policy": "default", "max_window_p99_ms": 0.370793, "min_progress_per_s": 3188.3732780044293}, "by_policy": {"default": {"missed": 11}}, "last_decision": {"desired": "default", "active": "default", "action": "hold", "reason": "skip previously unsuccessful progress trial", "decision_source": "application"}, "misses": {"progress": 11}, "windows": {"missed": 11}, "observations": {"fresh": 11, "missing": 2}, "sources": {"application": 9, "recovery": 4}, "switches": 2, "rollbacks": [{"at_ns": 31449951071218, "reason": "rollback: application observations interrupted", "restored": "default"}]}
+chat fixture preview, apply, offline preview, early stop verified
+configs/agent.json: OK
+configs/partial.json: OK
+experiments/accept_sp3.py: OK
+experiments/application_feedback.py: OK
+experiments/benchmark.py: OK
+experiments/chat_goal_trial.py: OK
+experiments/check_feedback.py: OK
+experiments/check_interference.py: OK
+experiments/freeze_trials.py: OK
+experiments/goal_trial.py: OK
+experiments/http_service.py: OK
+experiments/policy_matrix.py: OK
+experiments/redis_feedback.py: OK
+experiments/redis_interference.py: OK
+experiments/redis_load.py: OK
+experiments/redis_proxy.py: OK
+experiments/redis_schedule.py: OK
+experiments/workload.py: OK
+extensions/Makefile: OK
+extensions/egress_meter.c: OK
+extensions/oe_resident.bpf.c: OK
+extensions/oe_scx.bpf.c: OK
+extensions/oe_scx.c: OK
+extensions/oe_service.bpf.c: OK
+oeagent/__init__.py: OK
+oeagent/__main__.py: OK
+oeagent/chat.py: OK
+oeagent/console_style.py: OK
+oeagent/core.py: OK
+oeagent/dialogue.py: OK
+oeagent/discovery.py: OK
+oeagent/experience.py: OK
+oeagent/feedback.py: OK
+oeagent/goal.py: OK
+oeagent/goal_chat.py: OK
+oeagent/govern.py: OK
+oeagent/linux.py: OK
+oeagent/model_api.py: OK
+oeagent/plugins.py: OK
+oeagent/policy.py: OK
+oeagent/scx.py: OK
+oeagent/service.py: OK
+oeagent/terminal.py: OK
+oeagent/transfer.py: OK
+oeagent/trial_worker.py: OK
+oeagent/workloads.py: OK
+tests/egress_smoke.py: OK
+tests/test_agent.py: OK
+tests/test_chat.py: OK
+tests/test_chat_tty.py: OK
+tests/test_experience.py: OK
+tests/test_feedback.py: OK
+tests/test_goal.py: OK
+tests/test_model_api.py: OK
+tests/test_plugins.py: OK
+tests/test_recovery.py: OK
+tests/test_service.py: OK
+tests/test_transfer.py: OK
+tests/test_workloads.py: OK
+tests/weight_smoke.py: OK
+extensions/oe-scx: OK
+extensions/oe_latency.bpf.o: OK
+extensions/oe_throughput.bpf.o: OK
+../cross-app-v1/redis.json: OK
+536
+DONE

@@ -1,0 +1,69 @@
+START http-2.5-transfer-20201
+feedback 0.980411 11868.586918692394
+OK http-2.5-transfer-20201
+START http-2.5-feedback-20201
+feedback 7.499162 11550.178654303309
+OK http-2.5-feedback-20201
+START http-2.5-rules-20201
+rules 1.832619 11592.861082745645
+OK http-2.5-rules-20201
+START http-2.5-latency-20201
+latency 4.393211 11605.364103120579
+OK http-2.5-latency-20201
+START http-2.5-default-20201
+default 4.224267 11982.99277667862
+OK http-2.5-default-20201
+START http-2.5-throughput-20201
+throughput 9.0475 13121.203009954725
+OK http-2.5-throughput-20201
+START http-2.5-throughput-20202
+throughput 9.452647 12583.396141922927
+OK http-2.5-throughput-20202
+START http-2.5-default-20202
+default 3.974556 11929.259514578242
+OK http-2.5-default-20202
+START http-2.5-latency-20202
+latency 1206.393944 11470.235855603756
+OK http-2.5-latency-20202
+START http-2.5-rules-20202
+rules 2.997245 11364.930113239703
+OK http-2.5-rules-20202
+START http-2.5-feedback-20202
+feedback 6.104875 11386.430688741259
+OK http-2.5-feedback-20202
+START http-2.5-transfer-20202
+feedback 222.23308 10874.122799042381
+OK http-2.5-transfer-20202
+START http-15-feedback-20203
+feedback 6.448647 10965.850378282155
+OK http-15-feedback-20203
+START http-15-transfer-20203
+feedback 6.838546 10475.037673561075
+OK http-15-transfer-20203
+START http-15-transfer-20204
+feedback 6.811776 11083.60964640378
+OK http-15-transfer-20204
+START http-15-feedback-20204
+feedback 6.617465 11336.770486569088
+OK http-15-feedback-20204
+oeagent/__main__.py: OK
+oeagent/feedback.py: OK
+oeagent/transfer.py: OK
+oeagent/experience.py: OK
+oeagent/core.py: OK
+oeagent/linux.py: OK
+oeagent/workloads.py: OK
+oeagent/scx.py: OK
+experiments/application_feedback.py: OK
+experiments/http_service.py: OK
+experiments/freeze_trials.py: OK
+experiments/benchmark.py: OK
+experiments/redis_load.py: OK
+experiments/redis_interference.py: OK
+experiments/redis_schedule.py: OK
+configs/partial.json: OK
+extensions/oe-scx: OK
+extensions/oe_throughput.bpf.o: OK
+extensions/oe_latency.bpf.o: OK
+../cross-app-v1/confirm/redis.json: OK
+DONE

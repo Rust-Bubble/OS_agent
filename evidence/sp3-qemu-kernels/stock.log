@@ -1,0 +1,94 @@
+[    2.477946][    T1] integrity: Unable to open file: /etc/keys/x509_ima.der (-2)
+[    2.478203][    T1] integrity: Unable to open file: /etc/keys/x509_evm.der (-2)
++ cat /etc/os-release
+NAME="openEuler"
+VERSION="24.03 (LTS-SP3)"
+ID="openEuler"
+VERSION_ID="24.03"
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+ANSI_COLOR="0;31"
+
++ uname -a
+Linux (none) 6.6.0-145.3.45.176.oe2403sp3.x86_64 #1 SMP Tue Dec 15 20:48:17 CST 2026 x86_64 x86_64 x86_64 GNU/Linux
++ cat /proc/cmdline
+root=/dev/vda rw console=ttyS0 init=/init-sp3 loglevel=4 panic=1 psi=1
++ cat /proc/sys/kernel/random/boot_id
+8a7f7a3f-ab34-42cb-bddd-56f812210b9b
++ cat /sys/fs/cgroup/cgroup.controllers
+cpuset cpu io memory dmem xcu hugetlb pids rdma misc
++ rpm -q libbpf clang gcc python3
+libbpf-1.2.2-11.oe2403sp3.x86_64
+clang-17.0.6-57.oe2403sp3.x86_64
+gcc-12.3.1-105.oe2403sp3.x86_64
+python3-3.11.6-20.oe2403sp3.x86_64
++ make -sB -C extensions matrix
++ sha256sum extensions/oe_latency.bpf.o extensions/oe_long_preempt.bpf.o extensions/oe_resident.bpf.o extensions/oe_service.bpf.o extensions/oe_short_head.bpf.o extensions/oe_throughput.bpf.o extensions/oe-scx
+603ccd62977db1d3604a39e9a11c2894fb488fa0fae95150cc0d6bf1dcc5566d  extensions/oe_latency.bpf.o
+198c49f8a2e1ced51b59c129747e25268df96a037ae3acb3a87e31e5cace72d2  extensions/oe_long_preempt.bpf.o
+d711423dd441775331d61e92052ca0d9d5a574e92d9b197280278922cd7c636d  extensions/oe_resident.bpf.o
+61e6751b3e625cdc3157a0a4a3b635dc9d3caa4c1695ef355a595c36ad313b7a  extensions/oe_service.bpf.o
+eef583de379e3b1cc90c536903a4c908d002b97b634d97bd70f5fa9608bd1661  extensions/oe_short_head.bpf.o
+4ebaf013414462984aedd911de8b953b3e8d8291d873e871354a85a341f44708  extensions/oe_throughput.bpf.o
+1479d1c3ac6db41e0a50d27db7af043c01d162c8abf1a3cd58d75e73db7e9d3a  extensions/oe-scx
++ test -f /sys/kernel/sched_ext/state
++ rc=0
++ python3 experiments/accept_sp3.py --functional-only --config configs/partial.json
+{
+  "checks": {
+    "openEuler_24.03_SP3": true,
+    "kernel_scx_idle": false,
+    "btf": true,
+    "psi": true,
+    "root_for_acceptance": true,
+    "outside_container": true,
+    "executable_throughput": true,
+    "object_throughput": true,
+    "executable_latency": true,
+    "object_latency": true
+  },
+  "environment": {
+    "kernel": "6.6.0-145.3.45.176.oe2403sp3.x86_64",
+    "os_release": "NAME=\"openEuler\"\nVERSION=\"24.03 (LTS-SP3)\"\nID=\"openEuler\"\nVERSION_ID=\"24.03\"\nPRETTY_NAME=\"openEuler 24.03 (LTS-SP3)\"\nANSI_COLOR=\"0;31\"",
+    "python": "3.11.6",
+    "uid": 0,
+    "sched_ext_state": null,
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory dmem xcu hugetlb pids rdma misc",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": null,
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    },
+    "container_marker": false
+  },
+  "executables": {
+    "throughput": {
+      "path": "/proj2/extensions/oe-scx",
+      "sha256": "1479d1c3ac6db41e0a50d27db7af043c01d162c8abf1a3cd58d75e73db7e9d3a",
+      "bpf_sha256": "4ebaf013414462984aedd911de8b953b3e8d8291d873e871354a85a341f44708"
+    },
+    "latency": {
+      "path": "/proj2/extensions/oe-scx",
+      "sha256": "1479d1c3ac6db41e0a50d27db7af043c01d162c8abf1a3cd58d75e73db7e9d3a",
+      "bpf_sha256": "603ccd62977db1d3604a39e9a11c2894fb488fa0fae95150cc0d6bf1dcc5566d"
+    }
+  },
+  "functional_only": true
+}
+NOT READY: no scheduler changes made
++ rc=2
++ test 2 = 2
++ echo SP3_NO_SCX_CONFIRMED
+SP3_NO_SCX_CONFIRMED
++ python3 -m oeagent run --offline --backend dry-run --samples 2 --interval .25
+{"event": "ready", "backend": "dry-run", "source": "live", "active": "default", "cpus": [0, 1, 2], "cgroup": null}
+{"event": "sample", "backend": "dry-run", "source": "live", "t": 0.771998, "sample": {"busy": 0.0, "pressure": 0.008698593919119296, "wake_ms": 1.9947500000014884, "extras": {}}, "before": "default", "desired": "default", "active": "default", "action": "hold", "reason": "no qualifying contention or saturation", "decision_source": "rules"}
+{"event": "sample", "backend": "dry-run", "source": "live", "t": 1.034305, "sample": {"busy": 0.012987012987012991, "pressure": 0.000637673435716321, "wake_ms": 0.9121299999996779, "extras": {}}, "before": "default", "desired": "default", "active": "default", "action": "hold", "reason": "no qualifying contention or saturation", "decision_source": "rules"}
+{"event": "closed", "backend": "dry-run", "samples": 2}
++ exit 0
+PROJ2_VM_EXIT=0
+[   30.062987][  T234] reboot: Power down

@@ -1,0 +1,1 @@
+["/usr/bin/python3", "-B", "-m", "oeagent", "goal", "--offline", "--cgroup", "/sys/fs/cgroup/oeagent-bench-zdbyyl7k", "--target-ms", "10", "--min-progress", "1000000000", "--interval", ".1", "--samples", "8", "--feedback", "/opt/proj2/goal-v1/accept/trial/unmet/application.json", "--apply"]

@@ -1,0 +1,29 @@
+{
+  "performance_evidence": false,
+  "note": "positive gain = better; smoke is not scheduler performance evidence",
+  "results": {
+    "compute": {
+      "dry-run": {
+        "blocks_per_s": {
+          "median": 49627.683557731936,
+          "min": 47996.58634619441,
+          "max": 51258.78076926946
+        }
+      }
+    },
+    "mixed": {
+      "dry-run": {
+        "blocks_per_s": {
+          "median": 49676.42338794174,
+          "min": 48529.81224074733,
+          "max": 50823.03453513615
+        },
+        "p99_ms": {
+          "median": 0.5110264846734935,
+          "min": 0.3677819804579485,
+          "max": 0.6542709888890386
+        }
+      }
+    }
+  }
+}

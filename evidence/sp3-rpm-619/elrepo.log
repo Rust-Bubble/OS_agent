@@ -1,0 +1,65 @@
+b9214be5f4cd8dd5ff865e6b0fc237113465ed2084e2e3c460837a32ef6e2d9e  kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm
+60789f228816a932251de2a3935f91829245366a465af183a9aa719b7693b494  elrepo.asc
+/kernel.rpm:
+    Header V4 RSA/SHA256 Signature, key ID eaa31d4a: OK
+    Header SHA256 digest: OK
+    Header SHA1 digest: OK
+    Payload SHA256 digest: OK
+    MD5 digest: OK
+((linux-firmware >= 20150904-56.git6ebf5d57) if linux-firmware)
+/bin/sh
+/bin/sh
+/bin/sh
+/usr/bin/kernel-install
+coreutils
+dracut >= 027
+rpmlib(CompressedFileNames) <= 3.0.4-1
+rpmlib(FileDigests) <= 4.6.0-1
+rpmlib(PayloadFilesHavePrefix) <= 4.0-1
+rpmlib(PayloadIsXz) <= 5.2-1
+rpmlib(RichDependencies) <= 4.12.0-1
+systemd >= 200
+systemd >= 203-2
+postinstall scriptlet (using /bin/sh):
+
+if [ `uname -i` == "x86_64" ] &&
+    [ -f /etc/sysconfig/kernel ]; then
+    /bin/sed -r -i -e 's/^DEFAULTKERNEL=kernel-smp$/DEFAULTKERNEL=kernel-ml/' /etc/sysconfig/kernel || exit $?
+fi
+
+
+if [ -x /sbin/ldconfig ]
+then
+    /sbin/ldconfig -X || exit $?
+fi
+
+###
+### File lists.
+###
+preuninstall scriptlet (using /bin/sh):
+/bin/kernel-install remove 7.3.10-1.el9.elrepo.x86_64 /lib/modules/7.3.10-1.el9.elrepo.x86_64/vmlinuz || exit $?
+if [ -x /usr/sbin/weak-modules ]
+then
+    /usr/sbin/weak-modules --remove-kernel 7.3.10-1.el9.elrepo.x86_64 || exit $?
+fi
+posttrans scriptlet (using /bin/sh):
+if [ -x /usr/sbin/weak-modules ]
+then
+    /usr/sbin/weak-modules --add-kernel 7.3.10-1.el9.elrepo.x86_64 || exit $?
+fi
+/bin/kernel-install add 7.3.10-1.el9.elrepo.x86_64 /lib/modules/7.3.10-1.el9.elrepo.x86_64/vmlinuz || exit $?
+/boot/config-7.3.10-1.el9.elrepo.x86_64
+/boot/vmlinuz-7.3.10-1.el9.elrepo.x86_64
+/lib/modules/7.3.10-1.el9.elrepo.x86_64/config
+/lib/modules/7.3.10-1.el9.elrepo.x86_64/kernel/drivers/block/virtio_blk.ko.xz
+/lib/modules/7.3.10-1.el9.elrepo.x86_64/kernel/fs/ext4/ext4.ko.xz
+/lib/modules/7.3.10-1.el9.elrepo.x86_64/vmlinuz
+kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm-extract/lib/modules/7.3.10-1.el9.elrepo.x86_64/config:CONFIG_BPF_SYSCALL=y
+kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm-extract/lib/modules/7.3.10-1.el9.elrepo.x86_64/config:CONFIG_BPF_JIT=y
+kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm-extract/lib/modules/7.3.10-1.el9.elrepo.x86_64/config:# CONFIG_SCHED_CLASS_EXT is not set
+kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm-extract/lib/modules/7.3.10-1.el9.elrepo.x86_64/config:CONFIG_PSI=y
+kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm-extract/lib/modules/7.3.10-1.el9.elrepo.x86_64/config:CONFIG_VIRTIO_BLK=m
+kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm-extract/lib/modules/7.3.10-1.el9.elrepo.x86_64/config:CONFIG_VIRTIO_PCI=y
+kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm-extract/lib/modules/7.3.10-1.el9.elrepo.x86_64/config:CONFIG_EXT4_FS=m
+kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm-extract/lib/modules/7.3.10-1.el9.elrepo.x86_64/config:CONFIG_DEBUG_INFO_BTF=y
+kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm-extract/lib/modules/7.3.10-1.el9.elrepo.x86_64/config:CONFIG_BPF_EVENTS=y

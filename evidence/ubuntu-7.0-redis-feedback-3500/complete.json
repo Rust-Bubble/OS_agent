@@ -1,0 +1,13 @@
+{
+  "restored": true,
+  "worker_ops": "oe_short_head",
+  "requests": 84000,
+  "p99_ms": 2.051808,
+  "wire_p99_ms": 2.002983,
+  "send_lag_p99_ms": 0.115001,
+  "late_2ms": 6488,
+  "elapsed_s": 24.000130185,
+  "blocks_per_s": 16184.537209000977,
+  "redis_wait_ns": 15226527380,
+  "redis_slices": 36006
+}

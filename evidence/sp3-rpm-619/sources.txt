@@ -1,0 +1,8 @@
+https://repo.openeuler.org/openEuler-26.09/update/x86_64/Packages/kernel-6.18.48-0.0.0.15.oe2609.x86_64.rpm
+https://mirrors.tuna.tsinghua.edu.cn/elrepo/kernel/el9/x86_64/RPMS/kernel-ml-core-7.3.10-1.el9.elrepo.x86_64.rpm
+https://www.elrepo.org/RPM-GPG-KEY-v2-elrepo.org
+https://mirrors.tuna.tsinghua.edu.cn/fedora/releases/44/Everything/x86_64/os/Packages/k/kernel-core-6.19.10-300.fc44.x86_64.rpm
+https://mirrors.tuna.tsinghua.edu.cn/fedora/releases/44/Everything/x86_64/os/Packages/k/kernel-modules-core-6.19.10-300.fc44.x86_64.rpm
+https://fedoraproject.org/fedora.gpg
+Fedora 44 primary key 36F612DCF27F7D1A48A835E4DBFCF71C6D9F90A6
+https://repo.openeuler.org/openEuler-24.03-LTS-SP3/OS/x86_64/Packages/

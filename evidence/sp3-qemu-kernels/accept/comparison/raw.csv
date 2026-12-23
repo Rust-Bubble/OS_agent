@@ -1,0 +1,9 @@
+backend,repeat,scenario,arm,blocks_per_s,p99_ms,timer_samples,switches,observed_profiles,worker_ops
+scx,0,compute,adaptive,2538.9480451151912,,0,1,"default,throughput",oe_throughput
+scx,0,mixed,default,2327.7129816773195,1.3108129992431827,399,0,default,
+scx,0,mixed,latency,2215.5569651987707,50.40479899995631,399,0,latency,oe_latency
+scx,0,mixed,adaptive,2201.757664704642,38.62649199939483,399,1,"default,latency",oe_latency
+scx,0,compute,latency,2465.6939342794467,,0,0,latency,oe_latency
+scx,0,mixed,throughput,2370.5749103485896,44.0233140005688,400,0,throughput,oe_throughput
+scx,0,compute,default,2395.2209280450647,,0,0,default,
+scx,0,compute,throughput,2503.4683315343304,,0,0,throughput,oe_throughput

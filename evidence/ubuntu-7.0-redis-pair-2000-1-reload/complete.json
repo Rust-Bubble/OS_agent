@@ -1,0 +1,18 @@
+{
+  "restored": true,
+  "worker_ops": "oe_short_head",
+  "requests": 48000,
+  "p99_ms": 1.683465,
+  "wire_p99_ms": 1.610326,
+  "send_lag_p99_ms": 0.129159,
+  "late_2ms": 62,
+  "elapsed_s": 24.001268581,
+  "blocks_per_s": 16293.305442595345,
+  "redis_wait_ns": 12348562451,
+  "redis_slices": 24049,
+  "initial_seq": 122,
+  "final_seq": 124,
+  "initial_pid": 14238,
+  "final_pid": 14270,
+  "final_profile": "throughput"
+}

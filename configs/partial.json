@@ -1,0 +1,11 @@
+{
+  "thresholds": {"busy": 0.70, "pressure": 0.12, "wake_ms": 2.0, "egress_bps": 131072},
+  "stable_samples": 2,
+  "benchmark_interval_s": 0.1,
+  "cooldown_s": 1.0,
+  "profiles": {
+    "throughput": {"argv": ["../extensions/oe-scx", "throughput"], "ops": "oe_throughput", "scope": "partial"},
+    "latency": {"argv": ["../extensions/oe-scx", "latency"], "ops": "oe_latency", "scope": "partial"}
+  },
+  "weights": {"throughput": 125, "latency": 200}
+}

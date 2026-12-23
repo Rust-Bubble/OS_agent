@@ -1,0 +1,45 @@
+oeagent/__main__.py: OK
+oeagent/feedback.py: OK
+oeagent/experience.py: OK
+oeagent/core.py: OK
+oeagent/linux.py: OK
+oeagent/workloads.py: OK
+oeagent/scx.py: OK
+experiments/application_feedback.py: OK
+experiments/benchmark.py: OK
+experiments/redis_load.py: OK
+experiments/redis_interference.py: OK
+experiments/redis_schedule.py: OK
+configs/partial.json: OK
+extensions/oe-scx: OK
+extensions/oe_throughput.bpf.o: OK
+extensions/oe_latency.bpf.o: OK
+rules 19104
+rules 0.888386 13686.936356167273
+latency 19104
+latency 0.900385 13647.76388108733
+default 19104
+default 3.64105 13779.31653007689
+default 19105
+default 3.481205 13726.71143899186
+latency 19105
+latency 1.994802 13675.4121752934
+rules 19105
+rules 0.927841 13745.837635311338
+oeagent/__main__.py: OK
+oeagent/feedback.py: OK
+oeagent/experience.py: OK
+oeagent/core.py: OK
+oeagent/linux.py: OK
+oeagent/workloads.py: OK
+oeagent/scx.py: OK
+experiments/application_feedback.py: OK
+experiments/benchmark.py: OK
+experiments/redis_load.py: OK
+experiments/redis_interference.py: OK
+experiments/redis_schedule.py: OK
+configs/partial.json: OK
+extensions/oe-scx: OK
+extensions/oe_throughput.bpf.o: OK
+extensions/oe_latency.bpf.o: OK
+DONE

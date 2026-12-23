@@ -1,0 +1,13 @@
+{
+  "worker_ops": "oe_latency",
+  "requests": 42000,
+  "p99_ms": 3.348061,
+  "wire_p99_ms": 3.281318,
+  "send_lag_p99_ms": 0.158936,
+  "late_2ms": 716,
+  "elapsed_s": 12.000154181,
+  "blocks_per_s": 13428.577464041502,
+  "redis_wait_ns": 334357336,
+  "redis_slices": 40729,
+  "restored": true
+}

@@ -1,0 +1,22 @@
+{
+  "kernel": "7.0.0-44-generic",
+  "vcpus": 4,
+  "memory": "MemTotal:        8135028 kB",
+  "tools": [
+    "Ubuntu clang version 18.1.3 (1)",
+    "cc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0",
+    "libbpf1:amd64\t1:1.3.0-2build2"
+  ],
+  "file_sha256": {
+    "extensions/oe-scx": "f31658c591efbfd4a40645bff6df3e3c6a595c30aea5361d443658705c84fab7",
+    "extensions/oe_latency.bpf.o": "72d851a47ebf0f3f8ec6f00dc8f4b766b34c83dfeb4a581165928c822e9870e2",
+    "extensions/oe_throughput.bpf.o": "a35ed8e02168a5a75053ec0af65f0b8eab0503a02340480b9974db9f6c1ddbb2",
+    "extensions/oe_scx.bpf.c": "295019703ebf9125b2bd155a78c1d1140c45b6188e84a71c49f0f635ac07cdd8",
+    "extensions/oe_scx.c": "a5f86da446cf6a9ae2a5a4e119f213351323e01d0e17ad1219a3c5bc1b37b4da",
+    "configs/partial.json": "b35c952359725ea10866b530d429ae0d313fac01e4cd4eba92217843858c1ad7",
+    "experiments/workload.py": "241db543093b89d97849a874795be32ec940d8a95f6a07cca2c704526c865cab",
+    "experiments/benchmark.py": "7c8f8c34644eeb4d74e3f06dd8dfcafdae205978b3de73ad4588dbc73f6bd8a8"
+  },
+  "service_containers": "3 paused",
+  "benchmark": "python3 experiments/benchmark.py --config configs/partial.json --backend scx --out ../results/partial-5x6 --cpus 0,1 --seconds 6 --repeat 5 --workers 4"
+}

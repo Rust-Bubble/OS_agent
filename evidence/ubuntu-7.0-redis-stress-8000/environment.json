@@ -1,0 +1,95 @@
+{
+  "args": {
+    "calibration": "../results/redis-matrix-5x6",
+    "out": "../results/redis-stress-8000",
+    "defer_target": false,
+    "targets": [
+      2.04
+    ],
+    "phase_seconds": 12,
+    "rate": 8000,
+    "redis_server": "redis-server",
+    "cpu": 0,
+    "client_cpu": 2,
+    "control_cpu": 3,
+    "workers": 2,
+    "warmup": 2,
+    "seconds": 12
+  },
+  "environment": {
+    "kernel": "7.0.0-44-generic",
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "python": "3.12.3",
+    "uid": 0,
+    "sched_ext_state": "disabled",
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": null,
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    }
+  },
+  "config": {
+    "thresholds": {
+      "busy": 0.7,
+      "pressure": 0.12,
+      "wake_ms": 2.0,
+      "egress_bps": 131072
+    },
+    "stable_samples": 2,
+    "benchmark_interval_s": 0.1,
+    "cooldown_s": 1.0,
+    "profiles": {
+      "throughput": {
+        "argv": [
+          "/opt/proj2/os/extensions/oe-scx",
+          "short_head"
+        ],
+        "ops": "oe_short_head",
+        "scope": "partial"
+      },
+      "latency": {
+        "argv": [
+          "/opt/proj2/os/extensions/oe-scx",
+          "latency"
+        ],
+        "ops": "oe_latency",
+        "scope": "partial"
+      }
+    },
+    "weights": {
+      "throughput": 125,
+      "latency": 200
+    }
+  },
+  "initial": "throughput",
+  "reason": "best measured batch rate within latency target",
+  "measurements": [
+    {
+      "profile": "throughput",
+      "worst_p99_ms": 2.035762,
+      "median_blocks_per_s": 16422.90148219026
+    },
+    {
+      "profile": "latency",
+      "worst_p99_ms": 0.244433,
+      "median_blocks_per_s": 15952.985699670522
+    }
+  ],
+  "redis": "Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6",
+  "sha256": {
+    "experiments/redis_feedback.py": "e760e05e6a5c1d219b69315cefeb9e726bdbb6d6243279584b91e846854a0f49",
+    "experiments/redis_load.py": "a744b6bc25170145c1946e3d13ed624816fb47ad8087ddabcda26e2d82d18001",
+    "oeagent/service.py": "bd3e02ad840d7a05a8c453077231b0af80aee790ecc7375b158210698bda442e",
+    "oeagent/core.py": "b398bbfea1921d99fd987604a822c95c8b69153a91bf46da6a87f6ea293b8af9",
+    "oeagent/scx.py": "70fa5bc473f69b3e8b5e286f859ae37f7873f1dc57896e91537c9741f8478a12",
+    "extensions/oe-scx": "3796fbab1df56ded0632e8fd8b1e7b59c6270416e7feeb0fdef59723bdec7f3b",
+    "extensions/oe_latency.bpf.o": "f026c75c9696c986a7dbc643a73a836f42fa43534c7a3b1d4783a4cc0290ed84",
+    "extensions/oe_short_head.bpf.o": "6c7e3bfa9ce648151872d0a1042e60ebbac1854f5d43105193dbaab0f98f3400"
+  }
+}

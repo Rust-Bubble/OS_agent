@@ -1,0 +1,37 @@
+Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6
+feedback 19101
+feedback 6.655515 14072.963727493234
+default 19101
+default 3.307114 14054.06425797325
+throughput 19101
+throughput 8.81783 14958.61443769551
+rules 19101
+rules 3.347328 14010.46294169257
+latency 19101
+latency 3.673045 14014.244875343458
+latency 19102
+latency 3.248176 13836.12399162433
+rules 19102
+rules 2.77235 13875.848811063996
+throughput 19102
+throughput 9.124304 14739.358672477607
+default 19102
+default 3.442961 14016.046867768753
+feedback 19102
+feedback 7.138925 13788.105927251285
+oeagent/__main__.py: OK
+oeagent/feedback.py: OK
+oeagent/core.py: OK
+oeagent/linux.py: OK
+oeagent/workloads.py: OK
+oeagent/scx.py: OK
+experiments/application_feedback.py: OK
+experiments/benchmark.py: OK
+experiments/redis_load.py: OK
+experiments/redis_interference.py: OK
+experiments/redis_schedule.py: OK
+configs/partial.json: OK
+extensions/oe-scx: OK
+extensions/oe_throughput.bpf.o: OK
+extensions/oe_latency.bpf.o: OK
+DONE

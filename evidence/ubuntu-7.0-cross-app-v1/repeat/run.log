@@ -1,0 +1,48 @@
+START a-http-2.5-transfer-20202
+feedback 589.702289 11570.107305866595
+OK a-http-2.5-transfer-20202
+START a-http-2.5-feedback-20202
+feedback 1295.4285 11636.34740287955
+OK a-http-2.5-feedback-20202
+START a-http-2.5-latency-20202
+latency 324.957115 11482.526761646848
+OK a-http-2.5-latency-20202
+START a-http-2.5-rules-20202
+rules 773.315691 11378.611621859412
+OK a-http-2.5-rules-20202
+START b-http-2.5-rules-20202
+rules 4.512862 11398.117328763823
+OK b-http-2.5-rules-20202
+START b-http-2.5-latency-20202
+latency 298.441882 11228.008373268953
+OK b-http-2.5-latency-20202
+START b-http-2.5-feedback-20202
+feedback 1012.849349 11581.935234162333
+OK b-http-2.5-feedback-20202
+START b-http-2.5-transfer-20202
+feedback 4.454929 11354.217175906884
+OK b-http-2.5-transfer-20202
+START c-redis-2.5-rules-20205
+rules 0.619211 13870.609979659906
+OK c-redis-2.5-rules-20205
+oeagent/__main__.py: OK
+oeagent/feedback.py: OK
+oeagent/transfer.py: OK
+oeagent/experience.py: OK
+oeagent/core.py: OK
+oeagent/linux.py: OK
+oeagent/workloads.py: OK
+oeagent/scx.py: OK
+experiments/application_feedback.py: OK
+experiments/http_service.py: OK
+experiments/freeze_trials.py: OK
+experiments/benchmark.py: OK
+experiments/redis_load.py: OK
+experiments/redis_interference.py: OK
+experiments/redis_schedule.py: OK
+configs/partial.json: OK
+extensions/oe-scx: OK
+extensions/oe_throughput.bpf.o: OK
+extensions/oe_latency.bpf.o: OK
+../cross-app-v1/repeat/redis.json: OK
+DONE

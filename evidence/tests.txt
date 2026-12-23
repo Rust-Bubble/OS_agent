@@ -1,0 +1,34 @@
+test_bad_sample (test_agent.DecisionTests.test_bad_sample) ... ok
+test_cpu_accounting_no_guest_double (test_agent.DecisionTests.test_cpu_accounting_no_guest_double) ... ok
+test_debounce_and_cooldown (test_agent.DecisionTests.test_debounce_and_cooldown) ... ok
+test_full_loop (test_agent.DecisionTests.test_full_loop) ... ok
+test_group_scope (test_agent.DecisionTests.test_group_scope) ... ok
+test_invalid_cpu_range (test_agent.DecisionTests.test_invalid_cpu_range) ... ok
+test_missing_cpu (test_agent.DecisionTests.test_missing_cpu) ... ok
+test_multiple_tools_namespaced (test_agent.DecisionTests.test_multiple_tools_namespaced) ... ok
+test_network_signal (test_agent.DecisionTests.test_network_signal) ... ok
+test_profiles (test_agent.DecisionTests.test_profiles) ... ok
+test_psi (test_agent.DecisionTests.test_psi) ... ok
+test_reject_api_version (test_agent.DecisionTests.test_reject_api_version) ... ok
+test_spike_resets (test_agent.DecisionTests.test_spike_resets) ... ok
+test_dry_write_rejected (test_agent.ExtensionTests.test_dry_write_rejected) ... ok
+test_external_weight_preserved (test_agent.ExtensionTests.test_external_weight_preserved) ... ok
+test_replay_cannot_go_live (test_agent.ExtensionTests.test_replay_cannot_go_live) ... ok
+test_restore_original (test_agent.ExtensionTests.test_restore_original) ... ok
+test_weight_bounds (test_agent.ExtensionTests.test_weight_bounds) ... ok
+test_bad_profile (test_agent.ScxContractTests.test_bad_profile) ... ok
+test_died_detected (test_agent.ScxContractTests.test_died_detected) ... ok
+test_exclusive (test_agent.ScxContractTests.test_exclusive) ... ok
+test_external_not_touched (test_agent.ScxContractTests.test_external_not_touched) ... ok
+test_missing_binary (test_agent.ScxContractTests.test_missing_binary) ... ok
+test_missing_kernel (test_agent.ScxContractTests.test_missing_kernel) ... ok
+test_switch_and_recover (test_agent.ScxContractTests.test_switch_and_recover) ... ok
+test_wrong_ops_rollback (test_agent.ScxContractTests.test_wrong_ops_rollback) ... ok
+test_installed_skill (test_plugins.PluginTests.test_installed_skill) ... ok
+test_uninstalled_rejected (test_plugins.PluginTests.test_uninstalled_rejected) ... ok
+test_version_check (test_plugins.PluginTests.test_version_check) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.576s
+
+OK

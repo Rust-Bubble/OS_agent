@@ -1,0 +1,40 @@
+/src/sp3/acl-2.3.1-5.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/cpio-2.14-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/dbus-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/dbus-common-1.14.8-3.oe2403sp3.noarch.rpm: digests signatures OK
+/src/sp3/dbus-daemon-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/dbus-libs-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/dbus-tools-1.14.8-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/device-mapper-1.02.195-23.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/dracut-059-14.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/file-5.45-4.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/findutils-4.9.0-1.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/gettext-0.22-4.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/grub2-common-2.12-47.oe2403sp3.noarch.rpm: digests signatures OK
+/src/sp3/grub2-tools-2.12-47.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/grub2-tools-minimal-2.12-47.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/grubby-8.40-37.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/kmod-30-11.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/kmod-libs-30-11.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/libfdisk-2.39.1-31.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/libkcapi-1.4.0-8.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/libseccomp-2.5.4-5.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/libsemanage-3.5-7.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/libutempter-1.2.1-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/os-prober-1.81-3.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/shadow-4.14.3-8.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/shadow-subid-devel-4.14.3-8.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/systemd-255-50.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/systemd-udev-255-50.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/util-linux-2.39.1-31.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/sp3/xz-5.4.7-6.oe2403sp3.x86_64.rpm: digests signatures OK
+/src/fedora/kernel-core-6.19.10-300.fc44.x86_64.rpm: digests signatures OK
+/src/fedora/kernel-modules-core-6.19.10-300.fc44.x86_64.rpm: digests signatures OK
+/bin/sh
+kernel-uname-r = 6.19.10-300.fc44.x86_64
+rpmlib(CompressedFileNames) <= 3.0.4-1
+rpmlib(FileDigests) <= 4.6.0-1
+rpmlib(PayloadFilesHavePrefix) <= 4.0-1
+rpmlib(PayloadIsXz) <= 5.2-1
+posttrans scriptlet (using /bin/sh):
+/sbin/depmod -a 6.19.10-300.fc44.x86_64

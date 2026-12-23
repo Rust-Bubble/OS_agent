@@ -1,0 +1,72 @@
+{
+  "environment": {
+    "kernel": "7.0.0-44-generic",
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "python": "3.12.3",
+    "uid": 0,
+    "sched_ext_state": "disabled",
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": null,
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    }
+  },
+  "config": {
+    "thresholds": {
+      "busy": 0.7,
+      "pressure": 0.12,
+      "wake_ms": 2.0,
+      "egress_bps": 131072
+    },
+    "stable_samples": 2,
+    "benchmark_interval_s": 0.1,
+    "cooldown_s": 1.0,
+    "profiles": {
+      "throughput": {
+        "argv": [
+          "../extensions/oe-scx",
+          "throughput"
+        ],
+        "ops": "oe_throughput",
+        "scope": "partial"
+      },
+      "latency": {
+        "argv": [
+          "../extensions/oe-scx",
+          "latency"
+        ],
+        "ops": "oe_latency",
+        "scope": "partial"
+      }
+    },
+    "weights": {
+      "throughput": 125,
+      "latency": 200
+    }
+  },
+  "config_sha256": "b35c952359725ea10866b530d429ae0d313fac01e4cd4eba92217843858c1ad7",
+  "args": {
+    "learn": false,
+    "experience": "/opt/proj2/experience-v1/check/experience.json",
+    "functional_only": false,
+    "backend": "scx",
+    "out": "/opt/proj2/experience-v1/reuse",
+    "cpus": "0,1",
+    "seconds": 3.0,
+    "repeat": 2,
+    "workers": 3,
+    "seed": 19003,
+    "config": "configs/partial.json"
+  },
+  "cpus": [
+    0,
+    1
+  ],
+  "performance_evidence": true
+}

@@ -1,0 +1,5 @@
+backend,repeat,scenario,arm,blocks_per_s,p99_ms,timer_samples,switches,observed_profiles
+smoke,0,mixed,dry-run,48529.81224074733,0.6542709888890386,239,1,"default,throughput"
+smoke,0,compute,dry-run,51258.78076926946,,0,1,"default,throughput"
+smoke,1,mixed,dry-run,50823.03453513615,0.3677819804579485,239,1,"default,throughput"
+smoke,1,compute,dry-run,47996.58634619441,,0,1,"default,throughput"
