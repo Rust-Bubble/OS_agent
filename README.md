@@ -1,6 +1,10 @@
-# openEuler 自适应资源管控 Agent · Proj 2
+# Cronus Agent · 面向 openEuler 的自适应资源管控 · Proj2
 
 这是一个可以在线或离线决策的用户态 Agent：读取负载指标，选择默认、偏吞吐或偏延迟的策略。Python 仅使用标准库。真实调度通过已有的 scx 前台程序执行，不在模型端执行命令。
+
+## 调度看板
+
+部署 Cronus Agent 后，可在同一台 Linux 服务器上启动看板，通过 SSH 转发从自己的电脑查看该服务器的实时数据。详见[部署者访问步骤](web/README.md#部署者从自己的电脑查看)。在本机运行 `python -X utf8 -B web/serve.py`，打开 <http://127.0.0.1:8765/>，也可以查看包内历史回放。
 
 ## 按目标诊断和执行
 
@@ -99,8 +103,8 @@ sudo python3 -B -m oeagent chat --offline --cgroup /sys/fs/cgroup/oeagent-job \
 
 先用 `python3 -m oeagent chat --offline` 体验本地中文指令。真实调度见下文的局部调度和 Redis 实验，均可离线运行。需要在线问答或模型建议时，按以下步骤配置 DeepSeek。
 
-1. 在本机创建或编辑 `configs/api-key.txt`，唯一一行填写自己的 **DeepSeek 官方 API Key**。只填 Key，不加引号或 `Bearer`，无需填 URL、模型名、工作空间或环境变量。该文件是本地明文密钥；不要发给他人、提交到仓库或重新打包分发。Linux 部署建议仅让运行账户读取。其他供应商的 Key 不能直接代用。
-2. 在指定的 Linux 服务器项目目录执行 `python3 -m oeagent chat`。看到「你 ›」就能输入中文或 `/` 命令；不会自动刷日志或持续调用模型。`python3 -m oeagent chat --offline` 可完全离线运行。需要原来的 JSON 流时仍用 `python3 -m oeagent run`。
+1. 在 Linux 服务器项目目录执行 `python3 -m oeagent chat`。尚未配置时，启动提示会引导你用 `/status` 查看系统状态、用 `/apikey` 配置 DeepSeek、用 `/` 查看命令。可以直接使用本地功能。`python3 -m oeagent chat --offline` 可完全离线运行。JSON 流入口为 `python3 -m oeagent run`。
+2. 输入 `/apikey`，在隐藏输入提示中粘贴 **DeepSeek 官方 API Key**，按回车保存并立即生效。留空或按 Ctrl+C 取消。下次启动会自动读取当前安装目录的 `configs/api-key.txt`。再输入 `/apikey` 可以更换，新服务器或新安装目录需单独配置。已手动配置的文件仍可读取。命令在 Linux 上以仅文件所有者可读写的权限保存密钥。分发项目时排除该文件。
 3. 看到 `decision_source=model` 表示收到并采用了有效回复；`model_cache` 表示同类负载复用了近期回复；`rules_fallback` 表示回退，`reason` 中可看到负载改变、网络错误或 HTTP 状态。空 Key 时显示 `rules`。另可用 `python3 -m oeagent api-check` 发一条合成样本独立检查连通性和模型权限，失败返回非零；该命令不采集本机负载、不启动调度器。
 
 ## 终端对话：一分钟试一遍
@@ -432,6 +436,10 @@ sudo python3 -m oeagent run --cgroup /sys/fs/cgroup/your-test-job --egress-helpe
 这里交付的是**网络观测**和**资源控制**示例，而不是完整防火墙或安全策略库。eBPF 计数器与 cgroup 权重分别做过真实验证；它们与 scx 的联合闭环仍需 SP3 环境。对 BPF attach 的测试需 BPF 权限和可创建子组的 cgroup v2；普通账号缺授权会返回 77，而不是假装通过。
 
 ## 6. 如何接入新的 Tool / Skill
+
+在交互终端输入 `/tool`，可以查看内置能力及启用条件、当前 Python 环境发现的扩展，以及当前会话的后台任务和应用目标能力计划。外部扩展只枚举安装元数据。使用下方的启动参数加载所选插件。
+
+输入 `/skills` 浏览项目的 Markdown 指南，输入 `/skills 负载诊断` 或 `/skills 应用目标诊断` 查看步骤。指南由用户阅读和执行，代码里的 Python Skill 负责返回调度建议。
 
 接口见 `oeagent/core.py`，加载器见 `oeagent/discovery.py`。无需修改主循环。扩展是受信的本地 Python 包，不下载或执行远程代码。
 

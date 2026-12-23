@@ -1,0 +1,1 @@
+{"schema": "oeagent-learning-v1", "records": [{"profile": "latency", "progress": 8170.714651556998, "wait": 9.074793726833318e-05, "busy": 0.9964775172483105, "delay": 0.0856536, "scope": "d9f10f85baf041b6730f8f2520455ed27b3c2b3d3632bcffaa2945abfbe8c207", "at_ns": 1798006732462630693, "gain": false}]}

@@ -3,9 +3,11 @@ No pip packages. Without a TTY/readline, use ordinary line input and defer notic
 """
 import ctypes
 import ctypes.util
+import getpass
 import queue
 import select
 import sys
+import warnings
 
 PROMPT='你 › '
 
@@ -54,6 +56,16 @@ class Console:
             if read:self.rl.rl_callback_read_char()
             self.notices_now()
         return self.value
+
+    def read_secret(self, prompt):
+        if not sys.stdin.isatty() or not sys.stderr.isatty():
+            raise OSError('A terminal is required for hidden input')
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', getpass.GetPassWarning)
+            try:
+                return getpass.getpass(prompt)
+            except getpass.GetPassWarning as exc:
+                raise OSError('Hidden input is unavailable') from exc
 
     def close(self):
         if self.installed:self.rl.rl_callback_handler_remove();self.installed=False

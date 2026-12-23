@@ -1,3 +1,5 @@
-/configs/api-key.txt
+configs/api-key.txt
 __pycache__/
-*.py[cod]
+*.pyc
+extensions/oe-scx
+extensions/*.bpf.o

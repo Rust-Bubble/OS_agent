@@ -1,0 +1,6 @@
+{"second": 0, "requests": 3500, "p99_ms": 3.441299, "wire_p99_ms": 3.36583, "send_lag_p99_ms": 0.114096, "late_2ms": 462, "elapsed_s": 1.000099701, "blocks_per_s": 13283.675604258582, "http_wait_ns": 348669917, "http_slices": 4232}
+{"second": 1, "requests": 3500, "p99_ms": 3.289167, "wire_p99_ms": 3.228148, "send_lag_p99_ms": 0.124009, "late_2ms": 141, "elapsed_s": 0.999990474, "blocks_per_s": 13190.125649136935, "http_wait_ns": 90022219, "http_slices": 6305}
+{"second": 2, "requests": 3500, "p99_ms": 0.468875, "wire_p99_ms": 0.146369, "send_lag_p99_ms": 0.131865, "late_2ms": 15, "elapsed_s": 0.999997429, "blocks_per_s": 11156.028682149741, "http_wait_ns": 5662355, "http_slices": 6938}
+{"second": 3, "requests": 3500, "p99_ms": 0.220456, "wire_p99_ms": 0.111044, "send_lag_p99_ms": 0.126167, "late_2ms": 0, "elapsed_s": 1.000013896, "blocks_per_s": 9712.865030027542, "http_wait_ns": 226887, "http_slices": 6973}
+{"second": 4, "requests": 3500, "p99_ms": 0.223032, "wire_p99_ms": 0.110997, "send_lag_p99_ms": 0.132782, "late_2ms": 0, "elapsed_s": 1.000010456, "blocks_per_s": 10415.891091442747, "http_wait_ns": 226664, "http_slices": 6995}
+{"second": 5, "requests": 3500, "p99_ms": 0.223413, "wire_p99_ms": 0.113785, "send_lag_p99_ms": 0.128921, "late_2ms": 0, "elapsed_s": 1.000364544, "blocks_per_s": 10582.142343501531, "http_wait_ns": 379176, "http_slices": 6786}

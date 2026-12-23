@@ -8,6 +8,7 @@ from collections import deque
 from pathlib import Path
 
 from .core import Engine, Gate, LoadSkill, Registry, Sample
+from . import capability_help
 from .linux import ProcSensor
 from .scx import DryRun
 from . import dialogue as dlg, goal_chat, model_api, govern, workloads, console_style as ui
@@ -36,6 +37,8 @@ class Session:
         self.lock = threading.RLock()
         self.stop_event = threading.Event()
         self.worker = None
+        self.goal_selection = {}
+        self.goal_sampling = False
         self.watch_fact = self.focus = None
         self.focus_watch = False
         self.closed = False
@@ -102,6 +105,9 @@ class Session:
                 return '请先用 /goal 2.5 10500 完成一次只读诊断，确认目标和执行条件。'
             targets, inode = self.pending_goal
         self.pending_goal = self.goal_report = None
+        with self.lock:
+            self.goal_selection = {}
+            self.goal_sampling = False
         self.stop_event.clear()
         mode = '执行' if apply else '只读诊断'
         title = f'{source}目标 · {mode} · P99 ≤ {targets[0]:g} ms，进度 ≥ {targets[1]:g}/秒'
@@ -118,6 +124,8 @@ class Session:
                 nonlocal plan, result
                 if event['event'] == 'plan':
                     plan = event
+                    with self.lock:
+                        self.goal_selection = dict(plan['selected'])
                     tools = '、'.join(plan['selected'])
                     message = '选用 ' + tools
                     if plan['metrics'] == 'system_only':
@@ -128,6 +136,9 @@ class Session:
                     result = event
                     return
                 else:
+                    if event['event'] == 'sample':
+                        with self.lock:
+                            self.goal_sampling = True
                     message = goal_chat.STAGES[event['stage']] + ' · ' + event['reason']
                     learning = event.get('learning', {})
                     if 'matches' in learning:
@@ -278,9 +289,30 @@ class Session:
     def close(self):
         self.stop();self.engine.actuator.close();self.closed=True
 
+    def task_capabilities(self):
+        with self.lock:
+            worker = self.worker
+            if not worker or not worker.is_alive():
+                return ['当前会话无后台观测或管控任务。']
+            if worker.name == 'oeagent-watch':
+                return ['系统观测 · ProcSensor 采样、LoadSkill 给出建议。']
+            if worker.name == 'oeagent-controller':
+                if self.control_live:
+                    return ['工作组管控 · 当前在监测负载并按条件调整 cgroup v2 cpu.weight。']
+                return ['工作组管控 · 正在准备或收尾。']
+            if not self.goal_selection:
+                return ['应用目标 · 正在检查目标并生成能力清单。']
+            phase = '应用目标已开始采样' if self.goal_sampling else '应用目标已生成计划，等待采样'
+            return [phase + ' · 本次计划选用：', *(
+                f'{name} · {purpose}' for name, purpose in self.goal_selection.items())]
+
     def do(self,op,arg='',text=''):
         if op=='exit':self.close();return '已退出，后台观察已结束。'
         if op=='help':return dlg.MENU
+        if op == 'tool':
+            return capability_help.tools(self.task_capabilities())
+        if op == 'skills':
+            return capability_help.guide(arg)
         if op == 'models':
             if arg:
                 self.model = model_api.MODELS[arg]
@@ -378,6 +410,29 @@ class Session:
         except (OSError,RuntimeError) as e:return f'操作未完成（{type(e).__name__}），请检查 Linux 采样接口；会话仍可继续。'
 
 
+def configure_api_key(session, console, line, offline):
+    if line.strip().lower() != '/apikey':
+        return '请输入 /apikey，再在隐藏输入提示中粘贴 Key。'
+    if offline:
+        return '当前以 --offline 启动。使用 python3 -m oeagent chat 启动后可配置 DeepSeek。'
+    try:
+        key = console.read_secret('DeepSeek API Key（隐藏输入，回车保存，留空取消）：').strip()
+    except (KeyboardInterrupt, EOFError):
+        return '已取消，保留原配置。'
+    except OSError:
+        return '请在支持隐藏输入的交互终端中使用 /apikey。'
+    if not key:
+        return '已取消，保留原配置。'
+    try:
+        model_api.save_key(key)
+    except ValueError:
+        return 'Key 格式无效，请只粘贴一行 DeepSeek API Key。'
+    except OSError:
+        return '保存失败，请检查当前账户是否能写入 configs 目录。原配置仍可使用。'
+    session.key = key
+    return 'DeepSeek API Key 已保存并生效。下次启动将自动读取，输入 /apikey 可更换。'
+
+
 def launch(offline=False, goal_options=None):
     from .terminal import Console
     note=''
@@ -386,6 +441,8 @@ def launch(offline=False, goal_options=None):
     cfg=json.loads((ROOT/'configs/agent.json').read_text());session=Session(cfg,key,goal_options=goal_options)
     console=Console(session.notices)
     print(ui.home(),flush=True)
+    if not offline and not key:
+        print('输入 /status 查看系统状态，输入 /apikey 配置 DeepSeek，输入 / 查看全部命令。', flush=True)
     if goal_options:
         print(f'目标工作组 {goal_options.cgroup} · 输入 /goal 2.5 10500 只读诊断。', flush=True)
     if note:print(note,flush=True)
@@ -394,7 +451,11 @@ def launch(offline=False, goal_options=None):
         while not session.closed:
             line=console.read()
             if line is None:break
-            reply=session.handle(line)
+            command = line.strip().lower().split(maxsplit=1)
+            if command and command[0] == '/apikey':
+                reply = configure_api_key(session, console, line, offline)
+            else:
+                reply = session.handle(line)
             if reply:print(ui.message(reply),flush=True)
     except KeyboardInterrupt:print('\n会话已中断。',flush=True)
     finally:session.close();console.close()

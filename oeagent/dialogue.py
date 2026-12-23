@@ -10,7 +10,7 @@ NOARG = {'help','status','stop','history','why','effect','answer','greet'}
 MENU = ('负载观测\n  /status           系统概览\n  /workloads        活跃进程与资源特征\n  /watch 10         后台观察系统 10 秒\n\n'
         '工作组管控\n  /run mixed        新建任务：计算 → 周期唤醒 → 空闲\n  /run cpu          单一计算任务；另可选 latency\n  /manage 组名 秒数  接管已有的 oeagent- 专用叶工作组\n  /policy auto      管控偏好：auto / default / throughput / latency\n  /stop             停止观察或管控，释放接管\n\n'
         '应用目标（启动时绑定 --cgroup）\n  /goal 2.5 10500   只读诊断 P99 上限和每秒进度下限\n  /apply            执行刚才诊断的目标\n  /result           查看窗口、切换与恢复结果\n\n'
-        '会话\n  /models           查看模型，输入 /models flash 或 /models pro 切换\n  /advise           询问当前策略建议\n  /why   /history   决策依据与会话记录\n  /exit             退出控制台')
+        '会话\n  /tool             查看内置能力、已安装扩展和当前任务\n  /skills           浏览 Markdown 任务指南\n  /apikey           隐藏输入并保存 DeepSeek API Key\n  /models           查看模型，输入 /models flash 或 /models pro 切换\n  /advise           询问当前策略建议\n  /why   /history   决策依据与会话记录\n  /exit             退出控制台')
 
 def clean(text):
     return ''.join(c for c in str(text) if c == '\n' or unicodedata.category(c)[0] != 'C').strip()
@@ -60,6 +60,14 @@ def local_intent(raw):
     s=unicodedata.normalize('NFKC',raw).strip().lower()
     if s.startswith('/'):
         bits=s[1:].split(); op=bits[0] if bits else 'help'
+        if op == 'tool':
+            if len(bits) == 1:
+                return op, ''
+            raise ValueError('用法：/tool')
+        if op == 'skills':
+            if len(bits) <= 2:
+                return op, bits[1] if len(bits) == 2 else ''
+            raise ValueError('用法：/skills 或 /skills <名称>')
         if op in ('answer','greet','effect'):raise ValueError('输入 / 查看命令。')
         return validated(op,' '.join(bits[1:]))
     s=s.strip(' 。！？?!')

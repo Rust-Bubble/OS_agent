@@ -1,9 +1,14 @@
 """Opt-in discovery of locally INSTALLED, trusted Python plugins; no downloads."""
+from collections import Counter
 from importlib import metadata
 
 def _entries(group):
     all_entries=metadata.entry_points()
     return list(all_entries.select(group=group) if hasattr(all_entries,'select') else all_entries.get(group,()))
+
+def installed(kind):
+    """Report entry point names and counts without importing plugin code."""
+    return sorted(Counter(entry.name for entry in _entries('oeagent.' + kind)).items())
 
 def create(kind, name, options):
     if kind not in ('tools','skills'): raise ValueError('unknown plugin kind')

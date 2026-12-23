@@ -2,6 +2,7 @@
 import http.client
 import json
 import socket
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -37,9 +38,30 @@ def read_key(path=None):
         return ''
     if not key or key == PLACEHOLDER:
         return ''
-    if len(key) > 1024 or not key.isascii() or not all(33 <= ord(c) <= 126 for c in key):
-        raise ValueError('invalid format in configs/api-key.txt: one plain-text key only')
+    validate_key(key)
     return key
+
+
+def validate_key(key):
+    if (not key or key == PLACEHOLDER or len(key) > 1024
+            or not all(33 <= ord(c) <= 126 for c in key)):
+        raise ValueError('expected one plain-text DeepSeek API key')
+
+
+def save_key(key, path=None):
+    validate_key(key)
+    path = KEY_FILE if path is None else Path(path)
+    # A private temporary file keeps the old key intact until the write succeeds.
+    with tempfile.NamedTemporaryFile(mode='w', encoding='ascii', dir=path.parent,
+                                     prefix='.oeagent-key-', delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(key + '\n')
+            stream.close()
+            temporary.replace(path)
+        finally:
+            stream.close()
+            temporary.unlink(missing_ok=True)
 
 
 def request_profile(key, sample, *, model=MODEL, opener=None):
