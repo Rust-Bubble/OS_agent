@@ -12,7 +12,8 @@ from .core import PROFILES
 KEY_FILE = Path(__file__).resolve().parents[1] / 'configs' / 'api-key.txt'
 PLACEHOLDER = 'YOUR_DEEPSEEK_API_KEY'
 ENDPOINT = 'https://api.deepseek.com/chat/completions'
-MODEL = 'deepseek-flash'
+MODELS = {'flash': 'deepseek-flash', 'pro': 'deepseek-v4-pro'}
+MODEL = MODELS['flash']
 SYSTEM = ('You select a CPU scheduler profile for a Linux workload. Input consists only of aggregate numeric metrics: '
           'busy and cpu_pressure are fractions; wake_ms is agent timer lateness, not application P99. '
           'Choose latency if there is contention and late wakeups, throughput for sustained CPU saturation, '
@@ -41,10 +42,10 @@ def read_key(path=None):
     return key
 
 
-def request_profile(key, sample, *, opener=None):
+def request_profile(key, sample, *, model=MODEL, opener=None):
     metrics = {'busy': round(sample.busy, 4), 'cpu_pressure': round(sample.pressure, 4),
                'wake_ms': round(sample.wake_ms, 3)}
-    body = {'model': MODEL, 'stream': False, 'thinking': {'type': 'disabled'},
+    body = {'model': model, 'stream': False, 'thinking': {'type': 'disabled'},
             'max_tokens': 96, 'response_format': {'type': 'json_object'},
             'messages': [{'role': 'system', 'content': SYSTEM},
                          {'role': 'user', 'content': json.dumps(metrics, allow_nan=False)}]}

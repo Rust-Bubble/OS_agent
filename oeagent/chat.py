@@ -29,7 +29,8 @@ class Session:
         self.rules = LoadSkill(cfg['thresholds'])
         self.engine = self.make_engine()
         self.mode = 'auto'
-        self.router = router or dlg.remote_intent
+        self.model = model_api.MODEL
+        self.router = router or self.route_question
         self.records, self.turns = deque(maxlen=100), deque(maxlen=4)
         self.notices = queue.Queue()
         self.lock = threading.RLock()
@@ -42,6 +43,9 @@ class Session:
         self.control_live = False
         self.last_control = ''
         self.control_focus = False
+
+    def route_question(self, key, question, evidence, turns):
+        return dlg.remote_intent(key, question, evidence, turns, model=self.model)
 
     def make_engine(self):
         return Engine(self.rules, Gate(self.cfg['stable_samples'], self.cfg['cooldown_s']), DryRun())
@@ -271,6 +275,14 @@ class Session:
     def do(self,op,arg='',text=''):
         if op=='exit':self.close();return '已退出，后台观察已结束。'
         if op=='help':return dlg.MENU
+        if op == 'models':
+            if arg:
+                self.model = model_api.MODELS[arg]
+            lines = [f'当前模型   {self.model}（仅本次会话）']
+            lines.extend(f'/models {name}   {model}' for name, model in model_api.MODELS.items())
+            if not self.key:
+                lines.append('当前为离线会话，仅本地指令可用。')
+            return ui.panel('DeepSeek 模型', lines)
         if op == 'goal':
             return self.start_goal(tuple(map(float, arg.split())))
         if op == 'apply':
@@ -291,6 +303,13 @@ class Session:
         if op=='effect':return self.last_control or '当前没有工作组写入记录。系统观测只提供建议。'
         if op=='workloads':return self.workload_list()
         if op in ('run','manage'):return self.start_job(op,arg)
+        if op == 'metric' and arg == 'compare':
+            explanation = ('CPU 利用率看处理器有多忙，表示所观测逻辑核的平均忙碌时间占比。'
+                           'CPU 压力（PSI some）看任务等了多久，表示采样期间至少一个可运行任务在等 CPU 的时间占比。'
+                           '例如四核各跑一个计算任务时，利用率可接近 100%，压力仍可接近 0%。'
+                           '再加入一个持续计算的任务，利用率仍接近 100%，排队压力却会上升。')
+            self.focus_on('指标解释', explanation)
+            return explanation
         if op=='metric':
             return {'psi':'CPU 等待压力不是 CPU 在等磁盘：它是采样期间，至少一个可运行任务在等 CPU 的时间占比。例如 1 秒里有 100 毫秒有任务排队，压力约为 10%。', 'wake':'唤醒迟到量是 Agent 实际醒来的时刻，比计划唤醒时刻晚了多少毫秒。它反映调度延迟的一条线索，不是应用的 P99。', 'busy':'CPU 忙碌率是所观察逻辑核的非空闲时间占比。全机平均值低，不代表每个核都空闲。'}[arg]
         if op=='greet':return '你好。想看这台机器现在忙不忙，还是想演示一次策略切换？'
@@ -298,7 +317,7 @@ class Session:
         if op=='advise':
             s=self.sensor.sample(.2);result=None; why='未启用模型'
             if self.key:
-                try:result=model_api.request_profile(self.key,s)
+                try:result=model_api.request_profile(self.key, s, model=self.model)
                 except model_api.ApiError as e:why=str(e)
             if result is None:
                 result,_=self.rules.decide(s);src='本地建议'; why=why+'，按本地规则判断。'+self.reason(s,result)
@@ -315,6 +334,11 @@ class Session:
         try:
             if raw.strip().lower()=='/advise' or raw.strip('？?。') in ('问问模型','让模型判断一下','模型建议呢','你会怎么选'):
                 return self.do('advise')
+            if raw.strip(' 。！？?!') in ('什么意思', '什么意思啊', '没听懂', '举个例子'):
+                focus = self.evidence()['focus']
+                if focus and focus[0] == '指标解释':
+                    return ('想象只有一个 CPU 核。一个任务一直运行，利用率接近 100%，没有其他任务排队，压力接近 0%。'
+                            '两个任务都想一直运行，利用率仍接近 100%，但总有一个在排队，压力也接近 100%。')
             explicit = None
             if not raw.startswith('/') and self.goal_options is not None:
                 explicit = dlg.goal_intent(raw)

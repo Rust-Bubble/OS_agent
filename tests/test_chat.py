@@ -16,6 +16,50 @@ class ChatTests(unittest.TestCase):
         for txt,val in [('帮我盯十秒',('watch','10')),('帮我观察二十三秒',('watch','23')),('帮我监控 2 秒',('watch','2')),('刚才真的改了系统吗？',('effect','')),('为什么不选吞吐优先？',('why','')),('现在机器忙吗？',('status','')),('改成吞吐优先',('policy','throughput')),('恢复自动',('policy','auto')),('／demo cpu',('demo','cpu'))]:
             self.assertEqual(d.local_intent(txt),val)
     def test_help_empty(self):self.assertIn('/watch',self.s.handle('/'));self.assertEqual(self.s.handle('  '),'')
+    def test_metric_comparison_after_status(self):
+        self.s.key = 'unit-test-only'
+        self.assertIn('真实采样', self.s.handle('/status'))
+        with patch.object(self.s.sensor, 'sample', side_effect=AssertionError), patch.object(
+                model_api, 'post_content', side_effect=AssertionError):
+            for question in ('CPU 压力和 CPU 利用率有什么区别？', 'CPU占用率与等待压力有何不同？',
+                             'CPU PSI 和利用率怎么区分', 'CPU 压力和 CPU 利用率有什么区别？'):
+                answer = self.s.handle(question)
+                self.assertIn('PSI some', answer)
+                self.assertIn('平均忙碌时间占比', answer)
+                self.assertIn('指标解释', self.s.handle('/why'))
+                self.assertIn('一个 CPU 核', self.s.handle('什么意思？'))
+        self.assertIn('真实采样', self.s.handle('现在 CPU 利用率是多少？'))
+
+    def test_session_models_and_request_bodies(self):
+        self.assertIn('/models', self.s.handle('/help'))
+        self.assertIn('离线', self.s.handle('/models'))
+        self.s.key = 'unit-test-only'
+        self.s.goal_options = object()
+        answer = json.dumps(dict(op='answer', arg='', text='测试回答'))
+        with patch.object(model_api, 'post_content', side_effect=[answer, answer, '{"profile":"default"}', answer]) as post:
+            self.assertIn('deepseek-flash', self.s.handle('/models'))
+            self.s.handle('/models Pro')
+            self.assertIn('用法', self.s.handle('/models invalid'))
+            self.assertIn('当前模型   deepseek-v4-pro', self.s.handle('/models'))
+            post.assert_not_called()
+            self.s.handle('讲讲调度公平性')
+            self.s.handle('P99 不超过 2 ms，进度至少 100')
+            self.s.handle('/advise')
+            self.s.handle('/models flash')
+            self.s.handle('讲讲调度公平性')
+            self.assertEqual([call.args[1]['model'] for call in post.call_args_list],
+                             ['deepseek-v4-pro'] * 3 + ['deepseek-flash'])
+
+    def test_model_selection_is_local_and_session_scoped(self):
+        self.s.handle('/models pro')
+        other = Session(CFG, sensor=Sensor())
+        self.addCleanup(other.close)
+        self.assertEqual(other.model, 'deepseek-flash')
+        with patch.object(model_api, 'post_content', return_value=json.dumps(dict(op='models', arg='flash', text=''))):
+            self.s.key = 'unit-test-only'
+            self.assertIn('invalid_chat_response', self.s.handle('换个模型'))
+        self.assertEqual(self.s.model, 'deepseek-v4-pro')
+
     def test_bad_args(self):
         for txt in ['/watch -1','/watch 301','/watch 1.2','/policy','/policy all','/status shell','/demo unknown','/nope','/exit now']:
             self.assertTrue(any(s in self.s.handle(txt) for s in ('用法','未知命令')));self.assertFalse(self.s.closed)

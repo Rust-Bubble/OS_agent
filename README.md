@@ -88,6 +88,8 @@ sudo python3 -B -m oeagent chat --offline --cgroup /sys/fs/cgroup/oeagent-job \
 
 | 输入 | 行为 |
 |---|---|
+| `/models` | 查看当前模型及切换命令。`/models pro` 选择 `deepseek-v4-pro`，`/models flash` 切回 `deepseek-flash`。每次启动默认 Flash。选择仅对当前会话后续的在线问答、目标解析和 `/advise` 生效。离线会话仍使用本地指令。 |
+| “CPU 压力和 CPU 利用率有什么区别？” | 本地解释两项指标，追问“什么意思？”可查看单核排队示例。 |
 | `/status`、`现在机器忙吗？` | 读取当前 CPU 忙碌率、等待压力、唤醒迟到量；不请求 API。 |
 | `/watch 10`、`帮我盯十秒`、`/stop` | 1–300 秒系统观测；仅在建议发生变化时提醒。与下面的工作组写入分开。 |
 | `/workloads`、`/run mixed` | 前者只看进程，后者在新建组里运行真实负载，动态生成、写入并回读 CPU 权重；结束后释放。 |

@@ -688,3 +688,8 @@ done
 - 性能实验共 47,460 个定时点，`enable_seq` 从 539 到 647。后续 `goal_trial --sampling adaptive` 初验中，`unmet` 回滚后余下两个有效窗，返回 `unknown`。把该项验收时长从 8 个采样延至 12 个，保持三窗规则。重跑六组共 57 个采样，正常、只读、系统观测、断报、目标未达、恢复均通过。加载序号最终为 654，调度器恢复 `disabled`。
 
 从工作区根目录执行 `python -X utf8 -B os/evidence/ubuntu-7.0-stage2/verify.py`。每项 `gain` 依次为配对改善百分比的中位数、最小值、最大值、严格胜出次数。脚本校验输入和日志哈希、随机顺序、冻结经验、调度加载序号及线程回读，重放策略和投票，重算逐次唤醒与工作量。`pilot` 使用 `ubuntu-7.0-goal-v2/source` 和本轮 `source/experiments/paired.py`，`validation` 使用本轮 `source` 加 `validation/oeagent/__main__.py` 和第一阶段的 `goal_trial.py`，`confirm` 使用本轮 `source`，最终验收脚本保存在 `confirm/release/experiments/goal_trial.py`。`confirm/run.log` 末尾记录初验未收足窗口，性能完成记录见 `confirm/results/complete.json`，重验见 `confirm/accept.log` 和 `confirm/recheck/`。各批 `run.sh` 使用服务器相对路径。复核包依赖同级 `ubuntu-7.0-experience-v1/confirm/experience.json` 与 `ubuntu-7.0-goal-v2/source/`。
+
+
+## 对话回归记录
+
+2026-12-23，火山引擎四核 Ubuntu 24.04，Linux `7.0.0-44-generic`。运行 `python3 -B -m unittest discover -s tests -q`，138 项通过。在 `python3 -B -m oeagent chat --offline` 中执行 `/status`、询问 CPU 压力与 CPU 利用率的区别、追问“什么意思？”、`/models`、`/models pro`、`/models flash`。仅首条查询发起系统采样，随后显示指标解释、单核示例和所选模型。模拟传输核对普通问答、目标解析及策略建议的模型字段。本次只验证对话功能。
