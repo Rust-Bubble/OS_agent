@@ -12,6 +12,7 @@ from .core import Engine, LoadSkill, Registry
 from .linux import SCX, group_path, parse_cpus
 from .sampling import add_sampling, make_sensor
 from .policy import build_policy
+from .learning import validate_learning
 
 CONFIG = Path(__file__).resolve().parents[1] / 'configs/partial.json'
 
@@ -37,6 +38,7 @@ def add_goal_inputs(p, required=False):
     p.add_argument('--feedback', type=Path, help='应用原子发布的 JSON')
     p.add_argument('--backlog', type=Path, help='独立积压短窗')
     p.add_argument('--experience', type=Path, help='同环境基准经验')
+    p.add_argument('--learning', type=Path, help='本应用持续学习记录，仅执行模式可写')
     p.add_argument('--feedback-memory', type=Path, help='同应用失败记录，仅执行模式可写')
     p.add_argument('--transfer', type=Path, help='跨应用风险快照')
 
@@ -57,6 +59,7 @@ def select_reports(a):
 
 
 def validate(a):
+    validate_learning(a)
     if not all(math.isfinite(x) and x > 0 for x in (a.target_ms, a.min_progress)):
         raise ValueError('延迟和进度目标须为正有限数')
     if not 1 <= a.window_count <= 1000:
@@ -194,6 +197,8 @@ def selection(a, evidence):
     if a.feedback:
         choices['FeedbackTool'] = '校验工作组、时间与报告完整性'
         choices['FeedbackSkill'] = '按 P99 和进度判断是否试探或回滚，断报后重新收集有效窗口'
+    if a.learning:
+        choices['TrialHistory'] = '按相似负载和近期试探结果决定是否探索，执行后复验'
     if a.feedback_memory:
         choices['TrialMemory'] = '核对相同目标下的近期失败'
     if a.transfer:
@@ -214,6 +219,8 @@ def stage(a, skill, row):
         return 'draining'
     if skill.previous is not None:
         return 'verify_trial'
+    if row.get('learning', {}).get('mode') in ('skip', 'local_skip', 'budget'):
+        return 'skip_trial'
     if row['decision_source'] in ('transfer', 'application_memory'):
         return 'skip_trial'
     return 'tracking'
@@ -249,6 +256,8 @@ def run_goal(a, emit, *, expected_inode=None, stop=None):
             act = Scx(cfg['profiles'], scheduler_cpus=os.sched_getaffinity(0))
             stack.callback(act.close)
             verify_threads(a.cgroup, inode, cpus, act.current)
+            if a.learning:
+                skill.learning.refresh()
             engine = Engine(skill, gate, act)
         started = time.monotonic_ns()
         if a.feedback:

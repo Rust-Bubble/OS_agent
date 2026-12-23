@@ -1,0 +1,10 @@
+{
+  "thresholds": {"busy": 0.70, "pressure": 0.12, "wake_ms": 2.0, "egress_bps": 131072},
+  "stable_samples": 3,
+  "cooldown_s": 5.0,
+  "profiles": {
+    "throughput": {"argv": ["scx_simple"], "ops": "simple"},
+    "latency": {"argv": ["scx_lavd"], "ops": "lavd"}
+  },
+  "weights": {"throughput": 125, "latency": 200}
+}

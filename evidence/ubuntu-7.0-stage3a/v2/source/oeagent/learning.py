@@ -1,0 +1,159 @@
+"""Bounded evidence for verified throughput trials of one application."""
+import hashlib
+import json
+import math
+from pathlib import Path
+import tempfile
+import time
+
+HOUR = 3600 * 10**9
+LIMIT = 64
+SCHEMA = 'oeagent-learning-v1'
+
+
+def validate_learning(args):
+    if not args.learning:
+        return
+    if not args.feedback or args.feedback_memory:
+        raise ValueError('--learning requires --feedback and replaces --feedback-memory')
+    inputs = (args.feedback, args.backlog, args.experience, args.transfer, Path(args.config))
+    if args.learning.resolve() in {p.resolve() for p in inputs if p}:
+        raise ValueError('--learning needs a dedicated file for this application')
+
+
+def comparable(old, new):
+    return (old['profile'] == new['profile']
+            and abs(new['progress'] - old['progress']) <= .20 * old['progress']
+            and abs(new['wait'] - old['wait']) <= .15
+            and abs(new['busy'] - old['busy']) <= .25
+            and abs(new['delay'] - old['delay']) <= .20)
+
+
+def valid(record):
+    if not isinstance(record, dict) or set(record) != {
+            'scope', 'at_ns', 'gain', 'profile', 'progress', 'wait', 'busy', 'delay'}:
+        return False
+    if not all(type(record[k]) in (float, int) and 0 <= record[k] < math.inf
+               for k in ('progress', 'wait', 'busy', 'delay')):
+        return False
+    return (isinstance(record['scope'], str) and len(record['scope']) == 64
+            and type(record['at_ns']) is int and record['at_ns'] > 0
+            and type(record['gain']) is bool and record['profile'] in ('default', 'latency')
+            and max(record['busy'], record['wait']) <= 1 and 0 < record['delay'] <= .8)
+
+
+class TrialHistory:
+    def __init__(self, path, environment, target, floor):
+        self.path = Path(path)
+        scope = json.dumps([environment, float(target), float(floor)], sort_keys=True)
+        self.scope = hashlib.sha256(scope.encode()).hexdigest()
+        self.refresh()
+        self.remaining = 2
+        self.pending = None
+        self.failed = []
+        self.event = None
+
+    def refresh(self):
+        try:
+            with self.path.open('rb') as stream:
+                payload = stream.read(65537)
+                if len(payload) > 65536:
+                    raise ValueError('oversized learning file')
+                data = json.loads(payload)
+        except FileNotFoundError:
+            if not self.path.parent.is_dir():
+                raise ValueError('missing learning directory')
+            self.records = []
+            return
+        if (not isinstance(data, dict) or data.get('schema') != SCHEMA
+                or not isinstance(data.get('records'), list) or len(data['records']) > LIMIT
+                or not all(map(valid, data['records']))):
+            raise ValueError('invalid learning history')
+        self.records = data['records']
+
+    def save(self, gain):
+        # The actuator lease serializes writers. Atomic replacement also protects observers.
+        self.refresh()
+        now = time.time_ns()
+        records = [r for r in self.records if 0 <= now - r['at_ns'] < 6 * HOUR]
+        records = records[-(LIMIT - 1):] + [dict(self.pending, scope=self.scope, at_ns=now, gain=gain)]
+        payload = json.dumps(dict(schema=SCHEMA, records=records), allow_nan=False)
+        with tempfile.NamedTemporaryFile(dir=self.path.parent, delete=False) as stream:
+            pending = Path(stream.name)
+            try:
+                stream.write(payload.encode())
+                stream.close()
+                pending.replace(self.path)
+            finally:
+                pending.unlink(missing_ok=True)
+        self.records = records
+        if not gain:
+            self.failed = self.failed[-5:] + [records[-1]]
+        self.pending = None
+
+    def assess(self, context):
+        now = time.time_ns()
+        weights = []
+        for record in reversed(self.records):
+            age = now - record['at_ns']
+            if (record['scope'] == self.scope and 0 <= age < 6 * HOUR
+                    and comparable(record, context)):
+                weight = 2 ** (-age / HOUR)
+                weights.append(weight if record['gain'] else -weight)
+                if len(weights) == 6:
+                    break
+        # A neutral prior shrinks sparse and contradictory evidence toward zero.
+        score = sum(weights) / (1 + sum(map(abs, weights)))
+        if any(0 <= now - r['at_ns'] < HOUR and comparable(r, context) for r in self.failed):
+            mode = 'local_skip'
+        elif score <= -.6:
+            mode = 'skip'
+        elif score >= .6:
+            mode = 'reuse'
+        elif self.remaining:
+            mode = 'explore'
+        else:
+            mode = 'budget'
+        return dict(mode=mode, at_ns=now, matches=len(weights), confidence=round(abs(score), 6),
+                    gains=sum(w > 0 for w in weights), remaining=self.remaining, context=context)
+
+    def advise(self, skill, sample, desired, reason):
+        self.event = None
+        report = sample.extras['application']
+        if self.pending and (skill.origin in ('recovery', 'backlog') or report['state'] not in ('fresh', 'duplicate')):
+            self.pending = None
+            self.event = dict(mode='discard', remaining=self.remaining)
+        if not skill.trial:
+            return desired, reason
+        context = dict(profile=skill.active, progress=report['progress_per_s'],
+                       wait=report['wait_fraction'], busy=sample.busy,
+                       delay=report['p99_ms'] / skill.target)
+        self.event = self.assess(context)
+        skill.origin = 'learning'
+        mode = self.event['mode']
+        if mode in ('skip', 'local_skip', 'budget'):
+            skill.trial = False
+            reason = 'comparable trials failed' if mode != 'budget' else 'exploration budget exhausted'
+            return skill.active, reason
+        if mode == 'reuse':
+            return desired, 'revalidate gains from comparable trials'
+        return desired, reason
+
+    def confirmed(self, skill, row):
+        switched = row['action'] == 'switch'
+        if switched and skill.trial and row['active'] == 'throughput':
+            self.pending = self.event['context']
+            if self.event['mode'] == 'explore':
+                self.remaining -= 1
+            self.event.update(started=True, remaining=self.remaining)
+        elif self.pending:
+            gain = skill.previous is None and skill.improved >= 2 and row['active'] == 'throughput'
+            failed = switched and row['active'] == skill.previous and skill.failures >= 2
+            if gain or failed:
+                self.save(gain)
+                self.event = dict(mode='record', gain=gain, remaining=self.remaining)
+            elif switched:
+                self.pending = None
+                self.event = dict(mode='discard', remaining=self.remaining)
+        if self.event:
+            row['learning'] = self.event

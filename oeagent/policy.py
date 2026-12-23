@@ -3,13 +3,15 @@ from .core import Gate
 from .experience import ExperienceSkill, environment, read_history
 from .feedback import (BacklogGuard, BacklogTool, FeedbackGate, FeedbackSkill,
                        FeedbackTool, TrialMemory)
+from .learning import TrialHistory
 from .transfer import TrialIndex
 from .sampling import WakeSkill
 
 
 class GoalFeedbackSkill(FeedbackSkill):
     """Keep a lost application feed from turning into an unrelated CPU-only trial."""
-    def __init__(self, *args, window_count):
+    def __init__(self, *args, window_count, learning=None):
+        self.learning = learning
         super().__init__(*args)
         self.window_count = window_count
         self.phase = 'tracking'
@@ -20,11 +22,23 @@ class GoalFeedbackSkill(FeedbackSkill):
         self.lost = False
 
     def confirmed(self, decision, now_ns):
+        if self.learning:
+            self.learning.confirmed(self, decision)
         super().confirmed(decision, now_ns)
+        if self.learning and (decision.get('learning', {}).get('gain') is False
+                              or (self.phase == 'interrupted' and decision['action'] == 'switch')):
+            # A failed trial blocks only comparable retries in learning mode.
+            self.blocked = False
         if self.lost:
             self.changed_ns = now_ns
 
     def decide(self, sample):
+        desired, reason = self._decide(sample)
+        if self.learning:
+            return self.learning.advise(self, sample, desired, reason)
+        return desired, reason
+
+    def _decide(self, sample):
         report = sample.extras['application']
         state = report['state']
         self.lost = state not in ('fresh', 'duplicate')
@@ -59,7 +73,7 @@ class GoalFeedbackSkill(FeedbackSkill):
 
 def build_policy(args, cfg, cpus, registry, skill):
     evidence = {}
-    if args.experience or args.feedback_memory or args.transfer:
+    if args.experience or args.feedback_memory or args.transfer or args.learning:
         scope = environment(args.config, cpus)
     if args.experience:
         history = read_history(args.experience, scope)
@@ -83,8 +97,12 @@ def build_policy(args, cfg, cpus, registry, skill):
         registry.add(BacklogTool(args.backlog, args.cgroup, .15))
         guard = BacklogGuard()
     inputs = (skill, args.target_ms, args.min_progress, memory, transfer, guard)
-    if hasattr(args, 'window_count'):
-        skill = GoalFeedbackSkill(*inputs, window_count=args.window_count)
+    learning = None
+    if args.learning:
+        learning = TrialHistory(args.learning, scope, args.target_ms, args.min_progress)
+        evidence['learning_scope'] = learning.scope
+    if hasattr(args, 'window_count') or learning:
+        skill = GoalFeedbackSkill(*inputs, window_count=getattr(args, 'window_count', 3), learning=learning)
     else:
         skill = FeedbackSkill(*inputs)
     return skill, FeedbackGate(skill, votes, cooldown), evidence

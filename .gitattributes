@@ -1,4 +1,12 @@
 # Preserve byte-exact Stage 2 baseline files across checkouts.
+/configs/** eol=lf
+/experiments/** eol=lf
+/extensions/** eol=lf
+/oeagent/** eol=lf
+/tests/** eol=lf
+/evidence/** text=auto eol=lf
+/evidence/ubuntu-7.0-stage3a/** -text
+/evidence/ubuntu-7.0-stage3b/** -text
 /evidence/chat-tests.txt -text
 /evidence/egress-check.txt -text
 /evidence/egress-openeuler.txt -text

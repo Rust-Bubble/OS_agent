@@ -129,6 +129,12 @@ class Session:
                     return
                 else:
                     message = goal_chat.STAGES[event['stage']] + ' · ' + event['reason']
+                    learning = event.get('learning', {})
+                    if 'matches' in learning:
+                        message += (f" · 相似试探 {learning['matches']} 次，改善 {learning['gains']} 次，"
+                                    f"置信分 {learning['confidence']:.2f}，剩余探索 {learning['remaining']} 次")
+                    if learning.get('mode') == 'record':
+                        message += ' · 已记录进度改善' if learning['gain'] else ' · 已记录试探失败'
                     if event['action'] == 'switch':
                         message += ' · 内核回读 ' + (event['kernel_ops'] or 'default')
                         self.last_control = message

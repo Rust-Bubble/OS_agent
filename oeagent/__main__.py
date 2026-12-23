@@ -79,6 +79,7 @@ def main(argv=None):
     r.add_argument('--feedback', type=Path, help='atomic application metrics JSON for this cgroup')
     r.add_argument('--backlog', type=Path, help='independent pending-request and CPU queue observations')
     r.add_argument('--transfer', type=Path, help='frozen cross-application risk snapshot for feedback trials')
+    r.add_argument('--learning', type=Path, help='dedicated application trial history')
     r.add_argument('--feedback-memory', type=Path, help='dedicated failed-trial record for this application')
     r.add_argument('--target-ms', type=float, help='application P99 objective')
     r.add_argument('--min-progress', type=float, help='application progress floor per second')
@@ -94,7 +95,7 @@ def main(argv=None):
         return live_trial()
     if a.cmd=='chat':
         from .chat import launch
-        if not a.cgroup and any((a.sampling != 'standard', a.feedback, a.backlog, a.experience, a.feedback_memory, a.transfer, a.reports_dir, a.cpus)):
+        if not a.cgroup and any((a.sampling != 'standard', a.feedback, a.backlog, a.experience, a.feedback_memory, a.learning, a.transfer, a.reports_dir, a.cpus)):
             ap.error('请用 --cgroup 绑定目标工作组')
         if a.cgroup and not .01 <= a.interval <= 1:
             ap.error('交互采样间隔须在 0.01–1 秒之间')
@@ -129,6 +130,10 @@ def main(argv=None):
         ap.error('rolling sampling requires a live cgroup and automatic built-in policy')
     if a.pin_agent and not a.cpus: raise ValueError('--pin-agent requires --cpus')
     cfg=load_config(a.config); cpus=parse_cpus(a.cpus) if a.cpus else None
+    if a.learning:
+        from .learning import validate_learning
+        from .goal import verify_threads
+        validate_learning(a)
     if a.feedback or a.experience:
         if (a.backend != 'scx' or not a.cgroup or not cpus or a.fixed or a.skill_plugin
                 or a.apply_weight or Path(a.config).resolve() != ROOT / 'configs/partial.json'):
@@ -165,6 +170,11 @@ def main(argv=None):
             skill=model_api.ModelSkill(skill,model_api.read_key())
         from .policy import build_policy
         skill, gate, _ = build_policy(a, cfg, cpus, registry, skill)
+        if a.learning:
+            group = Path(a.cgroup)
+            inode = registry.tools['application'].inode
+            verify_threads(group, inode, cpus, act.current)
+            skill.changed_ns = time.monotonic_ns()
         engine = Engine(skill, gate, act)
         if a.fixed is not None: act.apply(a.fixed)
         sensor = None if a.replay else make_sensor(a, registry, cpus)
@@ -177,7 +187,11 @@ def main(argv=None):
                 now=count*a.interval
             else:
                 s=sensor.sample(a.interval); now=time.monotonic()-started
+            if a.learning:
+                verify_threads(group, inode, cpus, act.current)
             row=engine.step(s,now,a.fixed)
+            if a.learning:
+                row.update(**verify_threads(group, inode, cpus, row['active']))
             row['decision_source']='fixed' if a.fixed else getattr(skill,'origin','plugin' if a.skill_plugin else 'rules')
             if a.backend == 'scx':
                 row['kernel_ops'] = act.ops()

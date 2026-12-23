@@ -1,0 +1,7 @@
+{"cgroup_inode": 150968, "start_ns": 76757540657833, "end_ns": 76757590908548, "requests": 140, "p99_ms": 0.68347, "progress_per_s": 2786.03000972225, "wait_fraction": 0.00017735071033317634}
+{"cgroup_inode": 150968, "start_ns": 76757591947571, "end_ns": 76757642194251, "requests": 157, "p99_ms": 0.397642, "progress_per_s": 3124.584549665769, "wait_fraction": 0.0002239749969550227}
+{"cgroup_inode": 150968, "start_ns": 76757642807553, "end_ns": 76757693113527, "requests": 164, "p99_ms": 0.345951, "progress_per_s": 3260.0501880750785, "wait_fraction": 0.0}
+{"cgroup_inode": 150968, "start_ns": 76757693584800, "end_ns": 76757743870024, "requests": 164, "p99_ms": 0.342591, "progress_per_s": 3261.395434969127, "wait_fraction": 0.0}
+{"cgroup_inode": 150968, "start_ns": 76757744319924, "end_ns": 76757794510109, "requests": 163, "p99_ms": 0.339124, "progress_per_s": 3247.6469253898945, "wait_fraction": 0.0}
+{"cgroup_inode": 150968, "start_ns": 76757794988801, "end_ns": 76757845091011, "requests": 163, "p99_ms": 0.34189, "progress_per_s": 3253.349502946078, "wait_fraction": 0.0003064934660566869}
+{"cgroup_inode": 150968, "start_ns": 76757845531494, "end_ns": 76757895562305, "requests": 162, "p99_ms": 0.374381, "progress_per_s": 3238.004676758088, "wait_fraction": 0.002761158518897485}

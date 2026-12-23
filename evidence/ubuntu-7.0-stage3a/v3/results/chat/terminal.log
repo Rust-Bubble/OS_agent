@@ -1,0 +1,51 @@
+
+openEuler  /  资源控制台
+──────────────────────────────────────────────────────────────────
+  工作负载识别   ·   自适应策略   ·   工作组控制
+  
+  /workloads      哪些进程正在使用 CPU？
+  /run mixed      启动任务，观察权重随负载变化
+  /status         查看系统状态
+  
+  直接提问，或输入 / 查看全部命令。
+
+目标工作组 /sys/fs/cgroup/oeagent-bench-m7qe5_ct · 输入 /goal 2.5 10500 只读诊断。
+你 › 
+本地目标 · 只读诊断 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。输入 /result 查看进度，/stop 提前结束。
+
+你 › 
+本地目标 · 执行 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。输入 /result 查看进度，/stop 提前结束。
+
+
+选用 ProcSensor、LoadSkill、FeedbackTool、FeedbackSkill、TrialHistory
+
+
+应用反馈 · trial: application progress below floor · 相似试探 0 次，改善 0 次，置信分 0.00，剩余探索 2 次
+
+
+本地目标 · 只读诊断 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。只读。最近 3/3 个有效窗，0 窗达标，结论为未达标。窗口 P99 最高 0.480 ms，最低进度 3136.7/秒。全程 8 个有效窗，延迟超标 0 窗，进度不足 8 窗。切换 0 次，回滚 0 次，断报 0 次，恢复观测 0 次。末次候选 throughput，依据为 trial: application progress below floor。 输入 /apply 对同一工作组执行本次目标。
+
+你 › 
+本地目标 · 执行 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。执行，已恢复默认调度。最近 3/3 个有效窗，0 窗达标，结论为未达标。窗口 P99 最高 0.396 ms，最低进度 3201.1/秒。全程 8 个有效窗，延迟超标 0 窗，进度不足 8 窗。切换 2 次，回滚 1 次，断报 0 次，恢复观测 0 次。末次候选 default，依据为 comparable trials failed。最近回滚依据为 rollback: latency or progress objective missed
+
+
+选用 ProcSensor、LoadSkill、FeedbackTool、FeedbackSkill、TrialHistory、Scx
+
+
+应用反馈 · trial: application progress below floor · 相似试探 0 次，改善 0 次，置信分 0.00，剩余探索 2 次
+
+
+验证试探 · trial: application progress below floor · 相似试探 0 次，改善 0 次，置信分 0.00，剩余探索 1 次 · 内核回读 oe_throughput
+
+
+应用反馈 · rollback: latency or progress objective missed · 已记录试探失败 · 内核回读 default
+
+
+经验拦截 · comparable trials failed · 相似试探 1 次，改善 0 次，置信分 0.50，剩余探索 1 次
+
+
+本地目标 · 执行 · P99 ≤ 10 ms，进度 ≥ 1e+09/秒。执行，已恢复默认调度。最近 3/3 个有效窗，0 窗达标，结论为未达标。窗口 P99 最高 0.396 ms，最低进度 3201.1/秒。全程 8 个有效窗，延迟超标 0 窗，进度不足 8 窗。切换 2 次，回滚 1 次，断报 0 次，恢复观测 0 次。末次候选 default，依据为 comparable trials failed。最近回滚依据为 rollback: latency or progress objective missed
+
+你 › 
+已退出，后台观察已结束。
+

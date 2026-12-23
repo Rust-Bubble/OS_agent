@@ -130,6 +130,18 @@ class GoalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.args)
 
+    def test_learning_needs_dedicated_path_and_reports(self):
+        self.args.learning = self.group / 'history.json'
+        with self.assertRaises(ValueError):
+            validate(self.args)
+        self.args.feedback = self.args.learning
+        with self.assertRaises(ValueError):
+            validate(self.args)
+        self.args.feedback = self.group / 'app.json'
+        self.args.feedback_memory = self.group / 'old.json'
+        with self.assertRaises(ValueError):
+            validate(self.args)
+
     def test_plan_only_registers_requested_tools(self):
         self.args.backlog = self.group / 'queue.json'
         self.args.apply = True

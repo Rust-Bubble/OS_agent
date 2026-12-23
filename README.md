@@ -31,6 +31,31 @@ sudo python3 -B -m oeagent goal --offline --apply --cgroup /sys/fs/cgroup/oeagen
 - 有报告源时，重复窗只等待。报告异常会清除近期窗口，保留独立的 `system_diagnosis`。中断时若有待验证的试探，投票回到试探前策略，否则投票回到默认。中断期间暂停新试探，重新收到 N 个有效窗后恢复决策。跨启动、切换或断报边界的报告不参加判定。只取每次采样时的最新报告，发布端覆盖的中间窗不参与统计。
 - `transitions` 记录阶段变化，`interruptions` 和 `recoveries` 统计中断与恢复次数。`last_decision` 提供末次决策。退出码 0 表示运行完成。异常退出缺少 `result` 时检查标准错误与内核状态。
 
+### 按近期试探结果持续学习
+
+`goal`、绑定工作组的 `chat` 和局部 `run` 可选 `--learning`。每个应用单独使用一个持久 JSON 文件，准备好父目录即可。每次运行复用同一路径，应用的进度单位应保持一致。与 `--feedback-memory` 二选一。可同时使用 `--transfer` 及 `--backlog`，先检查延迟和积压风险，再决定是否试探吞吐策略。
+
+```bash
+sudo mkdir -p /var/lib/oeagent
+sudo python3 -B -m oeagent goal --offline --cgroup /sys/fs/cgroup/oeagent-job \
+  --target-ms 2.5 --min-progress 10500 --feedback /run/oeagent/application.json \
+  --learning /var/lib/oeagent/job-history.json --sampling adaptive --samples 30
+```
+
+以上是只读诊断。确认 `plan.capabilities.blockers` 为空后，追加 `--apply` 执行。`chat` 用相同的工作组、报告和学习文件，输入 `/goal 2.5 10500`，诊断完成后输入 `/apply`。`run` 使用局部 `scx`、`configs/partial.json`，需显式指定与目标线程亲和性并集一致的 `--cpus`，所有线程须主动加入 SCHED_EXT。开启学习时，`run` 遇到断报会回退，收齐 3 个有效窗后恢复判断。
+
+`sample.learning` 在有学习决策或结果时出现。`matches` 为近期相似试探数，`gains` 为其中有改善的次数，`confidence` 是按时间加权的证据强度。`context` 包含原策略、进度、等待比例、CPU 忙碌比例和 P99 占目标的比例。`remaining` 是可用探索次数，初始 2 次，消耗后每分钟恢复 1 次，最多 2 次。
+
+| `mode` | 如何读日志 |
+|---|---|
+| `explore`、`reuse` | 证据不足时尝试，或对历史改善进行复验。`started=true` 表示已切换并核对线程。只有实际开始的探索消耗额度。 |
+| `skip`、`local_skip`、`budget` | 分别表示近期负面证据充分、本次运行遇到相似失败、探索额度已用完。延迟保护仍可触发。 |
+| `record`、`discard` | `gain=true` 表示连续两窗延迟合格，且进度达标或较基线改善至少 3%。`gain=false` 表示连续失败并完成回滚。断报中止时丢弃本次试探。目标达标情况另查 `assessment`。 |
+
+复现实验和适用范围见[持续学习实测](Redis调度实验.md#第三阶段-a-持续学习与负载回归)。
+
+[HTTP 复用实验](Redis调度实验.md#第三阶段-b-http-成功复用与跳过代价)在相同干扰种子下比较原生调度、无记忆、单条失败记忆和持续学习。可在 `os/` 下运行 `python3 -B evidence/ubuntu-7.0-stage3b/verify.py` 离线核对请求和历史决策。`reuse` 表示历史成功触发复验，只有后续 `record` 中的 `gain=true` 才表示这一次也获得了窗口改善。
+
 ### 工作组采样与低频唤醒识别
 
 `run` 的内置自动策略、`goal` 和绑定工作组的 `chat` 都可加 `--sampling adaptive`。默认 `standard` 使用原采样方式。`lean` 复用上一窗的结束快照，间隔超过采样周期的四分之一时重新取起点。`adaptive` 在此基础上逐线程检查主动切换和 CPU 时间。它适合计算任务中夹有低占用、反复休眠线程的工作组。下例在已有叶工作组中先做只读诊断。
