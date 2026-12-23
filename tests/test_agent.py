@@ -2,7 +2,7 @@ import json, math, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 from oeagent.core import *
-from oeagent.linux import totals, psi_total, group_path, parse_cpus
+from oeagent.linux import totals, psi_total, group_path, parse_cpus, ProcSensor
 from oeagent.scx import Scx, DryRun, ResidentScx
 from oeagent.plugins import WeightTool
 from oeagent.__main__ import demo
@@ -36,6 +36,11 @@ class DecisionTests(unittest.TestCase):
     def test_missing_cpu(self):
         with self.assertRaises(RuntimeError): totals('cpu0 2 0 0 1 0 0 0 0',{1})
     def test_psi(self): self.assertEqual(psi_total('some avg10=0.25 total=1234\nfull total=0'),1234)
+    def test_missing_psi_is_zero(self):
+        sensor = object.__new__(ProcSensor)
+        with tempfile.TemporaryDirectory() as d:
+            sensor.psi = Path(d) / 'missing-pressure-file'
+            self.assertEqual(sensor.pressure_counter(), 0)
     def test_group_scope(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);child=root/'job';child.mkdir();(child/'cgroup.procs').touch();self.assertEqual(group_path(child,root),child)

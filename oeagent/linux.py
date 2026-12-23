@@ -44,11 +44,19 @@ class ProcSensor:
         self.registry, self.cpus = registry, set(cpus or os.sched_getaffinity(0))
         self.group = group_path(cgroup) if cgroup else None
         self.psi = self.group/'cpu.pressure' if self.group else Path('/proc/pressure/cpu')
+    def pressure_counter(self):
+        # Some supported kernels or containers do not expose CPU PSI. Keep CPU
+        # accounting usable and report zero pressure until the kernel provides it.
+        try:
+            return psi_total(self.psi.read_text())
+        except FileNotFoundError:
+            return 0
+
     def counters(self):
         if self.group:
             d = dict(line.split() for line in (self.group/'cpu.stat').read_text().splitlines())
-            return int(d['usage_usec']), 0, psi_total(self.psi.read_text())
-        return (*totals(Path('/proc/stat').read_text(), self.cpus), psi_total(self.psi.read_text()))
+            return int(d['usage_usec']), 0, self.pressure_counter()
+        return (*totals(Path('/proc/stat').read_text(), self.cpus), self.pressure_counter())
     def sample(self, interval):
         if self.group:
             from .workloads import group_snapshot,group_features

@@ -1,0 +1,61 @@
+======================================================================
+ERROR: test_check_and_run_from_key_file (test_model_api.ModelApiTests.test_check_and_run_from_key_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/OpenEuler_agent/tests/test_model_api.py", line 69, in test_check_and_run_from_key_file
+    self.assertEqual(main(['api-check']),0);self.assertEqual(main(['run','--samples','3','--interval','.02']),0)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/OpenEuler_agent/oeagent/__main__.py", line 189, in main
+    s=sensor.sample(a.interval); now=time.monotonic()-started
+      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/OpenEuler_agent/oeagent/linux.py", line 59, in sample
+    a,b,p = self.counters(); t = time.monotonic(); time.sleep(interval); woke = time.monotonic()
+            ^^^^^^^^^^^^^^^
+  File "/OpenEuler_agent/oeagent/linux.py", line 51, in counters
+    return (*totals(Path('/proc/stat').read_text(), self.cpus), psi_total(self.psi.read_text()))
+                                                                          ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/pressure/cpu'
+
+======================================================================
+ERROR: test_offline_ignores_key (test_model_api.ModelApiTests.test_offline_ignores_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/OpenEuler_agent/tests/test_model_api.py", line 74, in test_offline_ignores_key
+    with patch.object(api,'read_key',side_effect=AssertionError),redirect_stdout(io.StringIO()):self.assertEqual(main(['run','--samples','1','--interval','.01','--offline']),0)
+                                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/OpenEuler_agent/oeagent/__main__.py", line 189, in main
+    s=sensor.sample(a.interval); now=time.monotonic()-started
+      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/OpenEuler_agent/oeagent/linux.py", line 59, in sample
+    a,b,p = self.counters(); t = time.monotonic(); time.sleep(interval); woke = time.monotonic()
+            ^^^^^^^^^^^^^^^
+  File "/OpenEuler_agent/oeagent/linux.py", line 51, in counters
+    return (*totals(Path('/proc/stat').read_text(), self.cpus), psi_total(self.psi.read_text()))
+                                                                          ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/pressure/cpu'
+
+======================================================================
+FAIL: test_watch_lifecycle_real (test_chat.ChatTests.test_watch_lifecycle_real)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/OpenEuler_agent/tests/test_chat.py", line 73, in test_watch_lifecycle_real
+    live=Session(CFG);self.addCleanup(live.close);self.assertIn('后台',live.handle('/watch 1'));self.assertIn('已经',live.handle('/watch 2'));self.assertIn('/exit',live.handle('/help'));live.worker.join(3);self.assertFalse(live.worker.is_alive());self.assertIn('1 个样本',live.handle('/why'));self.assertIn('监控摘要',live.handle('/history'))
+                                                                                                                                                                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1 个样本' not found in '依据上一次的【真实监控】记录：观察结束：0 个样本，建议变化 0 次。'
+
+----------------------------------------------------------------------
+Ran 147 tests in 0.648s
+
+FAILED (failures=1, errors=2)

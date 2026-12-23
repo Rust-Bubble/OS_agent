@@ -1,0 +1,11 @@
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+6.6.0-145.3.45.176.oe2403sp3.x86_64 x86_64
+2
+               total        used        free      shared  buff/cache   available
+Mem:           1.7Gi       962Mi        72Mi       649Mi       1.5Gi       750Mi
+Swap:             0B          0B          0B
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda2        38G  4.1G   32G  12% /
+tmpfs
+cat: /sys/fs/cgroup/cgroup.controllers: No such file or directory
+sched_ext state file unavailable
