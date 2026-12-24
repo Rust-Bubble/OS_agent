@@ -777,7 +777,7 @@ function hostBody() {
     ['加载序号', h.seq],
   ];
   return `<div class="live-head"><span><i class="live-dot"></i> ${match}</span>${button('refresh', '刷新', 'RefreshCcw', 'plain')}</div>
-    <p>采集于 ${esc(new Date(h.timestamp).toLocaleString('zh-CN', { hour12: false }))} · 每 10 秒更新</p>
+    <p>采集于 ${esc(new Date(h.timestamp).toLocaleString('zh-CN', { hour12: false }))} · 每秒更新</p>
     <h3>当前整机 CPU 占用</h3><div class="core-grid">${Object.entries(h.usage)
       .map(
         ([name, usage]) =>
@@ -1041,7 +1041,7 @@ render();
 refreshHost();
 setInterval(() => {
   if (!document.hidden && state.live && monitor.mode !== 'offline') refreshHost();
-}, 10000);
+}, 1000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && state.live) refreshHost();
 });

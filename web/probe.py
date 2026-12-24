@@ -49,11 +49,44 @@ def decision_tail(stream):
     return events[-160:]
 
 
-def agent_status(proc=Path('/proc')):
+def read_status(process, path):
+    # PID alone is insufficient after a crash and PID reuse.
+    fields = (process / 'stat').read_bytes().rsplit(b')', 1)[1].split()
+    if fields[0] == b'Z':
+        return None
+    with path.open('rb') as stream:
+        updated = os.fstat(stream.fileno()).st_mtime
+        data = json.loads(stream.read(512 * 1024 + 1))
+    if (not isinstance(data, dict) or data.get('pid') != int(process.name)
+            or data.get('start') != int(fields[19]) or data.get('mode') not in ('apply', 'observe')):
+        return None
+    events = data.get('events')
+    if not isinstance(events, list) or not all(isinstance(e, dict) and e.get('event') == 'sample'
+            and isinstance(e.get('sample'), dict) and e.get('action') for e in events):
+        raise ValueError('invalid status events')
+    return data['mode'], max(0, round(time.time() - updated, 1)), events[-160:]
+
+
+def agent_status(proc=Path('/proc'), directory=Path('/run/oeagent')):
     agents = []
+    reports = {}
+    failed = False
     consoles = 0
     for process in proc.glob('[0-9]*'):
         if not read(process / 'comm').startswith('python'):
+            continue
+        try:
+            path = directory / (process.name + '.json')
+            report = read_status(process, path) if path.is_file() else None
+        except FileNotFoundError:
+            report = None
+        except (OSError, ValueError, IndexError):
+            failed = True
+            report = None
+        if report:
+            pid = int(process.name)
+            reports[pid] = report
+            agents.append(dict(pid=pid, mode=report[0]))
             continue
         args = read(process / 'cmdline').split('\0')
         if '-m' not in args:
@@ -70,7 +103,13 @@ def agent_status(proc=Path('/proc')):
             a == '--backend' and b == 'scx' for a, b in zip(args, args[1:]))
         agents.append(dict(pid=int(process.name), mode='apply' if apply else 'observe'))
     status = dict(processes=agents, consoles=consoles, events=[])
+    if failed:
+        status['read_error'] = True
     if len(agents) != 1:
+        return status
+    report = reports.get(agents[0]['pid'])
+    if report:
+        status.update(age=report[1], events=report[2])
         return status
     # Only reopen an active Agent's regular JSONL output. Never consume a pipe or terminal.
     stdout = proc / str(agents[0]['pid']) / 'fd/1'

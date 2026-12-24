@@ -19,12 +19,14 @@ ASSETS = {'/index.html', '/logo.png', '/style.css', '/app.js', '/chart.js', '/da
 class Monitor:
     def __init__(self, args):
         self.lock = threading.Lock()
-        self.updated = None
-        self.series = deque(maxlen=90)
+        self.started = None
+        self.series = deque(maxlen=901)
         self.source = None
         self.last = None
         self.command = None
         self.script = None
+        self.ssh = args.ssh
+        self.session = None
         if args.helper:
             self.command = [sys.executable, '-X', 'utf8', str(args.helper.resolve())]
         if args.ssh:
@@ -33,21 +35,54 @@ class Monitor:
             self.command = ['ssh', '-oBatchMode=yes', '-oStrictHostKeyChecking=yes', args.ssh, 'sh', '-s']
         if self.command:
             probe = (WEB / 'probe.py').read_text(encoding='utf-8-sig')
-            self.script = ("python3 -B - <<'OE_PROBE'\n" + probe + '\nOE_PROBE\n').encode()
+            script = "python3 -B - <<'OE_PROBE'\n" + probe + '\nOE_PROBE\n'
+            if self.ssh:
+                # Keep the SSH transport open. Each request runs a fresh, read-only probe.
+                script = 'set -e\nwhile read -r request; do\n' + script + 'done\n'
+            self.script = script.encode()
         elif args.local:
             if not sys.platform.startswith('linux'):
                 raise ValueError('--local requires Linux')
             self.command = [sys.executable, '-B', str(WEB / 'probe.py')]
 
+    def close(self):
+        if self.session is not None:
+            with self.session as proc:
+                self.session = None
+                proc.kill()
+
+    def read_probe(self):
+        if not self.ssh:
+            result = subprocess.run(self.command, input=self.script, capture_output=True,
+                                    timeout=12, check=True)
+            return result.stdout.decode('utf-8').strip().splitlines()[-1]
+        fresh = self.session is None or self.session.poll() is not None
+        if fresh:
+            self.close()
+            self.session = subprocess.Popen(self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                            stderr=subprocess.DEVNULL)
+        proc = self.session
+        timeout = threading.Timer(12, proc.kill)
+        timeout.start()
+        try:
+            if fresh:
+                proc.stdin.write(self.script)
+            proc.stdin.write(b'sample\n')
+            proc.stdin.flush()
+            return proc.stdout.readline()
+        finally:
+            timeout.cancel()
+
     def fetch(self):
         if not self.command:
             return {'mode': 'offline'}
         with self.lock:
-            if self.updated is None or time.monotonic() - self.updated >= 5:
+            # Coalesce concurrent viewers, allowing some jitter on the 1 s poll.
+            now = time.monotonic()
+            if self.started is None or now - self.started >= .8:
+                self.started = now
                 try:
-                    result = subprocess.run(self.command, input=self.script, capture_output=True,
-                                            timeout=12, check=True)
-                    info = json.loads(result.stdout.decode('utf-8').strip().splitlines()[-1])
+                    info = json.loads(self.read_probe())
                     if not isinstance(info.get('cpus'), int) or not info.get('kernel'):
                         raise ValueError('Invalid probe response')
                     identity = info['host'], info['kernel'], info['cpus']
@@ -61,8 +96,8 @@ class Monitor:
                     self.series.append(dict(time=timestamp, cpu=info['usage'].get('cpu'), memory=used))
                     self.last = {'mode': 'online', 'host': info, 'series': list(self.series)}
                 except (OSError, subprocess.SubprocessError, ValueError, IndexError, AttributeError, KeyError, TypeError):
+                    self.close()
                     self.last = {'mode':'unavailable'}
-                self.updated = time.monotonic()
             return self.last
 
 
@@ -120,4 +155,7 @@ if __name__ == '__main__':
     server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
     server.monitor = Monitor(args)
     print(f'http://127.0.0.1:{server.server_port}/', flush=True)
-    server.serve_forever()
+    try:
+        server.serve_forever()
+    finally:
+        server.monitor.close()

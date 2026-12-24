@@ -234,16 +234,27 @@ export function plot(canvas, run, cursor, zoom, mode, visibility, hover) {
 }
 
 // Use server sample times so a hidden tab or failed connection leaves a real gap.
-export function resourcePlot(canvas, series, minutes) {
+export const LIVE_TICK_MS = 2000;
+
+export function resourcePlot(canvas, series, minutes, pinnedEnd = null) {
   const { ctx, w, h } = surface(canvas);
-  if (!series.length) return;
-  const end = series.at(-1).time;
-  const start = end - minutes * 60000;
-  const points = series.filter((p) => p.time >= start);
+  if (!series.length || w <= 68) return;
   const left = 43,
     right = w - 25,
     top = 15,
     bottom = h - 30;
+  // Pan a viewport over the history rather than allocating a 450-tick canvas.
+  const latest = series.at(-1).time;
+  const history = minutes * 60000;
+  const cells = Math.max(1, Math.min(history / LIVE_TICK_MS, Math.floor((right - left) / 64)));
+  const duration = cells * LIVE_TICK_MS;
+  const earliest = latest - history;
+  const end = Math.min(latest, Math.max(earliest + duration, pinnedEnd ?? latest));
+  const start = end - duration;
+  // Include adjacent samples to draw the line through both viewport edges.
+  const first = series.findIndex(p => p.time >= start);
+  const after = series.findIndex(p => p.time > end);
+  const points = series.slice(Math.max(0, first - 1), after < 0 ? series.length : after + 1);
   const x = (t) => left + ((t - start) / (end - start)) * (right - left);
   const y = (v) => bottom - (v / 100) * (bottom - top);
   ctx.fillStyle = '#6c7f9b';
@@ -261,12 +272,20 @@ export function resourcePlot(canvas, series, minutes) {
     );
     ctx.fillText(value + '%', left - 9, y(value) + 4);
   }
-  const count = w < 500 ? 3 : 6;
   ctx.textAlign = 'center';
-  for (let i = 0; i <= count; i++) {
-    const time = start + ((end - start) * i) / count;
-    ctx.fillText(new Date(time).toLocaleTimeString('zh-CN', { hour12: false }), x(time), h - 6);
+  for (let i = 0; i <= cells; i++) {
+    const time = end - i * LIVE_TICK_MS;
+    const px = x(time);
+    ctx.fillStyle = '#657b99';
+    ctx.fillRect(px - 0.5, bottom + 2, 1, 7);
+    const date = new Date(time);
+    const label = [date.getMinutes(), date.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+    ctx.fillText(label, px, bottom + 24);
   }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(left - 3, top - 3, right - left + 6, bottom - top + 6);
+  ctx.clip();
   for (const [field, color] of [
     ['memory', violet],
     ['cpu', blue],
@@ -291,6 +310,11 @@ export function resourcePlot(canvas, series, minutes) {
     }
     flush();
   }
-  return (offset) =>
-    points.reduce((a, b) => (Math.abs(x(a.time) - offset) < Math.abs(x(b.time) - offset) ? a : b));
+  ctx.restore();
+  const visible = points.filter(p => p.time >= start && p.time <= end);
+  return {
+    start, end, earliest, latest, duration,
+    lookup: offset => visible.reduce((a, b) =>
+      !a || Math.abs(x(b.time) - offset) < Math.abs(x(a.time) - offset) ? b : a, null),
+  };
 }

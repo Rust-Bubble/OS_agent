@@ -1652,6 +1652,10 @@ summary {
   background: currentColor;
   border-radius: 50%;
 }
+.agent-flag.failed { color: #a32932; background: #fee6ea; }
+.agent-flag.delayed { color: #984309; background: #ffead8; }
+.agent-flag.waiting { color: #805e00; background: #fff4cc; }
+.agent-flag.observing { color: #2154ac; background: #e4efff; }
 .agent-flag.running {
   color: #008664;
   background: #def7ee;
@@ -1683,6 +1687,28 @@ summary {
   width: 100%;
   height: 100%;
   display: block;
+}
+.trend-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#trend-time {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--blue);
+}
+#trend-now {
+  padding: 2px 0;
+  font-size: inherit;
+}
+#trend-now:disabled {
+  color: var(--teal);
 }
 #live-tip {
   position: absolute;

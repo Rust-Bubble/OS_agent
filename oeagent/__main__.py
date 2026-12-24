@@ -30,7 +30,7 @@ def replay(path):
                 if 'event' in row and row['event']!='sample': continue
                 yield Sample(**row.get('sample',row))
 
-def live_trial():
+def live_trial(emit=emit):
     """Observe a changing job without passing its phase schedule to the agent."""
     from .govern import trial_group
     cfg = load_config(ROOT / 'configs/partial.json')
@@ -70,7 +70,7 @@ def main(argv=None):
     sub.add_parser('doctor'); sub.add_parser('demo'); check = sub.add_parser('api-check', help='test one synthetic sample against the configured model')
     check.add_argument('--goal', action='store_true', help='用合成目标验证 DeepSeek 解析，不执行调度')
     sub.add_parser('live-trial', help='验证专用工作进程的局部 sched_ext 自动切换及恢复')
-    from .goal import add_goal_inputs, add_goal_parser, run_goal
+    from .goal import add_goal_inputs, add_goal_parser
     add_goal_parser(sub)
     r=sub.add_parser('run'); r.add_argument('--backend',choices=['dry-run','scx'],default='dry-run'); r.add_argument('--config',default=str(ROOT/'configs/agent.json')); r.add_argument('--interval',type=float,default=.5); r.add_argument('--samples',type=int,default=20,help='0 = until interrupted'); r.add_argument('--replay'); r.add_argument('--cpus'); r.add_argument('--cgroup'); r.add_argument('--egress-helper'); r.add_argument('--apply-weight',action='store_true'); r.add_argument('--fixed',choices=['default','latency','throughput']); r.add_argument('--pin-agent',action='store_true',help='pin telemetry thread to --cpus for wake-delay observation');
     add_sampling(r)
@@ -89,10 +89,24 @@ def main(argv=None):
     chat.add_argument('--offline',action='store_true',help='不读取密钥、不访问模型服务')
     add_goal_inputs(chat)
     a=ap.parse_args(argv)
+    if a.cmd in ('goal', 'live-trial', 'run') and not getattr(a, 'replay', None):
+        from .live_status import LiveStatus
+        apply = (a.cmd == 'live-trial' or getattr(a, 'apply', False)
+                 or getattr(a, 'backend', None) == 'scx' or getattr(a, 'apply_weight', False))
+        with LiveStatus('apply' if apply else 'observe') as status:
+            def report(**event):
+                emit(**event)
+                status.publish(event)
+            return dispatch(ap, a, report)
+    return dispatch(ap, a, emit)
+
+
+def dispatch(ap, a, emit):
     if a.cmd == 'goal':
+        from .goal import run_goal
         return run_goal(a, emit)
     if a.cmd == 'live-trial':
-        return live_trial()
+        return live_trial(emit)
     if a.cmd=='chat':
         from .chat import launch
         if not a.cgroup and any((a.sampling != 'standard', a.feedback, a.backlog, a.experience, a.feedback_memory, a.learning, a.transfer, a.reports_dir, a.cpus)):

@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import { escape as esc, fmt, origins, policies, actions, explain as reason } from './data.js';
-import { resourcePlot } from './chart.js';
+import { LIVE_TICK_MS, resourcePlot } from './chart.js';
 
 const $ = (key) => document.querySelector(key);
 const percent = (v) => (Number.isFinite(v) ? fmt(v, 1) + '%' : '—');
@@ -9,6 +9,7 @@ const policy = (key) => (Object.hasOwn(policies, key) ? policies[key] : '待确�
 const button = (action, label, symbol = 'ChevronRight') =>
   `<button class="link" data-do="${action}">${label} ${icon(symbol, 15)}</button>`;
 let minutes = 1;
+let pinnedEnd = null;
 function scheduler(h) {
   if (h.state === 'disabled') return 'Linux 默认';
   if (h.ops === 'oe_latency') return '延迟优先';
@@ -16,7 +17,7 @@ function scheduler(h) {
   return esc(h.ops || h.state || '暂不可用');
 }
 function processLabel(agent) {
-  if (!agent) return 'Agent 状态未知';
+  if (!agent || agent.read_error) return 'Agent 状态获取失败';
   if (!agent.processes.length) return agent.consoles ? 'Agent 交互终端已开启' : 'Agent 未运行';
   if (agent.processes.length > 1) return agent.processes.length + ' 个资源管控任务';
   if (agent.age > 30) return 'Agent 采样延迟';
@@ -66,17 +67,17 @@ export function liveEventDetail(e) {
 }
 function noEvents(h) {
   const agent = h.agent;
-  if (!agent) return '当前主机未返回 Agent 进程状态';
+  if (!agent || agent.read_error) return '无法读取 Agent 状态，正在重试';
   if (!agent.processes.length)
     return agent.consoles ? '交互终端已开启，实时决策需接入 run 或 goal 的 JSONL 输出' : '等待启动资源管控任务';
   if (agent.processes.length > 1) return '多个资源管控任务同时运行，暂无法确定目标任务';
   if (agent.age > 30) return '最近一次输出已超过 30 秒';
-  return '等待接入决策日志';
+  return '等待调度决策或可读取的采样记录';
 }
 function decisionPanel(h, events) {
   const last = events.at(-1);
   const text = last
-    ? liveEventDetail(last)
+    ? (last.reported_ms ? `<small>最近决策 ${clock(last.reported_ms)} · ${policy(last.active)}</small>` : '') + liveEventDetail(last)
     : steps([
         ['主机观测', `近 10 秒 CPU 等待压力 ${percent(h.pressure.cpu)}`, 'Activity'],
         ['调度状态', `内核当前使用 ${scheduler(h)}${h.state === 'disabled' ? '调度' : ''}`, 'ShieldCheck'],
@@ -110,7 +111,11 @@ function metrics(h, series) {
 function trend() {
   return `<div class="plot resource"><div class="card-head"><h2>${icon('ChartSpline')}资源趋势</h2><div class="segment">${[1, 5, 15].map((n) => `<button data-minutes="${n}" class="${minutes === n ? 'on' : ''}">${n} 分钟</button>`).join('')}</div></div>
    <div class="legend"><span class="legend-key"><i></i>CPU 使用率</span><span class="legend-key"><i class="key-load-1"></i>内存使用率</span></div>
-   <div class="live-plot"><canvas id="live-chart" aria-label="整机 CPU 与内存使用率趋势"></canvas><div id="live-tip" hidden></div></div></div>`;
+   <div class="live-plot"><canvas id="live-chart" aria-label="整机 CPU 与内存使用率趋势，每格 2 秒"></canvas><div id="live-tip" hidden></div></div>
+   <div class="trend-nav"><span id="trend-start"></span>
+     <input type="range" id="trend-time" aria-label="拖动查看更早的资源趋势" title="向左拖动查看更早的数据">
+     <button id="trend-now" class="link"></button>
+   </div></div>`;
 }
 
 function eventList(h, events, filter, short = false, learning = false) {
@@ -174,10 +179,33 @@ export function drawLive(monitor) {
   const canvas = $('#live-chart');
   const series = monitor.series;
   if (!canvas || !series?.length) return;
-  const lookup = resourcePlot(canvas, series, minutes);
+  const view = resourcePlot(canvas, series, minutes, pinnedEnd);
+  if (!view) return;
+  const { start, end, earliest, latest, duration, lookup } = view;
+  const slider = $('#trend-time');
+  const now = $('#trend-now');
+  const following = end === latest;
+  pinnedEnd = following ? null : end;
+  $('#trend-start').textContent = clock(earliest);
+  slider.max = (latest - earliest - duration) / LIVE_TICK_MS;
+  slider.value = Math.round((start - earliest) / LIVE_TICK_MS);
+  slider.setAttribute('aria-valuetext', `${clock(start)} 至 ${clock(end)}`);
+  slider.disabled = slider.max === '0';
+  now.textContent = following ? '实时跟随' : '回到最新';
+  now.disabled = following;
+  slider.oninput = () => {
+    pinnedEnd = earliest + duration + slider.valueAsNumber * LIVE_TICK_MS;
+    drawLive(monitor);
+  };
+  now.onclick = () => {
+    pinnedEnd = null;
+    drawLive(monitor);
+  };
   const tip = $('#live-tip');
+  tip.hidden = true;
   canvas.onpointermove = (e) => {
     const point = lookup(e.offsetX);
+    if (!point) return;
     tip.textContent = `${clock(point.time)}　CPU ${percent(point.cpu)}　内存 ${percent(point.memory)}`;
     tip.hidden = false;
     tip.style.left = Math.max(0, Math.min(canvas.clientWidth - tip.offsetWidth, e.offsetX + 8)) + 'px';
@@ -189,6 +217,7 @@ export function drawLive(monitor) {
     (button) =>
       (button.onclick = () => {
         minutes = Number(button.dataset.minutes);
+        pinnedEnd = null;
         document
           .querySelectorAll('[data-minutes]')
           .forEach((el) => el.classList.toggle('on', el === button));
@@ -197,6 +226,10 @@ export function drawLive(monitor) {
   );
 }
 export function renderLive(monitor, page, filter) {
+  // A refresh replaces the dashboard DOM. Keep an active drag uninterrupted.
+  if ($('#trend-time:active') && (page === 'overview' || page === 'performance')) return;
+  const restoreSliderFocus = document.activeElement?.id === 'trend-time';
+  if (!$('#live-chart')) pinnedEnd = null;
   const h = monitor.host;
   const body = $('#content');
   const status = $('#agent-state');
@@ -213,9 +246,14 @@ export function renderLive(monitor, page, filter) {
     return;
   }
   const agent = h.agent;
-  const events = agent && agent.age <= 30 ? agent.events : [];
+  const events = agent && !agent.read_error && agent.age <= 30 ? agent.events : [];
   const label = processLabel(agent);
-  status.innerHTML = `<span class="agent-flag ${agent && (agent.processes.length || agent.consoles) ? 'running' : ''}">${label}</span>`;
+  const tone = !agent || agent.read_error ? 'failed'
+    : agent.age > 30 ? 'delayed'
+    : agent.processes.length === 1 && !events.length ? 'waiting'
+    : agent.processes[0]?.mode === 'observe' ? 'observing'
+    : agent.processes.length || agent.consoles ? 'running' : '';
+  status.innerHTML = `<span class="agent-flag ${tone}">${label}</span>`;
   const name = [h.vendor, h.product].filter(Boolean).join(' · ') || h.host;
   server.innerHTML = `<i class="live-dot"></i><b>${esc(name)}</b><span>${esc(h.system || h.kernel)}</span><span>${h.cpus} 核 · ${fmt(h.memory / 1048576, 2)} GiB</span>${icon('ChevronRight', 15)}`;
   server.title = esc(h.host) + ' · 查看实时服务器详情';
@@ -235,6 +273,7 @@ export function renderLive(monitor, page, filter) {
       `<section class="panel results"><div class="card-head"><h2>${icon('BookOpen')}当前任务经验</h2>${button('archive', '查看历史经验库', 'History')}</div><p class="note">${events.length ? `最近 ${events.length} 次采样 · ${events.filter((e) => e.learning?.mode === 'record').length} 条新记录 · ${events.filter((e) => e.learning?.mode === 'reuse' && e.learning.started).length} 次复用` : '等待当前任务的经验记录'}</p></section>` +
       eventList(h, events, 'experience', false, true);
   $('#footer').innerHTML =
-    `<span>${icon('Clock3', 14)}最近采集 ${clock(h.timestamp)} · 每 10 秒刷新</span><button class="foot-link" data-do="host">${icon('Server', 14)}服务器详情</button>`;
+    `<span>${icon('Clock3', 14)}最近采集 ${clock(h.timestamp)} · 每秒刷新</span><button class="foot-link" data-do="host">${icon('Server', 14)}服务器详情</button>`;
   drawLive(monitor);
+  if (restoreSliderFocus) $('#trend-time')?.focus({ preventScroll: true });
 }
