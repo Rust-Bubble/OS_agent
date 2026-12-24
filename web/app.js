@@ -791,7 +791,18 @@ function hostBody() {
         .join('') || missing
     }`;
 }
-async function refreshHost() {
+const refreshStatus = document.createElement('div');
+refreshStatus.className = 'refresh-status';
+refreshStatus.setAttribute('role', 'status');
+document.body.append(refreshStatus);
+let manualRefresh = false, refreshTimer;
+
+async function refreshHost(manual = false) {
+  if (manual) {
+    manualRefresh = true;
+    clearTimeout(refreshTimer);
+    refreshStatus.textContent = '正在刷新服务器…';
+  }
   if (fetching) return;
   fetching = true;
   try {
@@ -801,6 +812,12 @@ async function refreshHost() {
     monitor = { mode: 'unavailable' };
   } finally {
     fetching = false;
+    if (manualRefresh) {
+      manualRefresh = false;
+      refreshStatus.textContent = monitor.mode === 'online' && monitor.host
+        ? '服务器数据已刷新' : '刷新失败，请检查服务器连接';
+      refreshTimer = setTimeout(() => { refreshStatus.textContent = ''; }, 2200);
+    }
     updateHost();
   }
 }
@@ -869,7 +886,7 @@ function command(action, element) {
   }
   if (pages[action]) return navigate(action);
   if (action === 'play') return playPause();
-  if (action === 'refresh') return refreshHost();
+  if (action === 'refresh') return refreshHost(true);
   if (action === 'close') return drawer.close();
   if (action === 'jump-trace') return $('.matched')?.scrollIntoView({ block: 'center' });
   if (action === 'host') {

@@ -190,11 +190,11 @@ function cores(h) {
         <path d="${path}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>
         ${Number.isFinite(v) ? `<circle cx="300" cy="${60-v*0.6}" r="3" fill="currentColor"/>` : ''}
       </svg>
+      <div class="core-time"><span>60 秒前</span><span>30 秒前</span><span>现在</span></div>
       <div><span>平均 ${percent(avg)}</span><span>峰值 ${percent(peak)}</span></div>
     </div>`;
   }).join('');
-  return `<section class="panel results"><div class="card-head"><h2>${icon('Cpu')}分核占用 · 实时</h2>${button('host', '服务器详情')}</div>
-    <div class="core-caption">近 60 秒 · ${coreSamples.length} 次采样 · 使用率 0–100%</div>
+  return `<section class="panel results"><div class="card-head"><h2>${icon('Cpu')}分核占用 · 实时</h2></div>
     <div class="core-list">${cards}</div>
     <div class="core-pressure"><b>整机压力 · 近 10 秒均值</b>
       <span>CPU 等待 <b>${percent(h.pressure.cpu)}</b></span>
