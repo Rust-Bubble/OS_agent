@@ -9,6 +9,7 @@ const policy = (key) => (Object.hasOwn(policies, key) ? policies[key] : '待确�
 const button = (action, label, symbol = 'ChevronRight') =>
   `<button class="link" data-do="${action}">${label} ${icon(symbol, 15)}</button>`;
 let minutes = 1;
+let detail = false;
 let pinnedEnd = null;
 function scheduler(h) {
   if (h.state === 'disabled') return 'Linux 默认';
@@ -111,10 +112,11 @@ function metrics(h, series) {
 function trend() {
   return `<div class="plot resource"><div class="card-head"><h2>${icon('ChartSpline')}资源趋势</h2><div class="segment">${[1, 5, 15].map((n) => `<button data-minutes="${n}" class="${minutes === n ? 'on' : ''}">${n} 分钟</button>`).join('')}</div></div>
    <div class="legend"><span class="legend-key"><i></i>CPU 使用率</span><span class="legend-key"><i class="key-load-1"></i>内存使用率</span></div>
-   <div class="live-plot"><canvas id="live-chart" aria-label="整机 CPU 与内存使用率趋势，每格 2 秒"></canvas><div id="live-tip" hidden></div></div>
+   <div class="live-plot"><canvas id="live-chart" aria-label="整机 CPU 与内存使用率趋势"></canvas><div id="live-tip" hidden></div></div>
    <div class="trend-nav"><span id="trend-start"></span>
      <input type="range" id="trend-time" aria-label="拖动查看更早的资源趋势" title="向左拖动查看更早的数据">
      <button id="trend-now" class="link"></button>
+     <button id="trend-detail" class="link"></button>
    </div></div>`;
 }
 
@@ -179,14 +181,23 @@ export function drawLive(monitor) {
   const canvas = $('#live-chart');
   const series = monitor.series;
   if (!canvas || !series?.length) return;
-  const view = resourcePlot(canvas, series, minutes, pinnedEnd);
+  const view = resourcePlot(canvas, series, minutes, pinnedEnd, detail);
   if (!view) return;
   const { start, end, earliest, latest, duration, lookup } = view;
   const slider = $('#trend-time');
   const now = $('#trend-now');
   const following = end === latest;
   pinnedEnd = following ? null : end;
-  $('#trend-start').textContent = clock(earliest);
+  $('#trend-start').textContent = detail ? clock(earliest) : `${clock(start)} – ${clock(end)}`;
+  canvas.setAttribute('aria-label', `整机 CPU 与内存使用率趋势，${detail ? '每格 2 秒' : '最近 ' + minutes + ' 分钟'}`);
+  slider.hidden = now.hidden = !detail;
+  const toggle = $('#trend-detail');
+  toggle.textContent = detail ? '查看全段' : '2 秒细看';
+  toggle.onclick = () => {
+    detail = !detail;
+    pinnedEnd = null;
+    drawLive(monitor);
+  };
   slider.max = (latest - earliest - duration) / LIVE_TICK_MS;
   slider.value = Math.round((start - earliest) / LIVE_TICK_MS);
   slider.setAttribute('aria-valuetext', `${clock(start)} 至 ${clock(end)}`);
@@ -205,7 +216,10 @@ export function drawLive(monitor) {
   tip.hidden = true;
   canvas.onpointermove = (e) => {
     const point = lookup(e.offsetX);
-    if (!point) return;
+    if (!point) {
+      tip.hidden = true;
+      return;
+    }
     tip.textContent = `${clock(point.time)}　CPU ${percent(point.cpu)}　内存 ${percent(point.memory)}`;
     tip.hidden = false;
     tip.style.left = Math.max(0, Math.min(canvas.clientWidth - tip.offsetWidth, e.offsetX + 8)) + 'px';
@@ -217,6 +231,7 @@ export function drawLive(monitor) {
     (button) =>
       (button.onclick = () => {
         minutes = Number(button.dataset.minutes);
+        detail = false;
         pinnedEnd = null;
         document
           .querySelectorAll('[data-minutes]')

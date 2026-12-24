@@ -236,7 +236,7 @@ export function plot(canvas, run, cursor, zoom, mode, visibility, hover) {
 // Use server sample times so a hidden tab or failed connection leaves a real gap.
 export const LIVE_TICK_MS = 2000;
 
-export function resourcePlot(canvas, series, minutes, pinnedEnd = null) {
+export function resourcePlot(canvas, series, minutes, pinnedEnd = null, detail = false) {
   const { ctx, w, h } = surface(canvas);
   if (!series.length || w <= 68) return;
   const left = 43,
@@ -246,8 +246,11 @@ export function resourcePlot(canvas, series, minutes, pinnedEnd = null) {
   // Pan a viewport over the history rather than allocating a 450-tick canvas.
   const latest = series.at(-1).time;
   const history = minutes * 60000;
-  const cells = Math.max(1, Math.min(history / LIVE_TICK_MS, Math.floor((right - left) / 64)));
-  const duration = cells * LIVE_TICK_MS;
+  const capacity = Math.max(1, Math.floor((right - left) / 64));
+  const cells = detail
+    ? Math.min(history / LIVE_TICK_MS, capacity)
+    : [15, 12, 10, 6, 5, 4, 3, 2, 1].find(n => n <= capacity);
+  const duration = detail ? cells * LIVE_TICK_MS : history;
   const earliest = latest - history;
   const end = Math.min(latest, Math.max(earliest + duration, pinnedEnd ?? latest));
   const start = end - duration;
@@ -274,7 +277,7 @@ export function resourcePlot(canvas, series, minutes, pinnedEnd = null) {
   }
   ctx.textAlign = 'center';
   for (let i = 0; i <= cells; i++) {
-    const time = end - i * LIVE_TICK_MS;
+    const time = end - i * duration / cells;
     const px = x(time);
     ctx.fillStyle = '#657b99';
     ctx.fillRect(px - 0.5, bottom + 2, 1, 7);
@@ -294,7 +297,8 @@ export function resourcePlot(canvas, series, minutes, pinnedEnd = null) {
     const flush = () => {
       area(ctx, segment, bottom, color, top);
       stroke(ctx, segment, color, 2.3);
-      for (const [cx, cy] of segment) {
+      const markers = segment.length * 4 > right - left ? segment.slice(-1) : segment;
+      for (const [cx, cy] of markers) {
         ctx.beginPath();
         ctx.arc(cx, cy, segment.length > 20 ? 1.4 : 2.6, 0, Math.PI * 2);
         ctx.fillStyle = color;
@@ -314,7 +318,10 @@ export function resourcePlot(canvas, series, minutes, pinnedEnd = null) {
   const visible = points.filter(p => p.time >= start && p.time <= end);
   return {
     start, end, earliest, latest, duration,
-    lookup: offset => visible.reduce((a, b) =>
-      !a || Math.abs(x(b.time) - offset) < Math.abs(x(a.time) - offset) ? b : a, null),
+    lookup(offset) {
+      const point = visible.reduce((a, b) =>
+        !a || Math.abs(x(b.time) - offset) < Math.abs(x(a.time) - offset) ? b : a, null);
+      return point && Math.abs(x(point.time) - offset) <= 40 ? point : null;
+    },
   };
 }

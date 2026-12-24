@@ -1703,7 +1703,14 @@ summary {
   margin: 0;
   accent-color: var(--blue);
 }
-#trend-now {
+.trend-nav [hidden] {
+  display: none;
+}
+#trend-detail {
+  margin-left: auto;
+}
+#trend-now,
+#trend-detail {
   padding: 2px 0;
   font-size: inherit;
 }
