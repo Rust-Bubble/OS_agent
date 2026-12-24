@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import { escape as esc, fmt, origins, policies, actions, explain as reason } from './data.js';
-import { LIVE_TICK_MS, resourcePlot } from './chart.js';
+import { LIVE_TICK_MS, resourcePlot, windowPlot } from './chart.js';
 
 const $ = (key) => document.querySelector(key);
 const percent = (v) => (Number.isFinite(v) ? fmt(v, 1) + '%' : '—');
@@ -155,29 +155,150 @@ function eventList(h, events, filter, short = false, learning = false) {
   return `<section class="panel results live-events"><div class="card-head"><h2>${icon('GitBranch')}${short ? '最近调度事件' : learning ? '经验事件' : '决策时间线'}</h2>${short ? button('timeline', '查看全部') : learning ? '' : filters}</div>
   ${rows || `<div class="idle-row">${icon('Clock3', 18)} ${events.length ? '当前筛选范围内暂无事件' : short ? '等待新的调度事件' : noEvents(h)}${short || learning ? '' : button('rollback-demo', '回放反馈中断与恢复', 'CirclePlay')}</div>`}</section>`;
 }
-function cores(h) {
-  return `<section class="panel results"><div class="card-head"><h2>${icon('Cpu')}分核占用</h2>${button('host', '服务器详情')}</div>
- <div class="core-list">${Object.entries(h.usage)
-   .filter(([key]) => key !== 'cpu')
-   .map(
-     ([key, v]) =>
-       `<div><span>${esc(key.toUpperCase())}</span><div class="bar"><i style="width:${Number.isFinite(v) ? v : 0}%"></i></div><b>${percent(v)}</b></div>`,
-   )
-   .join('')}</div></section>`;
+let coreSamples = [];
+let coreSource;
+function sampleCores(h) {
+  const source = JSON.stringify([h.host, h.kernel, h.cpus]);
+  const time = h.timestamp;
+  if (source !== coreSource || time < coreSamples.at(-1)?.time) coreSamples = [];
+  coreSource = source;
+  if (time === coreSamples.at(-1)?.time) return;
+  coreSamples = coreSamples.filter(p => time - p.time <= 60000);
+  coreSamples.push({ time, usage: h.usage });
 }
+
+function cores(h) {
+  const colors = ['#315fea', '#008f82', '#8051cf', '#c36b18'];
+  const cards = Object.keys(h.usage).filter(k => /^cpu[0-9]+$/.test(k)).map((key, i) => {
+    const values = [];
+    let path = '', prev;
+    for (const {time, usage} of coreSamples) {
+      const v = usage[key];
+      if (!Number.isFinite(v)) continue;
+      values.push(v);
+      const x = 300 - (h.timestamp - time) / 200;
+      path += (time - prev < 3000 ? 'L' : 'M') + x + ' ' + (60 - v * 0.6);
+      prev = time;
+    }
+    const avg = values.length ? values.reduce((a,b) => a+b, 0) / values.length : null;
+    const peak = values.length ? Math.max(...values) : null;
+    const v = h.usage[key];
+    return `<div class="core-load" style="--accent:${colors[i % colors.length]}">
+      <div><b>${key.toUpperCase()}</b><strong>${percent(v)}</strong></div>
+      <svg viewBox="0 -3 300 66" preserveAspectRatio="none" role="img" aria-label="${key} 最近 60 秒使用率，范围 0 到 100%">
+        <path d="M0 0H300 M0 30H300 M0 60H300" stroke="var(--line)" stroke-dasharray="4 3"/>
+        <path d="${path}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        ${Number.isFinite(v) ? `<circle cx="300" cy="${60-v*0.6}" r="3" fill="currentColor"/>` : ''}
+      </svg>
+      <div><span>平均 ${percent(avg)}</span><span>峰值 ${percent(peak)}</span></div>
+    </div>`;
+  }).join('');
+  return `<section class="panel results"><div class="card-head"><h2>${icon('Cpu')}分核占用 · 实时</h2>${button('host', '服务器详情')}</div>
+    <div class="core-caption">近 60 秒 · ${coreSamples.length} 次采样 · 使用率 0–100%</div>
+    <div class="core-list">${cards}</div>
+    <div class="core-pressure"><b>整机压力 · 近 10 秒均值</b>
+      <span>CPU 等待 <b>${percent(h.pressure.cpu)}</b></span>
+      <span>I/O 等待 <b>${percent(h.pressure.io)}</b></span>
+      ${button('history-analysis', '查看历史性能对比')}</div></section>`;
+}
+
+const measures = {
+  p99_ms: ['尾延迟 P99', 'ms', 3, -1],
+  qps: ['请求吞吐量', '次/s', 1, 1],
+  blocks_per_s: ['后台吞吐量', '块/s', 1, 1],
+  progress_per_s: ['任务处理速率', '块/s', 1, 1],
+  wait_ms: ['累计调度等待', 'ms', 2, -1],
+  wait_pct: ['调度等待占比', '%', 1, -1],
+  p50_ms: ['响应延迟 P50', 'ms', 3, -1],
+  p95_ms: ['响应延迟 P95', 'ms', 3, -1],
+  error_pct: ['错误率', '%', 2, -1],
+  wake_ms: ['唤醒延迟', 'ms', 3, -1],
+  misses: ['超期次数', '次', 0, -1],
+  agent_cpu_pct: ['控制器 CPU（单核）', '%', 2, -1],
+  met_pct: ['P99 达标窗口占比', '%', 1, 1],
+};
+const valid = (v) => Number.isFinite(v) && v >= 0;
+
+function currentPerformance(h, events) {
+  if (h.performance) return h.performance;
+  const points = [], switches = [];
+  for (const event of events) {
+    if (!valid(event.t)) continue;
+    const report = application(event);
+    const p = { t: event.t, wake_ms: event.sample.wake_ms };
+    for (const key of Object.keys(measures))
+      if (valid(report?.[key])) p[key] = report[key];
+    points.push(p);
+    if (event.backend !== 'dry-run' && (event.action === 'switch' || event.rollback))
+      switches.push({ t: event.t, active: event.active, rollback: event.rollback });
+  }
+  return { points, switches, state: 'agent' };
+}
+
+function comparePerformance(view) {
+  if (view.mismatch)
+    return '<p class="panel results note">两组实验的配置或版本不同，已跳过策略对比。</p>';
+  if (!view.comparison) return '';
+  const [base, candidate] = view.comparison;
+  const rows = Object.entries(measures).map(([key, [name, unit, digits, direction]]) => {
+    const a = base[key], b = candidate[key];
+    if (!valid(a) || !valid(b)) return '';
+    const change = a ? (Number((100 * (b - a) / a).toFixed(2)) || 0) : null;
+    const tone = !change ? '' : change * direction > 0 ? 'good' : 'bad';
+    return `<tr><td>${name}（${unit}）</td><td>${fmt(a, digits)}</td><td>${fmt(b, digits)}</td>
+      <td class="${tone}">${change === null ? '—' : (change > 0 ? '+' : '') + fmt(change, 2) + '%'}</td></tr>`;
+  }).join('');
+  return rows ? `<section class="panel results"><div class="card-head"><h2>${icon('ChartSpline')}策略效果对比</h2>
+    <span class="note">同配置 · 单次全程汇总</span></div>
+    <div class="scroll perf-table"><table><thead><tr><th>指标</th><th>默认调度</th><th>自适应调度</th><th>相对默认变化</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></section>` : '';
+}
+
+function performancePanels(view) {
+  const { points = [], target, summary, state } = view;
+  const last = summary ?? points.at(-1) ?? {};
+  const values = { ...last };
+  const windows = points.filter(p => valid(p.p99_ms));
+  if (windows.length && valid(target))
+    values.met_pct = 100 * windows.filter(p => p.p99_ms <= target).length / windows.length;
+  const status = { invalid: '实验记录暂时无法解析，正在重试', stale: '采样已停止', waiting: '等待实验数据' }[state];
+  const cards = Object.entries(measures).filter(([key]) => valid(values[key]))
+    .map(([key, [name, unit, digits]]) => {
+      const over = key === 'p99_ms' && valid(target) && values[key] > target;
+      return `<div><span>${name}</span><strong class="${over ? 'bad' : ''}">${fmt(values[key], digits)}<small>${unit}</small></strong></div>`;
+    }).join('');
+  const keys = ['p99_ms','blocks_per_s','progress_per_s','qps','wake_ms','p95_ms','p50_ms','wait_ms','wait_pct']
+    .filter(key => points.some(p => valid(p[key]))).slice(0, 2);
+  const charts = keys.map(key => {
+    const [name, unit] = measures[key];
+    const goal = key === 'p99_ms' && valid(target) ? `<span class="perf-goal">目标 ≤ ${fmt(target, 2)} ms</span>` : '';
+    return `<div><div class="card-head"><b>${name} · ${unit}</b>${goal}</div>
+      <canvas data-window="${key}" aria-label="${name}随采样时间变化"></canvas></div>`;
+  }).join('');
+  return `<section class="panel results perf-app"><div class="card-head"><h2>${icon('Activity')}应用与调度表现</h2>
+    </div>
+    ${status || !cards ? `<p class="note">${status || '等待应用或调度采样'}</p>` : ''}
+    ${cards ? `<div class="numbers perf-values">${cards}</div>` : ''}
+    ${charts ? `<div class="perf-charts">${charts}</div>` : ''}
+    </section>`;
+}
+
 function livePerformance(h, events) {
-  const report = application(events.at(-1));
-  const readings = [
-    ['应用 P99', report ? fmt(report.p99_ms, 3) + ' ms' : '—'],
-    ['应用进度', report ? fmt(report.progress_per_s, 1) + ' 块/s' : '—'],
-    ['CPU 等待压力', percent(h.pressure.cpu)],
-    ['I/O 等待压力', percent(h.pressure.io)],
-  ];
-  return `<section class="panel results"><div class="card-head"><h2>${icon('Activity')}当前反馈</h2>${button('history-analysis', '查看历史性能对比')}</div>
- <div class="numbers">${readings.map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`).join('')}</div><div class="bottomline">${report ? '最新有效应用窗口' : '暂无当前应用报告'} · 等待压力为近 10 秒均值</div></section>
- <section class="panel">${trend()}</section>${cores(h)}`;
+  const view = currentPerformance(h, events);
+  return `${performancePanels(view)}
+    ${cores(h)}${comparePerformance(view)}`;
 }
 export function drawLive(monitor) {
+  const charts = document.querySelectorAll('[data-window]');
+  if (charts.length && monitor.host) {
+    const { agent } = monitor.host;
+    const events = agent && !agent.read_error && agent.age <= 30 ? agent.events : [];
+    const view = currentPerformance(monitor.host, events);
+    charts.forEach(canvas => {
+      const key = canvas.dataset.window;
+      windowPlot(canvas, view.points || [], key, key === 'p99_ms' ? view.target : null, view.switches || []);
+    });
+  }
   const canvas = $('#live-chart');
   const series = monitor.series;
   if (!canvas || !series?.length) return;
@@ -246,6 +367,7 @@ export function renderLive(monitor, page, filter) {
   const restoreSliderFocus = document.activeElement?.id === 'trend-time';
   if (!$('#live-chart')) pinnedEnd = null;
   const h = monitor.host;
+  if (h) sampleCores(h);
   const body = $('#content');
   const status = $('#agent-state');
   const server = $('#machine');

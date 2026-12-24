@@ -3,6 +3,7 @@ import argparse
 from collections import deque
 import json
 import re
+import shlex
 import subprocess
 import sys
 import threading
@@ -27,6 +28,9 @@ class Monitor:
         self.script = None
         self.ssh = args.ssh
         self.session = None
+        directory = getattr(args, 'performance_dir', None)
+        if directory and (not directory.startswith('/') or '\n' in directory or '\r' in directory):
+            raise ValueError('--performance-dir requires an absolute Linux path')
         if args.helper:
             self.command = [sys.executable, '-X', 'utf8', str(args.helper.resolve())]
         if args.ssh:
@@ -35,7 +39,8 @@ class Monitor:
             self.command = ['ssh', '-oBatchMode=yes', '-oStrictHostKeyChecking=yes', args.ssh, 'sh', '-s']
         if self.command:
             probe = (WEB / 'probe.py').read_text(encoding='utf-8-sig')
-            script = "python3 -B - <<'OE_PROBE'\n" + probe + '\nOE_PROBE\n'
+            argument = ' ' + shlex.quote(directory) if directory else ''
+            script = "python3 -B -" + argument + " <<'OE_PROBE'\n" + probe + '\nOE_PROBE\n'
             if self.ssh:
                 # Keep the SSH transport open. Each request runs a fresh, read-only probe.
                 script = 'set -e\nwhile read -r request; do\n' + script + 'done\n'
@@ -44,6 +49,8 @@ class Monitor:
             if not sys.platform.startswith('linux'):
                 raise ValueError('--local requires Linux')
             self.command = [sys.executable, '-B', str(WEB / 'probe.py')]
+            if directory:
+                self.command.append(directory)
 
     def close(self):
         if self.session is not None:
@@ -147,11 +154,14 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--performance-dir', help='Absolute experiment directory on the monitored host')
     source = parser.add_mutually_exclusive_group()
     source.add_argument('--helper', type=Path, help='Existing project SSH helper on Windows')
     source.add_argument('--ssh', help='SSH config alias for a Linux host')
     source.add_argument('--local', action='store_true', help='Monitor the local Linux host')
     args = parser.parse_args()
+    if args.performance_dir and not (args.local or args.helper or args.ssh):
+        parser.error('--performance-dir requires a host probe')
     server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
     server.monitor = Monitor(args)
     print(f'http://127.0.0.1:{server.server_port}/', flush=True)

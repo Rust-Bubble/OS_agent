@@ -47,6 +47,23 @@ python -X utf8 -B web/serve.py --helper $helper
 
 「系统总览」展示最近决策与反馈。「调度决策」按策略切换、回滚、经验筛选，并可打开原始记录。「性能分析」展示当前资源、分核占用和最新应用报告。「经验库」显示当前采样范围内的经验事件。上方主机策略以系统回读为准，dry-run 的策略以模拟建议展示。服务器断开时，页面提示连接状态，可随时切换至历史回放。
 
+### 通用性能分析
+
+打开实时监控的「性能分析」，或在看板地址末尾加上 `#performance`。默认从当前 Agent 的应用报告和调度采样读取指标。Agent 唤醒延迟仅反映采样线程的唤醒情况，不能替代应用 P99。
+
+要查看实验数据，在启动看板时用 `--performance-dir` 指定**被监控主机上**的绝对目录。看板只读该目录中的约定文件，不启动实验。示例在 Windows 端执行，按实际情况替换 SSH 目标和目录。
+
+```powershell
+python -X utf8 -B web/serve.py --port 8767 --ssh my-server --performance-dir /root/experiment
+```
+
+指定目录后，应用面板优先展示该目录的数据。分核占用、资源趋势和压力始终来自当前主机。目录可以是一个实验输出目录，也可以包含同批次的 `default/` 和 `adaptive/`。后一种情况下，面板显示最近创建的实验。两组都生成汇总且参数（除 arm 和 out）、已记录的内核和源码哈希匹配时，显示单次对比。相对变化按（自适应值 − 默认值）/ 默认值计算，基线为零时不显示百分比。每批请用新目录，避免跨批次对比。
+
+- `environment.json` 的 `args` 记录策略 `arm`、可选 P99 目标 `target_ms`、采样频率 `sample_hz` 和其他实验参数。
+- `actions.jsonl` 每行包含 `sample` 和可选的 `decision`。窗口时间可用相对秒数 `t` 或从零开始的 `interval` 配合采样频率。策略切换使用 `decision.action="switch"` 与 `decision.active`，回退使用 `decision.rollback`。每行写完换行并刷新。超过 15 秒无数据且未收到汇总时标记采样停止。
+- `windows.jsonl` 可提供每秒统计，每行用从零开始的 `second` 标记。收到 `complete.json` 后指标卡使用全程汇总，曲线优先使用秒级窗口。曲线最多展示最近 240 个窗口，P99 达标窗口占比只统计图中有效窗口。
+- 支持的可选字段包括 `p50_ms`、`p95_ms`、`p99_ms`、`progress_per_s`、`blocks_per_s`、`qps`、`wait_ms`、`wait_fraction`、`wake_ms`、`misses`、`error_pct` 和 `agent_cpu_pct`。有实测请求数 `requests` 和时长 `elapsed_s` 时计算请求吞吐量。缺失指标隐藏，零值保留。
+
 ### 接入正在运行的 Agent
 
 更新后重启看板服务并刷新页面。SSH 模式在服务启动时载入探针。被监控主机需要同步更新 oeagent 和演示脚本，并重新启动测试任务。

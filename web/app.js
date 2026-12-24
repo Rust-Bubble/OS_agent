@@ -30,7 +30,7 @@ const pages = {
   library: ['BookOpen', '经验库'],
 };
 const state = {
-  page: 'overview',
+  page: location.hash === '#performance' ? 'performance' : 'overview',
   batch: 'confirm',
   scene: '0',
   round: '0',

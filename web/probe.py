@@ -2,6 +2,7 @@
 import json
 import os
 import platform
+import sys
 import time
 from pathlib import Path
 
@@ -125,6 +126,123 @@ def agent_status(proc=Path('/proc'), directory=Path('/run/oeagent')):
     return status
 
 
+# The experiment directory is supplied by the operator, never by the browser.
+def result_file(path, limit, tail=False):
+    if path.is_symlink() or not path.is_file():
+        return b''
+    with path.open('rb') as stream:
+        size = stream.seek(0, os.SEEK_END)
+        if size > limit and not tail:
+            raise ValueError('oversized result')
+        stream.seek(max(0, size - limit))
+        data = stream.read(limit)
+    return data.partition(b'\n')[2] if size > limit else data
+
+
+def metric(value):
+    return type(value) in (float, int) and 0 <= value < 1e18
+
+
+def measurements(row):
+    values = {key: row[key] for key in (
+        'p50_ms', 'p95_ms', 'p99_ms', 'qps', 'blocks_per_s', 'progress_per_s',
+        'wait_ms', 'error_pct', 'wake_ms', 'misses', 'agent_cpu_pct',
+    ) if metric(row.get(key))}
+    elapsed = row.get('elapsed_s')
+    if metric(elapsed) and elapsed and metric(row.get('requests')):
+        values['qps'] = row['requests'] / elapsed
+    if metric(row.get('wait_fraction')):
+        values['wait_pct'] = row['wait_fraction'] * 100
+    waits = [v for k, v in row.items() if k.endswith('_wait_ns') and metric(v)]
+    if len(waits) == 1:
+        values['wait_ms'] = waits[0] / 1e6
+    start, end = row.get('usage_start', {}), row.get('usage_end', {})
+    if all(metric(item.get(k)) for item in (start, end) for k in ('wall_ns', 'controller_ns')):
+        wall = end['wall_ns'] - start['wall_ns']
+        if wall > 0 and end['controller_ns'] >= start['controller_ns']:
+            values['agent_cpu_pct'] = 100 * (end['controller_ns'] - start['controller_ns']) / wall
+    return {k: v for k, v in values.items() if metric(v)}
+
+
+def experiment(directory):
+    """Read one run or a pair of explicitly named arms, never scan unrelated folders."""
+    runs = []
+    for folder in (directory, directory / 'default', directory / 'adaptive'):
+        if folder.is_symlink():
+            continue
+        raw = result_file(folder / 'environment.json', 256 * 1024)
+        if not raw:
+            continue
+        env = json.loads(raw)
+        args = env['args']
+        arm = args.get('arm', folder.name)
+        if folder != directory and arm != folder.name:
+            continue
+        complete = result_file(folder / 'complete.json', 2 * 1024 * 1024)
+        summary = measurements(json.loads(complete)) if complete else None
+        stamp = (folder / 'environment.json').stat().st_mtime
+        runs.append((stamp, folder, env, arm, summary))
+        if folder == directory:
+            break
+    if not runs:
+        return {'state': 'waiting'}
+    stamp, folder, env, arm, summary = max(runs, key=lambda r: r[0])
+    args = env['args']
+    hz = args.get('sample_hz')
+    target = args.get('target_ms')
+    view = dict(arm=str(arm)[:48], started=int(stamp * 1000), summary=summary,
+                target=target if metric(target) else None)
+    if len(runs) == 2 and all(r[4] for r in runs):
+        def setup(run):
+            metadata = run[2]
+            params = {k: v for k, v in metadata['args'].items() if k not in ('arm', 'out')}
+            return params, metadata.get('sha256'), metadata.get('environment', {}).get('kernel')
+        if setup(runs[0]) == setup(runs[1]):
+            view['comparison'] = [r[4] for r in runs]
+        else:
+            view['mismatch'] = True
+    # Completed runs have per-second windows. During collection the controller
+    # flushes subsecond samples, so keep their distinct time base and semantics.
+    points, switches = [], []
+    updated = stamp
+    for name in ('actions.jsonl', 'windows.jsonl'):
+        path = folder / name
+        data = result_file(path, 1024 * 1024, tail=True)
+        if not data:
+            continue
+        updated = max(updated, path.stat().st_mtime)
+        series = []
+        for line in data.split(b'\n')[:-1]:
+            try:
+                record = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(record, dict):
+                continue
+            row = record.get('sample', record)
+            if not isinstance(row, dict):
+                continue
+            t = row.get('t')
+            if metric(row.get('second')):
+                t = row['second'] + 1
+            elif metric(row.get('interval')) and metric(hz) and hz:
+                t = (row['interval'] + 1) / hz
+            if not metric(t):
+                continue
+            decision = record.get('decision', {})
+            if decision.get('action') == 'switch' or decision.get('rollback'):
+                switches.append(dict(t=t, active=str(decision.get('active', ''))[:48],
+                                     rollback=bool(decision.get('rollback'))))
+            values = measurements(row)
+            if values:
+                series.append(dict(t=t, **values))
+        if series and (not points or summary is not None):
+            points = series
+    view.update(points=points[-240:], switches=switches[-160:],
+                state='complete' if summary is not None else
+                'stale' if time.time() - updated > 15 else 'collecting')
+    return view
+
 def snapshot():
     before = cpu_times()
     release = dict(line.split('=', 1) for line in read('/etc/os-release').splitlines() if '=' in line)
@@ -153,4 +271,10 @@ def snapshot():
 
 
 if __name__ == '__main__':
-    print(json.dumps(snapshot()))
+    host = snapshot()
+    if len(sys.argv) == 2:
+        try:
+            host['performance'] = experiment(Path(sys.argv[1]))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+            host['performance'] = {'state': 'invalid'}
+    print(json.dumps(host))

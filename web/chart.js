@@ -40,6 +40,53 @@ function area(ctx, points, bottom, color, top) {
   ctx.fill();
 }
 
+// Application windows use elapsed seconds, independently of the host polling clock.
+export function windowPlot(canvas, points, key, target, switches) {
+  const { ctx, w, h } = surface(canvas);
+  const values = points.map(p => p[key]).filter(Number.isFinite);
+  if (!values.length || w < 110) return;
+  const left = 63, right = w - 12, top = 12, bottom = h - 24;
+  const start = points[0].t, end = points.at(-1).t;
+  const max = Math.max(...values, target || 0) * 1.12 || 1;
+  const x = t => left + ((t - start) / (end - start || 1)) * (right - left);
+  const y = v => bottom - (v / max) * (bottom - top);
+  const color = ['qps', 'blocks_per_s', 'progress_per_s'].includes(key) ? teal : blue;
+  ctx.fillStyle = '#687990';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 3; i++) {
+    const v = max * i / 3;
+    stroke(ctx, [[left, y(v)], [right, y(v)]], '#e7ecf4');
+    ctx.fillText(fmt(v, max < 1 ? 3 : max < 20 ? 2 : 0), left - 8, y(v) + 4);
+  }
+  ctx.textAlign = 'left';
+  ctx.fillText(fmt(start, 2) + ' s', left, h - 4);
+  ctx.textAlign = 'right';
+  if (start !== end) ctx.fillText(fmt(end, 2) + ' s', right, h - 4);
+  if (Number.isFinite(target))
+    stroke(ctx, [[left, y(target)], [right, y(target)]], '#c36b18', 1.5, [5, 4]);
+  for (const event of switches) {
+    if (event.t >= start && event.t <= end)
+      stroke(ctx, [[x(event.t), top], [x(event.t), bottom]], violet, 1.5, [3, 3]);
+  }
+  let line = [];
+  function flush() {
+    if (!line.length) return;
+    area(ctx, line, bottom, color, top);
+    stroke(ctx, line, color, 2);
+    const [cx, cy] = line.at(-1);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3, 0, 2 * Math.PI);
+    ctx.fill();
+    line = [];
+  }
+  for (const p of points) {
+    if (Number.isFinite(p[key])) line.push([x(p.t), y(p[key])]);
+    else flush();
+  }
+  flush();
+}
+
 export function spark(canvas, points, key) {
   const { ctx, w, h } = surface(canvas);
   const nums = points
