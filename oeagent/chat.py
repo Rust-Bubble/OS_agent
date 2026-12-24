@@ -440,9 +440,9 @@ def launch(offline=False, goal_options=None):
     except (OSError,ValueError):key='';note='密钥配置不可用，已转离线。'
     cfg=json.loads((ROOT/'configs/agent.json').read_text());session=Session(cfg,key,goal_options=goal_options)
     console=Console(session.notices)
-    print(ui.home(),flush=True)
+    print(ui.home(connected=bool(key)),flush=True)
     if not offline and not key:
-        print('输入 /status 查看系统状态，输入 /apikey 配置 DeepSeek，输入 / 查看全部命令。', flush=True)
+        print('  输入 /apikey 配置 DeepSeek。', flush=True)
     if goal_options:
         print(f'目标工作组 {goal_options.cgroup} · 输入 /goal 2.5 10500 只读诊断。', flush=True)
     if note:print(note,flush=True)
