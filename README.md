@@ -341,6 +341,40 @@ python3 experiments/check_interference.py evidence/ubuntu-7.0-step-v1/step-v1-*
 
 `--arm feasible` 在暂时撤销 Redis 抢占前，检查开启抢占前实测的后台速度是否达到 `--batch-floor`。`--arm protect` 动态开启抢占，竞争期间跳过后台试探，干扰消退后正常退出。用 `python3 evidence/ubuntu-7.0-feasible-v6/summary.py` 复核两档后台目标的收益与延迟代价。[调整前判断与独立对照](Redis调度实验.md#调整前判断后台试探是否值得执行)
 
+### Redis 根据配对结果选择调度策略
+
+`--arm choice` 是 Redis 干扰实验的可选入口。它比较同机同负载下的 Linux 默认、Redis 定向抢占和固定插队。旧版 `--arm adaptive` 保留，可用于配对复测。普通 `oeagent run`、`goal` 及其他应用的默认策略不变。
+
+在隔离的 Linux 测试机上从 `os/` 运行。先准备 `redis-server` 和 `make -C extensions matrix` 的构建产物，确认 `sched_ext` 空闲。下面的示例需要四个可用逻辑 CPU，会对 CPU 0 加压。每次使用新目录，固定策略按种子轮换顺序。已有配对目录时可直接从标定步骤开始。整个过程只用本地规则。
+
+```bash
+set -euo pipefail
+base=$(mktemp -d)
+echo "$base"
+flags=(--rate 3500 --proxy-us 0 --phase-seconds 6 --sample-hz 20 --target-ms 2.5 --batch-floor 9000)
+arms=(default target head)
+for i in 0 1 2; do
+    seed=$((5101+i))
+    for j in 0 1 2; do
+        arm=${arms[$(((i+j)%3))]}
+        sudo python3 -B experiments/redis_interference.py "${flags[@]}" --arm "$arm" \
+            --seed "$seed" --out "$base/seed-$seed/$arm"
+    done
+done
+sudo python3 -B experiments/redis_calibrate.py --out "$base/cal.json" "$base"/seed-*
+sudo python3 -B experiments/redis_interference.py "${flags[@]}" --arm choice \
+    --calibration "$base/cal.json" --seed 5201 --out "$base/choice"
+sudo python3 -B experiments/check_interference.py "$base/choice"
+```
+
+标定程序重算每轮请求延迟、后台进度、调度器状态与唤醒计数，至少需要三个不同种子的完整配对。候选策略每轮整段 P99 与平均后台进度都须达标，并且至少三分之二的配对中 P99 比 Linux 默认低 10% 或更多。两种策略都满足时，选择整段 P99 中位数更低的策略。没有候选、未传标定文件或工作条件不匹配时，保留 Linux 默认。文件损坏或缺字段可能导致启动前报错。
+
+`choice` 核对内核、系统版本、Redis 构建、调度器二进制、部分输入哈希及负载参数。它无法区分具有相同配置的不同物理主机。请在同一台机器使用可信标定文件，换机器或变更运行条件后重新标定。运行时不会自动改写历史文件。`environment.json` 保存选择依据和初始结果，`actions.jsonl` 保存每窗决策和内核回读。
+
+当插队出现排队且延迟超标时，下一次决策立即使用通过标定的抢占策略，否则回到 Linux。选中抢占后，延迟恢复本身不会触发撤销。每积累一秒有效短窗，若这些窗口的 P99 中位数超过默认参考值的 1.2 倍，或平均后台进度低于下限，则记录一次退化。默认参考值取各轮原生短窗 P99 的第 90 百分位数，再跨轮取中位数。连续两次退化后卸载本次调度器，本轮不再接管。单由代理停留引起的超标会重置这项检查。这些短窗统计只用于保护，性能比较仍以逐请求重算的整轮 P99 为准。
+
+[火山机配对结果与回滚验证](Redis调度实验.md#redis-按配对结果选择策略)
+
 ## 3. SP3 实机或独立虚拟机验收
 
 需要：目标 openEuler 24.03-LTS-SP3；运行的内核提供 sched_ext、BTF、PSI；管理员权限；版本匹配的两个前台 scx 调度器。不能只凭发行版名称或内核版本号判断。示例配置映射到 `scx_simple` / `scx_lavd`，这些是候选外部依赖，不包含在包内。如赛方提供其他兼容版本，把 `argv` 改为可信可执行文件的绝对路径，`ops` 改成其注册的内核 ops 名称。不支持守护进程化，不要把 shell 命令写进配置。

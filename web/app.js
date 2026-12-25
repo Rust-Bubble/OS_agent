@@ -59,6 +59,7 @@ const atIndex = () => run.samples.findLastIndex((e) => e.t <= state.cursor);
 const current = () => run.samples[atIndex()];
 const time = (t, digits = 3) => (run.byIndex ? '#' + Math.floor(t) : fmt(t, digits) + ' s');
 const armLabel = (key) => arms[key] || esc(key);
+const performanceArms = ['native', 'adaptive'];
 const nameFor = (key) => policies[key] || '暂无数据';
 const unit = (v, d, suffix) => (Number.isFinite(v) ? fmt(v, d) + suffix : '暂无数据');
 const percent = (v) => (Number.isFinite(v) ? unit(v * 100, 2, '%') : '暂无数据');
@@ -147,8 +148,10 @@ function header() {
   const rounds = Object.fromEntries(
     Object.keys(scene?.rounds || {}).map((k) => [k, `第 ${Number(k) + 1} 轮`]),
   );
-  const armsForScene = Object.fromEntries((scene?.arms || []).map((k) => [k, armLabel(k)]));
   const perf = state.page === 'performance';
+  const armsForScene = Object.fromEntries(
+    (scene?.arms || []).filter((k) => !perf || performanceArms.includes(k)).map((k) => [k, armLabel(k)]),
+  );
   const controls =
     !scene || isGoal()
       ? ''
@@ -524,12 +527,15 @@ function performance() {
   const all = state.scope === 'all';
   const pairs = Object.entries(scene.rounds).filter(([key]) => all || key === state.scope);
   const rows = pairs.map(([, r]) => r);
-  if (state.base === state.arm) state.base = scene.arms.find((a) => a !== state.arm);
+  const baselines = performanceArms.filter((arm) => scene.arms.includes(arm) && arm !== state.arm);
+  if (!baselines.includes(state.base)) state.base = baselines[0];
+  if (!state.base) {
+    content.innerHTML = '<p class="empty">当前场景缺少 Linux 原生与自适应调度的配对记录，仍可在系统总览中回放已有方案。</p>';
+    return;
+  }
   const stats = compare(rows, state.arm, state.base);
   const timer = !!run.case[2];
-  const options = Object.fromEntries(
-    scene.arms.filter((a) => a !== state.arm).map((a) => [a, armLabel(a)]),
-  );
+  const options = Object.fromEntries(baselines.map((a) => [a, armLabel(a)]));
   const gain = (label, s, skip = false) =>
     `<div class="gain"><span>${label}</span><strong class="${skip || !s.count ? '' : s.median >= 0 ? 'good' : 'bad'}">${skip ? '不适用' : pct(s.median)}</strong><small>${skip ? '纯计算场景' : s.count ? `${pct(s.min)} 至 ${pct(s.max)}　·　胜出 ${s.wins}/${s.count}` : '基准缺失或分母为零'}</small></div>`;
   const totals = Object.values(batch.scenes)
@@ -591,6 +597,14 @@ function updateCards() {
   }
 }
 function render() {
+  if (!state.live && state.page === 'performance' && !isGoal() && scene &&
+      !performanceArms.includes(state.arm)) {
+    const arm = ['adaptive', 'native'].find((key) => scene.rounds[state.round]?.[key]);
+    if (arm) {
+      state.arm = arm;
+      resetRun();
+    }
+  }
   header();
   if (state.live) {
     renderLive(monitor, state.page, liveFilter);
