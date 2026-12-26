@@ -1,0 +1,1 @@
+{"cgroup_inode": 148865, "start_ns": 76584660414916, "end_ns": 76584710795287, "requests": 40, "p99_ms": 1.486075, "progress_per_s": 793.9600127200333, "wait_fraction": 0.0001994626041955904}

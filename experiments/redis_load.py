@@ -243,7 +243,7 @@ def run_service(args, cpus, group, partial, log, on_window, scenario, service):
                     samples = (samples[0], samples[1], samples[2][::scenario.windows_per_s])
                 else:
                     samples = drive(client, args.seconds, args.rate, snapshot, on_window, **protocol)
-                expected = partial
+                expected = getattr(scenario, 'final_partial', partial)
                 if getattr(args, 'backlog', None) == 'protect':
                     # A recovery may still be draining at measurement end.
                     expected = (SCX / 'state').read_text().strip() == 'enabled'

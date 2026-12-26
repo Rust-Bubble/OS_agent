@@ -8,6 +8,7 @@ from collections import deque
 from pathlib import Path
 
 from .core import Engine, Gate, LoadSkill, Registry, Sample
+from . import capability_help
 from .linux import ProcSensor
 from .scx import DryRun
 from . import dialogue as dlg, goal_chat, model_api, govern, workloads, console_style as ui
@@ -29,12 +30,15 @@ class Session:
         self.rules = LoadSkill(cfg['thresholds'])
         self.engine = self.make_engine()
         self.mode = 'auto'
-        self.router = router or dlg.remote_intent
+        self.model = model_api.MODEL
+        self.router = router or self.route_question
         self.records, self.turns = deque(maxlen=100), deque(maxlen=4)
         self.notices = queue.Queue()
         self.lock = threading.RLock()
         self.stop_event = threading.Event()
         self.worker = None
+        self.goal_selection = {}
+        self.goal_sampling = False
         self.watch_fact = self.focus = None
         self.focus_watch = False
         self.closed = False
@@ -42,6 +46,9 @@ class Session:
         self.control_live = False
         self.last_control = ''
         self.control_focus = False
+
+    def route_question(self, key, question, evidence, turns):
+        return dlg.remote_intent(key, question, evidence, turns, model=self.model)
 
     def make_engine(self):
         return Engine(self.rules, Gate(self.cfg['stable_samples'], self.cfg['cooldown_s']), DryRun())
@@ -98,6 +105,9 @@ class Session:
                 return '请先用 /goal 2.5 10500 完成一次只读诊断，确认目标和执行条件。'
             targets, inode = self.pending_goal
         self.pending_goal = self.goal_report = None
+        with self.lock:
+            self.goal_selection = {}
+            self.goal_sampling = False
         self.stop_event.clear()
         mode = '执行' if apply else '只读诊断'
         title = f'{source}目标 · {mode} · P99 ≤ {targets[0]:g} ms，进度 ≥ {targets[1]:g}/秒'
@@ -114,6 +124,8 @@ class Session:
                 nonlocal plan, result
                 if event['event'] == 'plan':
                     plan = event
+                    with self.lock:
+                        self.goal_selection = dict(plan['selected'])
                     tools = '、'.join(plan['selected'])
                     message = '选用 ' + tools
                     if plan['metrics'] == 'system_only':
@@ -124,7 +136,16 @@ class Session:
                     result = event
                     return
                 else:
+                    if event['event'] == 'sample':
+                        with self.lock:
+                            self.goal_sampling = True
                     message = goal_chat.STAGES[event['stage']] + ' · ' + event['reason']
+                    learning = event.get('learning', {})
+                    if 'matches' in learning:
+                        message += (f" · 相似试探 {learning['matches']} 次，改善 {learning['gains']} 次，"
+                                    f"置信分 {learning['confidence']:.2f}，剩余探索 {learning['remaining']} 次")
+                    if learning.get('mode') == 'record':
+                        message += ' · 已记录进度改善' if learning['gain'] else ' · 已记录试探失败'
                     if event['action'] == 'switch':
                         message += ' · 内核回读 ' + (event['kernel_ops'] or 'default')
                         self.last_control = message
@@ -268,9 +289,38 @@ class Session:
     def close(self):
         self.stop();self.engine.actuator.close();self.closed=True
 
+    def task_capabilities(self):
+        with self.lock:
+            worker = self.worker
+            if not worker or not worker.is_alive():
+                return ['当前会话无后台观测或管控任务。']
+            if worker.name == 'oeagent-watch':
+                return ['系统观测 · ProcSensor 采样、LoadSkill 给出建议。']
+            if worker.name == 'oeagent-controller':
+                if self.control_live:
+                    return ['工作组管控 · 当前在监测负载并按条件调整 cgroup v2 cpu.weight。']
+                return ['工作组管控 · 正在准备或收尾。']
+            if not self.goal_selection:
+                return ['应用目标 · 正在检查目标并生成能力清单。']
+            phase = '应用目标已开始采样' if self.goal_sampling else '应用目标已生成计划，等待采样'
+            return [phase + ' · 本次计划选用：', *(
+                f'{name} · {purpose}' for name, purpose in self.goal_selection.items())]
+
     def do(self,op,arg='',text=''):
         if op=='exit':self.close();return '已退出，后台观察已结束。'
         if op=='help':return dlg.MENU
+        if op == 'tool':
+            return capability_help.tools(self.task_capabilities())
+        if op == 'skills':
+            return capability_help.guide(arg)
+        if op == 'models':
+            if arg:
+                self.model = model_api.MODELS[arg]
+            lines = [f'当前模型   {self.model}（仅本次会话）']
+            lines.extend(f'/models {name}   {model}' for name, model in model_api.MODELS.items())
+            if not self.key:
+                lines.append('当前为离线会话，仅本地指令可用。')
+            return ui.panel('DeepSeek 模型', lines)
         if op == 'goal':
             return self.start_goal(tuple(map(float, arg.split())))
         if op == 'apply':
@@ -291,6 +341,13 @@ class Session:
         if op=='effect':return self.last_control or '当前没有工作组写入记录。系统观测只提供建议。'
         if op=='workloads':return self.workload_list()
         if op in ('run','manage'):return self.start_job(op,arg)
+        if op == 'metric' and arg == 'compare':
+            explanation = ('CPU 利用率看处理器有多忙，表示所观测逻辑核的平均忙碌时间占比。'
+                           'CPU 压力（PSI some）看任务等了多久，表示采样期间至少一个可运行任务在等 CPU 的时间占比。'
+                           '例如四核各跑一个计算任务时，利用率可接近 100%，压力仍可接近 0%。'
+                           '再加入一个持续计算的任务，利用率仍接近 100%，排队压力却会上升。')
+            self.focus_on('指标解释', explanation)
+            return explanation
         if op=='metric':
             return {'psi':'CPU 等待压力不是 CPU 在等磁盘：它是采样期间，至少一个可运行任务在等 CPU 的时间占比。例如 1 秒里有 100 毫秒有任务排队，压力约为 10%。', 'wake':'唤醒迟到量是 Agent 实际醒来的时刻，比计划唤醒时刻晚了多少毫秒。它反映调度延迟的一条线索，不是应用的 P99。', 'busy':'CPU 忙碌率是所观察逻辑核的非空闲时间占比。全机平均值低，不代表每个核都空闲。'}[arg]
         if op=='greet':return '你好。想看这台机器现在忙不忙，还是想演示一次策略切换？'
@@ -298,7 +355,7 @@ class Session:
         if op=='advise':
             s=self.sensor.sample(.2);result=None; why='未启用模型'
             if self.key:
-                try:result=model_api.request_profile(self.key,s)
+                try:result=model_api.request_profile(self.key, s, model=self.model)
                 except model_api.ApiError as e:why=str(e)
             if result is None:
                 result,_=self.rules.decide(s);src='本地建议'; why=why+'，按本地规则判断。'+self.reason(s,result)
@@ -315,6 +372,11 @@ class Session:
         try:
             if raw.strip().lower()=='/advise' or raw.strip('？?。') in ('问问模型','让模型判断一下','模型建议呢','你会怎么选'):
                 return self.do('advise')
+            if raw.strip(' 。！？?!') in ('什么意思', '什么意思啊', '没听懂', '举个例子'):
+                focus = self.evidence()['focus']
+                if focus and focus[0] == '指标解释':
+                    return ('想象只有一个 CPU 核。一个任务一直运行，利用率接近 100%，没有其他任务排队，压力接近 0%。'
+                            '两个任务都想一直运行，利用率仍接近 100%，但总有一个在排队，压力也接近 100%。')
             explicit = None
             if not raw.startswith('/') and self.goal_options is not None:
                 explicit = dlg.goal_intent(raw)
@@ -348,6 +410,29 @@ class Session:
         except (OSError,RuntimeError) as e:return f'操作未完成（{type(e).__name__}），请检查 Linux 采样接口；会话仍可继续。'
 
 
+def configure_api_key(session, console, line, offline):
+    if line.strip().lower() != '/apikey':
+        return '请输入 /apikey，再在隐藏输入提示中粘贴 Key。'
+    if offline:
+        return '当前以 --offline 启动。使用 python3 -m oeagent chat 启动后可配置 DeepSeek。'
+    try:
+        key = console.read_secret('DeepSeek API Key（隐藏输入，回车保存，留空取消）：').strip()
+    except (KeyboardInterrupt, EOFError):
+        return '已取消，保留原配置。'
+    except OSError:
+        return '请在支持隐藏输入的交互终端中使用 /apikey。'
+    if not key:
+        return '已取消，保留原配置。'
+    try:
+        model_api.save_key(key)
+    except ValueError:
+        return 'Key 格式无效，请只粘贴一行 DeepSeek API Key。'
+    except OSError:
+        return '保存失败，请检查当前账户是否能写入 configs 目录。原配置仍可使用。'
+    session.key = key
+    return 'DeepSeek API Key 已保存并生效。下次启动将自动读取，输入 /apikey 可更换。'
+
+
 def launch(offline=False, goal_options=None):
     from .terminal import Console
     note=''
@@ -355,7 +440,9 @@ def launch(offline=False, goal_options=None):
     except (OSError,ValueError):key='';note='密钥配置不可用，已转离线。'
     cfg=json.loads((ROOT/'configs/agent.json').read_text());session=Session(cfg,key,goal_options=goal_options)
     console=Console(session.notices)
-    print(ui.home(),flush=True)
+    print(ui.home(connected=bool(key)),flush=True)
+    if not offline and not key:
+        print('  输入 /apikey 配置 DeepSeek。', flush=True)
     if goal_options:
         print(f'目标工作组 {goal_options.cgroup} · 输入 /goal 2.5 10500 只读诊断。', flush=True)
     if note:print(note,flush=True)
@@ -364,7 +451,11 @@ def launch(offline=False, goal_options=None):
         while not session.closed:
             line=console.read()
             if line is None:break
-            reply=session.handle(line)
+            command = line.strip().lower().split(maxsplit=1)
+            if command and command[0] == '/apikey':
+                reply = configure_api_key(session, console, line, offline)
+            else:
+                reply = session.handle(line)
             if reply:print(ui.message(reply),flush=True)
     except KeyboardInterrupt:print('\n会话已中断。',flush=True)
     finally:session.close();console.close()

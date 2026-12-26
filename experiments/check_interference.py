@@ -10,6 +10,7 @@ from statistics import median
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from oeagent.core import Gate, Sample
 from oeagent.service import DYNAMIC_ARMS, ROLLBACK_ARMS, InterferenceSkill
+from oeagent.redis_choice import ChoiceSkill, context, select
 from redis_schedule import plan
 
 
@@ -17,22 +18,28 @@ def p99(delays):
     return sorted(delays)[math.ceil(.99 * len(delays)) - 1] / 1e6
 
 
-def check_actions(events, done, args, delays, dwell):
+def check_actions(events, done, args, delays, dwell, selection=None):
     initial = done['initial']
     finish = done['finish']
     marks = finish['checkpoints']
     hz = args.get('sample_hz', 20)
     arm = args['arm']
-    expected_ops = '' if arm == 'default' else 'oe_service'
     active = {'all': 'latency', 'target': 'latency', 'default': 'default'}.get(arm, 'throughput')
-    if (initial['ops'] != expected_ops or done['worker_ops'] != expected_ops
+    if arm == 'choice':
+        active = selection['initial']
+    expected_ops = '' if active == 'default' else 'oe_service'
+    if (initial['ops'] != expected_ops or bool(initial['loader']) != bool(expected_ops)
+            or initial['mode'] != {'default': None, 'latency': 'preempt', 'throughput': 'head'}[active]
             or initial['active'] != active or len(events) != args['seconds'] * hz
             or len(marks) != len(events) + 1):
         raise ValueError('unexpected scheduler or sample count')
     skill = InterferenceSkill.for_arm(arm, args['target_ms'], args['batch_floor'],
                                       old_record='episodes' not in args)
     gate = Gate(2, .25)
-    timed = arm in (*ROLLBACK_ARMS, 'protect') or any('decision_ns' in e['decision'] for e in events)
+    if arm == 'choice':
+        skill = ChoiceSkill(selection, args['target_ms'], args['batch_floor'], hz)
+        gate = Gate(1, 0)
+    timed = arm == 'choice' or arm in (*ROLLBACK_ARMS, 'protect') or any('decision_ns' in e['decision'] for e in events)
     switches = []
     totals = dict(service_wakes=0, other_wakes=0, service_preempts=0, other_preempts=0)
     width = args['rate'] // hz
@@ -41,7 +48,6 @@ def check_actions(events, done, args, delays, dwell):
         status = event['status']
         decision = event['decision']
         if (sample['interval'] != i or status['sequence'] != initial['sequence']
-                or status['ops'] != expected_ops or status['loader'] != initial['loader']
                 or status['threads'] < args['workers'] + 2 or decision['before'] != active):
             raise ValueError(f'inconsistent scheduler or thread evidence at {i}')
         if i + 1 < len(events):
@@ -59,8 +65,8 @@ def check_actions(events, done, args, delays, dwell):
                     raise ValueError(f'inconsistent proxy measurements at {i}')
             elif 'proxy_p99_ms' in sample or 'residual_p99_ms' in sample:
                 raise ValueError('unexpected proxy telemetry')
-            if arm in DYNAMIC_ARMS:
-                if (sample['active'] != active or sample['other_wakes_per_s'] != event['counters']['other_wakes'] * hz):
+            if arm in (*DYNAMIC_ARMS, 'choice'):
+                if (sample['active'] != active or sample['other_wakes_per_s'] != event['counters'].get('other_wakes', 0) * hz):
                     raise ValueError('invalid skill input')
                 desired, reason = skill.decide(Sample(0, 0, 0, {'service': sample}))
                 if (desired, reason) != (decision['desired'], decision['reason']):
@@ -79,19 +85,23 @@ def check_actions(events, done, args, delays, dwell):
                     if action == 'switch':
                         gate.committed(tick / 1e9)
                 skill.confirmed(decision)
+        if arm == 'choice' and i + 1 == len(events) and decision['action'] != 'hold':
+            raise ValueError('unexpected final transition')
         if (active != decision['active']) != (decision['action'] == 'switch'):
             raise ValueError('inconsistent profile switch')
         active = decision['active']
         if decision['action'] == 'switch':
-            if (arm not in DYNAMIC_ARMS or i == 0 or active != decision.get('desired')
-                    or events[i - 1]['decision'].get('desired') != active):
+            if (active != decision.get('desired') or (arm != 'choice' and
+                    (arm not in DYNAMIC_ARMS or i == 0 or events[i - 1]['decision'].get('desired') != active))):
                 raise ValueError('fixed arm changed')
             switches.append((active, (event['verified_ns'] - finish['base_ns']) / 1e6))
         mode = {'default': None, 'throughput': 'head', 'latency': 'preempt'}[active]
-        if status['active'] != active or status['mode'] != mode:
+        expected_ops = '' if active == 'default' else 'oe_service'
+        if (status['active'] != active or status['mode'] != mode or status['ops'] != expected_ops
+                or status['loader'] != (initial['loader'] if expected_ops else None)):
             raise ValueError('map verification failed')
         counters = event['counters']
-        if arm == 'default':
+        if decision['before'] == 'default':
             if counters:
                 raise ValueError('unexpected counters on default')
             continue
@@ -102,12 +112,17 @@ def check_actions(events, done, args, delays, dwell):
         for role in ('service', 'other'):
             requests = counters[role + '_preempts']
             wakes = counters[role + '_wakes']
+            if arm == 'choice' and role == 'service' and (i == 0 or events[i-1]['decision']['action'] != 'switch'):
+                if requests != (wakes if decision['before'] == 'latency' else 0):
+                    raise ValueError('inconsistent choice wake counters')
             if (requests > wakes or (arm == 'head' and requests)
                     or (arm != 'all' and role == 'other' and requests)
                     or ((arm == 'all' or (arm == 'target' and role == 'service')) and requests != wakes)):
                 raise ValueError(f'unexpected {role} requests')
-    if arm != 'default' and (not totals['service_wakes'] or
-                             (args.get('episodes', True) and not totals['other_wakes'])):
+    if done['worker_ops'] != expected_ops:
+        raise ValueError('wrong final worker scheduler')
+    if initial['ops'] and (not totals['service_wakes'] or
+                           (expected_ops and args.get('episodes', True) and not totals['other_wakes'])):
         raise ValueError('missing wake evidence')
     return switches, totals
 
@@ -183,7 +198,13 @@ def batch_trials(events, finish, delays, args):
 
 
 def check_run(path):
-    args = json.loads((path / 'environment.json').read_bytes())['args']
+    info = json.loads((path / 'environment.json').read_bytes())
+    args = info['args']
+    selection = None
+    if args['arm'] == 'choice':
+        selection = select(info['calibration'], context(info), args['target_ms'], args['batch_floor'])
+        if selection != info['selection']:
+            raise ValueError('incorrect initial choice')
     done = json.loads((path / 'complete.json').read_bytes())
     finish = done['finish']
     rate = args['rate']
@@ -222,7 +243,7 @@ def check_run(path):
     if (len(delays) != rate * phase * 3 or done['requests'] != len(delays)
             or done['p99_ms'] != p99(delays)):
         raise ValueError('request count or P99 mismatch')
-    switches, counters = check_actions(events, done, args, delays, dwell)
+    switches, counters = check_actions(events, done, args, delays, dwell, selection)
     marks = finish['checkpoints'][::args.get('sample_hz', 20)]
     missed = [0, 0, 0]
     late = [0, 0, 0]

@@ -2,6 +2,7 @@
 import http.client
 import json
 import socket
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -12,7 +13,8 @@ from .core import PROFILES
 KEY_FILE = Path(__file__).resolve().parents[1] / 'configs' / 'api-key.txt'
 PLACEHOLDER = 'YOUR_DEEPSEEK_API_KEY'
 ENDPOINT = 'https://api.deepseek.com/chat/completions'
-MODEL = 'deepseek-flash'
+MODELS = {'flash': 'deepseek-flash', 'pro': 'deepseek-v4-pro'}
+MODEL = MODELS['flash']
 SYSTEM = ('You select a CPU scheduler profile for a Linux workload. Input consists only of aggregate numeric metrics: '
           'busy and cpu_pressure are fractions; wake_ms is agent timer lateness, not application P99. '
           'Choose latency if there is contention and late wakeups, throughput for sustained CPU saturation, '
@@ -36,15 +38,36 @@ def read_key(path=None):
         return ''
     if not key or key == PLACEHOLDER:
         return ''
-    if len(key) > 1024 or not key.isascii() or not all(33 <= ord(c) <= 126 for c in key):
-        raise ValueError('invalid format in configs/api-key.txt: one plain-text key only')
+    validate_key(key)
     return key
 
 
-def request_profile(key, sample, *, opener=None):
+def validate_key(key):
+    if (not key or key == PLACEHOLDER or len(key) > 1024
+            or not all(33 <= ord(c) <= 126 for c in key)):
+        raise ValueError('expected one plain-text DeepSeek API key')
+
+
+def save_key(key, path=None):
+    validate_key(key)
+    path = KEY_FILE if path is None else Path(path)
+    # A private temporary file keeps the old key intact until the write succeeds.
+    with tempfile.NamedTemporaryFile(mode='w', encoding='ascii', dir=path.parent,
+                                     prefix='.oeagent-key-', delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(key + '\n')
+            stream.close()
+            temporary.replace(path)
+        finally:
+            stream.close()
+            temporary.unlink(missing_ok=True)
+
+
+def request_profile(key, sample, *, model=MODEL, opener=None):
     metrics = {'busy': round(sample.busy, 4), 'cpu_pressure': round(sample.pressure, 4),
                'wake_ms': round(sample.wake_ms, 3)}
-    body = {'model': MODEL, 'stream': False, 'thinking': {'type': 'disabled'},
+    body = {'model': model, 'stream': False, 'thinking': {'type': 'disabled'},
             'max_tokens': 96, 'response_format': {'type': 'json_object'},
             'messages': [{'role': 'system', 'content': SYSTEM},
                          {'role': 'user', 'content': json.dumps(metrics, allow_nan=False)}]}

@@ -1,0 +1,23 @@
+baseline 31201
+latency-31201-learn 6.594 11896 3 {'explore': 3, 'record': 1}
+candidate 31201
+latency-31201-learn 7.882 11925 3 {'explore': 2, 'record': 1}
+candidate 31202
+latency-31202-learn 2.767 11221 1 {'risk_skip': 10}
+baseline 31202
+latency-31202-learn 6.604 11699 3 {'explore': 2, 'record': 1, 'local_skip': 5}
+baseline 31203
+latency-31203-learn 2.732 11359 1 {'skip': 10}
+candidate 31203
+latency-31203-learn 2.762 11390 1 {'risk_skip': 9, 'explore': 1}
+candidate 31204
+latency-31204-learn 2.875 11892 1 {'explore': 1, 'risk_skip': 6}
+baseline 31204
+latency-31204-learn 2.838 11954 1 {'skip': 3, 'explore': 2}
+baseline 31205
+latency-31205-learn 2.916 11630 1 {'explore': 1, 'skip': 5}
+candidate 31205
+latency-31205-learn 36.227 11620 1 {'risk_skip': 4, 'explore': 1}
+disabled
+769
+DONE

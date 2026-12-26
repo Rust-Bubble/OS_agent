@@ -1,0 +1,1 @@
+{"cmd": ["/usr/bin/python3", "-B", "-m", "oeagent", "chat", "--offline", "--cgroup", "/sys/fs/cgroup/oeagent-bench-m7qe5_ct", "--feedback", "/opt/proj2/stage3a/v3/results/chat/application.json", "--learning", "/opt/proj2/stage3a/v3/results/chat/history.json", "--samples", "8"], "lines": ["/goal 10 1000000000", "/apply", "/result", "/exit"], "start": 700, "end": 701}

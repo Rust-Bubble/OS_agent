@@ -1,0 +1,30 @@
+latency-31101-plain 7.016 12258 5 {}
+latency-31101-memory 6.595 12293 3 {}
+latency-31101-learn 6.464 12227 3 {'explore': 2, 'record': 1, 'local_skip': 3}
+progress-31101-plain 8.785 13432 1 {}
+progress-31101-memory 8.84 13270 1 {}
+progress-31101-learn 8.808 13253 1 {'explore': 2, 'record': 1}
+latency-31102-memory 2.785 11392 1 {}
+latency-31102-learn 6.207 11840 3 {'explore': 2, 'record': 1, 'local_skip': 5}
+latency-31102-plain 6.942 11596 5 {}
+progress-31102-memory 9.531 12522 1 {}
+progress-31102-learn 9.559 12593 1 {'explore': 2, 'record': 1}
+progress-31102-plain 9.484 12612 1 {}
+latency-31103-learn 4.528 12027 1 {'explore': 1}
+latency-31103-plain 3.7 12118 1 {}
+latency-31103-memory 3.688 11863 1 {}
+progress-31103-learn 8.4 13316 1 {'reuse': 2, 'record': 1}
+progress-31103-plain 8.39 13125 1 {}
+progress-31103-memory 8.603 13148 1 {}
+latency-31104-plain 6.938 11833 5 {}
+latency-31104-memory 2.693 11838 1 {}
+latency-31104-learn 2.756 11527 1 {'skip': 10}
+progress-31104-plain 9.363 12919 1 {}
+progress-31104-memory 9.398 12619 1 {}
+progress-31104-learn 9.228 13038 1 {'reuse': 2, 'record': 1}
+latency-31105-memory 2.796 11583 1 {}
+latency-31105-learn 2.789 11406 1 {'skip': 10}
+latency-31105-plain 7.233 11897 5 {}
+progress-31105-memory 9.358 12694 1 {}
+progress-31105-learn 9.394 12670 1 {'reuse': 2, 'record': 1}
+progress-31105-plain 9.657 12439 1 {}

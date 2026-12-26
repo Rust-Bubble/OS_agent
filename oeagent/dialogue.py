@@ -10,7 +10,7 @@ NOARG = {'help','status','stop','history','why','effect','answer','greet'}
 MENU = ('负载观测\n  /status           系统概览\n  /workloads        活跃进程与资源特征\n  /watch 10         后台观察系统 10 秒\n\n'
         '工作组管控\n  /run mixed        新建任务：计算 → 周期唤醒 → 空闲\n  /run cpu          单一计算任务；另可选 latency\n  /manage 组名 秒数  接管已有的 oeagent- 专用叶工作组\n  /policy auto      管控偏好：auto / default / throughput / latency\n  /stop             停止观察或管控，释放接管\n\n'
         '应用目标（启动时绑定 --cgroup）\n  /goal 2.5 10500   只读诊断 P99 上限和每秒进度下限\n  /apply            执行刚才诊断的目标\n  /result           查看窗口、切换与恢复结果\n\n'
-        '会话\n  /advise           询问当前策略建议\n  /why   /history   决策依据与会话记录\n  /exit             退出控制台')
+        '会话\n  /tool             查看内置能力、已安装扩展和当前任务\n  /skills           浏览 Markdown 任务指南\n  /apikey           隐藏输入并保存 DeepSeek API Key\n  /models           查看模型，输入 /models flash 或 /models pro 切换\n  /advise           询问当前策略建议\n  /why   /history   决策依据与会话记录\n  /exit             退出控制台')
 
 def clean(text):
     return ''.join(c for c in str(text) if c == '\n' or unicodedata.category(c)[0] != 'C').strip()
@@ -27,6 +27,10 @@ def duration(s):
 def validated(op,arg=''):
     if not isinstance(op,str) or not isinstance(arg,str):raise ValueError('命令参数必须是文本。')
     if op in NOARG|{'exit', 'apply', 'result'} and arg=='':return op,arg
+    if op == 'models':
+        if not arg or arg in model_api.MODELS:
+            return op, arg
+        raise ValueError('用法：/models、/models flash 或 /models pro。')
     if op == 'goal':
         if not re.fullmatch(r'[0-9]+(?:\.[0-9]+)? [0-9]+(?:\.[0-9]+)?', arg) or not all(
                 math.isfinite(float(x)) and float(x) > 0 for x in arg.split()):
@@ -56,6 +60,14 @@ def local_intent(raw):
     s=unicodedata.normalize('NFKC',raw).strip().lower()
     if s.startswith('/'):
         bits=s[1:].split(); op=bits[0] if bits else 'help'
+        if op == 'tool':
+            if len(bits) == 1:
+                return op, ''
+            raise ValueError('用法：/tool')
+        if op == 'skills':
+            if len(bits) <= 2:
+                return op, bits[1] if len(bits) == 2 else ''
+            raise ValueError('用法：/skills 或 /skills <名称>')
         if op in ('answer','greet','effect'):raise ValueError('输入 / 查看命令。')
         return validated(op,' '.join(bits[1:]))
     s=s.strip(' 。！？?!')
@@ -66,7 +78,19 @@ def local_intent(raw):
     if s in ('帮助','菜单','你能做什么','有哪些命令'):return 'help',''
     if re.search('改了系统|真的.{0,8}(调度|切换|生效)|实际.{0,6}生效|改了内核',s):return 'effect',''
     if re.search('历史|会话记录|刚才做了什么',s):return 'history',''
-    if re.search(r'(等待压力|cpu\s*psi|压力指标|唤醒迟到|唤醒延迟|cpu.{0,2}[利用占]用?率)',s) and re.search('是什么|什么意|解释|怎么看懂|指什么|什么意思',s):return 'metric',('wake' if '唤醒' in s else 'busy' if ('利用率' in s or '占用率' in s) else 'psi')
+    pressure = re.search(r'等待压力|压力指标|cpu\s*(?:psi|压力)', s)
+    busy = re.search(r'cpu\s*(?:利用率|占用率|忙碌率|使用率)', s)
+    paired = re.search(r'(?:和|与|跟|、|及|vs)\s*(?:利用率|占用率|忙碌率|使用率)', s)
+    explain = re.search('是什么|什么意|解释|怎么看懂|指什么|含义|区别|区分|不同|差异|一样吗|关系', s)
+    if explain:
+        if (pressure and (busy or paired)) or (busy and re.search(r'(?:和|与|跟|、|及|vs)\s*(?:压力|psi)', s)):
+            return 'metric', 'compare'
+        if re.search('唤醒迟到|唤醒延迟', s):
+            return 'metric', 'wake'
+        if pressure:
+            return 'metric', 'psi'
+        if busy:
+            return 'metric', 'busy'
     if re.search('为什么|为啥|原因|依据|怎么判断',s) and (s in ('为什么','为啥','原因','依据','怎么判断的') or re.search('刚才|没有切|没切|不选|不切|这次|这么|这样|选了|会切|切换|当前|判断依据',s)):return 'why',''
     if re.search('别盯|不看了|停止(观察|监控)|停(止)?一下|不要(监控|观察)',s):return 'stop',''
     if s in ('停','停止','停下'):return 'stop',''
@@ -88,11 +112,11 @@ SYSTEM = '''你是一个中文 Linux 资源助手的意图路由器。回复一�
 GOAL_SYSTEM = '''当前会话已绑定一个本地工作组。用户同时给出 P99 毫秒上限和每秒进度下限并要求诊断或优化时，返回 {"op":"goal","arg":"2.5 10500","text":""}，两个十进制数按上述顺序从本次提问原样提取。此动作只读。若目标不完整，请用 answer 询问。禁止生成路径、命令或 apply。问结果时可以返回 result，或依据 evidence.goal 解释最近窗口、未达标项和恢复情况，unknown 代表证据不足。'''
 
 
-def remote_intent(key, question, evidence, turns):
+def remote_intent(key, question, evidence, turns, *, model=model_api.MODEL):
     bound = evidence.get('goal_bound', False)
     prompt = SYSTEM.replace('help/answer', 'help/answer/goal/result') + GOAL_SYSTEM if bound else SYSTEM
     payload={'question':question,'evidence':evidence,'turns':list(turns)[-4:]}
-    body={'model':model_api.MODEL,'stream':False,'thinking':{'type':'disabled'},'max_tokens':380,
+    body={'model':model,'stream':False,'thinking':{'type':'disabled'},'max_tokens':380,
           'response_format':{'type':'json_object'},'messages':[{'role':'system','content':prompt},
           {'role':'user','content':json.dumps(payload,ensure_ascii=False)}]}
     try:

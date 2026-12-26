@@ -1,0 +1,78 @@
+{
+  "args": {
+    "out": "/root/redis-four-kzFYgy/pair-5/model",
+    "arm": "model",
+    "seed": 4205,
+    "proxy_us": 0,
+    "proxy_cpu": 1,
+    "target_ms": 2.5,
+    "batch_floor": 9000,
+    "sample_hz": 20,
+    "rate": 1000,
+    "phase_seconds": 6,
+    "period_us": 4000,
+    "blocks": 20,
+    "redis_server": "/root/redis-check.F8x0/usr/bin/redis-server",
+    "cpu": 0,
+    "client_cpu": 2,
+    "control_cpu": 3,
+    "seconds": 18,
+    "warmup": 2,
+    "workers": 2,
+    "episodes": [
+      {
+        "offset_us": 1990289,
+        "period_us": 4500,
+        "blocks": 18,
+        "bursts": 384
+      },
+      {
+        "offset_us": 7613263,
+        "period_us": 5000,
+        "blocks": 20,
+        "bursts": 486
+      },
+      {
+        "offset_us": 13640988,
+        "period_us": 4500,
+        "blocks": 20,
+        "bursts": 337
+      }
+    ]
+  },
+  "environment": {
+    "kernel": "6.19.10-300.fc44.x86_64",
+    "os_release": "NAME=\"openEuler\"\nVERSION=\"24.03 (LTS-SP3)\"\nID=\"openEuler\"\nVERSION_ID=\"24.03\"\nPRETTY_NAME=\"openEuler 24.03 (LTS-SP3)\"\nANSI_COLOR=\"0;31\"",
+    "python": "3.11.6",
+    "uid": 0,
+    "sched_ext_state": "disabled",
+    "active_ops": null,
+    "btf": true,
+    "psi": true,
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+    "tools": {
+      "cc": "/usr/bin/cc",
+      "bpftool": "/usr/sbin/bpftool",
+      "scx_simple": null,
+      "scx_lavd": null,
+      "scx_rusty": null
+    }
+  },
+  "redis": "Redis server v=7.2.16 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=263c0f66f1a6a1c4",
+  "sha256": {
+    "experiments/redis_proxy.py": "3d39fcb52e7863671757b6c9b1606c44faa1f432d76669cdf92dec4c1d826b8a",
+    "experiments/redis_schedule.py": "dd50d5c03fa9830f82f4bed571d1276f3a652e67da59aa3049d42425d7b81eba",
+    "experiments/redis_interference.py": "4c01735cc8dbd9384d587aae5c1ca77758a2d46aaa1a66dcd73990edd9ae7d6b",
+    "experiments/redis_load.py": "2b57ee95c126409b7b7896bf215e5b6ffbe3b5d48ed8048ba6e12b3a06fca04a",
+    "oeagent/scx.py": "67bbf201c61a67e33a2fc9e6ecbb7b3f46bf9747923ba02a4fe7ecfe7bf78234",
+    "oeagent/core.py": "b398bbfea1921d99fd987604a822c95c8b69153a91bf46da6a87f6ea293b8af9",
+    "oeagent/service.py": "bd4c702d2c7e546294c519eb0b7acb39ca04b0199cc3008cc243172ec6885949",
+    "extensions/oe_scx.bpf.c": "5f40d1a2a4bb1046dc718e0c18dfb20fc9479285ca0d9e071528b03cab8b3914",
+    "extensions/oe_scx.c": "504110e4ef1a4ac568b749e64930e00aceb646484d3ec673f5f0948bbb765b3f",
+    "extensions/oe_service.bpf.c": "be4b8ec5acdab2c95fa83ddf330e6e9281951861613b5e6cbc79f9fdf0af0220",
+    "extensions/oe-scx": "9c47b55ba95d228e4d822f9cfeb43ea1aa5353fa658f532a5241c7940a8eab85",
+    "extensions/oe_service.bpf.o": "7d353bb0a09ae1849b043fc488dc01412de0ad8706caf44ed6c70cd3cb380093",
+    "extensions/Makefile": "bc11c85a244a1e0c22221d28e0d254807d0ee24a9d233024cbd48b274558b368",
+    "configs/partial.json": "b35c952359725ea10866b530d429ae0d313fac01e4cd4eba92217843858c1ad7"
+  }
+}

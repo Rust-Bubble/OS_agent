@@ -16,12 +16,12 @@ from oeagent.sampling import add_sampling
 from oeagent.scx import join_partial, task_enabled
 
 
-def worker(group, case, folder, ready, stop):
+def worker(group, case, folder, ready, stop, block_mib=1):
     (group / 'cgroup.procs').write_text(str(os.getpid()))
     os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
     if case != 'observe':
         join_partial()
-    data = bytes(1024 * 1024)
+    data = bytes(block_mib * 1024 * 1024)
     path = folder / 'application.json'
     schedstat = Path('/proc/self/schedstat')
     deadline = time.monotonic() + (30 if case == 'chat' else 15)

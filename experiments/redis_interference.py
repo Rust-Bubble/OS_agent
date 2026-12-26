@@ -13,6 +13,7 @@ import time
 from benchmark import ROOT, workload_group
 from oeagent.core import Engine, Gate, Sample
 from oeagent.linux import doctor
+from oeagent.redis_choice import ChoiceSkill, context, select
 from oeagent.scx import ResidentScx, load_config, task_enabled
 from oeagent.service import DYNAMIC_ARMS, ROLLBACK_ARMS, InterferenceSkill, RollbackGate
 from redis_load import join_workload, run_redis
@@ -45,6 +46,12 @@ def periodic_job(args, group, partial, base, record):
     time.sleep(args.seconds + 10)
 
 
+def initial_profile(args):
+    if args.arm == 'choice':
+        return args.selection['initial']
+    return {'default': 'default', 'target': 'latency', 'all': 'latency'}.get(args.arm, 'throughput')
+
+
 class Interference:
     def __init__(self, args, pipe):
         self.args = args
@@ -61,7 +68,10 @@ class Interference:
 
     def barrier(self, message):
         self.pipe.send(message)
-        if not self.pipe.poll(10) or self.pipe.recv() != 'ok':
+        ack = self.pipe.recv() if self.pipe.poll(10) else None
+        if message['event'] == 'finish' and isinstance(ack, bool):
+            self.final_partial = ack
+        elif ack != 'ok':
             raise RuntimeError('controller did not acknowledge workload')
 
     def prepare(self, tid, jobs, group, partial):
@@ -91,7 +101,7 @@ class Interference:
 def client_process(args, group, pipe):
     with pipe:
         scenario = Interference(args, pipe)
-        stats = run_redis(args, [args.cpu], group, args.arm != 'default',
+        stats = run_redis(args, [args.cpu], group, initial_profile(args) != 'default',
                           args.out / 'windows.jsonl', pipe.send, scenario)
         pipe.send(dict(event='summary', stats=stats))
 
@@ -100,7 +110,7 @@ def bind(args, scheduler, group, message):
     tid = message['tid']
     if str(tid) not in (group / 'cgroup.procs').read_text().split():
         raise RuntimeError('service outside trial group')
-    if args.arm == 'default':
+    if initial_profile(args) == 'default':
         scheduler.assert_default()
         return
     scope = 'all' if args.arm == 'all' else 'target'
@@ -108,7 +118,7 @@ def bind(args, scheduler, group, message):
         mode = 'latency' if label == 'latency' else 'short_head'
         profile['argv'][1:] = ['service', mode, str(tid), scope]
         profile['ops'] = 'oe_service'
-    scheduler.apply('latency' if args.arm in ('all', 'target') else 'throughput')
+    scheduler.apply(initial_profile(args))
 
 
 def verify(scheduler, group, identity, partial, checked_active=None):
@@ -142,12 +152,22 @@ def usage(loader):
                 loader_peak_kib=peak)
 
 
+class TrialScheduler(ResidentScx):
+    def apply(self, label):
+        if label == 'default' and self.proc is not None:
+            self.before_detach = usage(self.proc.pid)
+        super().apply(label)
+
+
 def control(args, group, scheduler, pipe, log):
-    partial = args.arm != 'default'
+    partial = initial_profile(args) != 'default'
     count = 0
     total = args.sample_hz * args.seconds
     skill = InterferenceSkill.for_arm(args.arm, args.target_ms, args.batch_floor)
     gate = RollbackGate(skill) if args.arm in ROLLBACK_ARMS else Gate(2, .25)
+    if args.arm == 'choice':
+        skill = ChoiceSkill(args.selection, args.target_ms, args.batch_floor, args.sample_hz)
+        gate = Gate(1, 0)  # ChoiceSkill already requires sustained evidence for rollback.
     engine = Engine(skill, gate, scheduler)
     result = {}
     while pipe.poll(15):
@@ -182,13 +202,16 @@ def control(args, group, scheduler, pipe, log):
             if args.arm != 'all' and delta.get('other_preempts', 0):
                 raise RuntimeError('non-service preemption in targeted policy')
             active = status['active']
-            if args.arm in DYNAMIC_ARMS and event == 'sample':
-                message.update(active=active, other_wakes_per_s=delta['other_wakes'] * args.sample_hz)
+            if args.arm in (*DYNAMIC_ARMS, 'choice') and event == 'sample':
+                message.update(active=active, other_wakes_per_s=delta.get('other_wakes', 0) * args.sample_hz)
                 decision_ns = time.monotonic_ns()
                 decision = engine.step(Sample(0, 0, 0, {'service': message}), decision_ns / 1e9)
                 decision['decision_ns'] = decision_ns
                 if decision['before'] != active:
                     raise RuntimeError('profile changed between samples')
+                if partial and decision['active'] == 'default':
+                    partial = False
+                    result['loader_before_detach'] = scheduler.before_detach
                 status = verify(scheduler, group, identity, partial, decision['active'])
                 skill.confirmed(decision)
             else:
@@ -203,8 +226,11 @@ def control(args, group, scheduler, pipe, log):
             print(json.dumps(row), file=log, flush=True)
             count += 1
             if event == 'finish':
-                result['usage_end'] = usage(result['initial']['loader'])
-                pipe.send('ok')
+                result['usage_end'] = usage(status['loader'])
+                if 'loader_before_detach' in result:
+                    for key in ('loader_ns', 'loader_peak_kib'):
+                        result['usage_end'][key] = result['loader_before_detach'][key]
+                pipe.send(partial)
     raise TimeoutError('missing workload telemetry')
 
 
@@ -232,7 +258,8 @@ def trial(args, group, scheduler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
-    parser.add_argument('--arm', required=True, choices=['default', 'head', 'all', 'target', *DYNAMIC_ARMS])
+    parser.add_argument('--arm', required=True, choices=['default', 'head', 'all', 'target', 'choice', *DYNAMIC_ARMS])
+    parser.add_argument('--calibration', type=Path, help='local paired evidence for --arm choice')
     parser.add_argument('--seed', type=int, help='three randomized CPU bursts, one per phase')
     parser.add_argument('--proxy-us', type=int, help='relay replies throughout, delay only in phase two')
     parser.add_argument('--proxy-cpu', type=int, default=1)
@@ -248,6 +275,9 @@ def main():
     parser.add_argument('--client-cpu', type=int, default=2)
     parser.add_argument('--control-cpu', type=int, default=3)
     args = parser.parse_args()
+    calibration = vars(args).pop('calibration')
+    if calibration and args.arm != 'choice':
+        parser.error('--calibration requires --arm choice')
     cpus = {args.cpu, args.client_cpu, args.control_cpu}
     if len(cpus) != 3 or not cpus.issubset(os.sched_getaffinity(0)):
         parser.error('need three distinct available CPUs')
@@ -267,16 +297,23 @@ def main():
     cfg = load_config(ROOT / 'configs/partial.json')
     files = ['experiments/redis_proxy.py', 'experiments/redis_schedule.py',
              'experiments/redis_interference.py', 'experiments/redis_load.py', 'oeagent/scx.py',
-             'oeagent/core.py', 'oeagent/service.py', 'extensions/oe_scx.bpf.c', 'extensions/oe_scx.c',
+             'oeagent/core.py', 'oeagent/service.py', 'oeagent/redis_choice.py', 'extensions/oe_scx.bpf.c', 'extensions/oe_scx.c',
              'extensions/oe_service.bpf.c', 'extensions/oe-scx', 'extensions/oe_service.bpf.o',
              'extensions/Makefile', 'configs/partial.json']
     info = dict(args=vars(args), environment=doctor(),
                 redis=subprocess.check_output([args.redis_server, '--version'], text=True).strip(),
                 sha256={f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in files})
+    if args.arm == 'choice':
+        history = json.loads(calibration.read_bytes()) if calibration else None
+        info['calibration'] = history
+        info['selection'] = select(history, context(info), args.target_ms, args.batch_floor)
+        print('choice', info['selection'], flush=True)
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / 'environment.json').write_text(json.dumps(info, indent=2, default=str))
+    if args.arm == 'choice':
+        args.selection = info['selection']
     with workload_group(True) as group:
-        scheduler = ResidentScx(cfg['profiles'], scheduler_cpus={args.control_cpu})
+        scheduler = TrialScheduler(cfg['profiles'], scheduler_cpus={args.control_cpu})
         try:
             result = trial(args, group, scheduler)
         finally:

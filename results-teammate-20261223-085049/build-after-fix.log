@@ -1,0 +1,13 @@
+make: Entering directory '/OpenEuler_agent/extensions'
+cc   -O2 -Wall -Wextra oe_scx.c -o oe-scx  -lbpf
+clang -target bpf -O2 -g -Wall -DOE_NAME='"oe_throughput"' \
+	-DOE_SLICE_MS=6 -DOE_WAKE_FLAG=SCX_ENQ_HEAD -c oe_scx.bpf.c -o oe_throughput.bpf.o
+clang -target bpf -O2 -g -Wall -DOE_NAME='"oe_latency"' \
+	-DOE_SLICE_MS=1 -DOE_WAKE_FLAG=SCX_ENQ_PREEMPT -c oe_scx.bpf.c -o oe_latency.bpf.o
+clang -target bpf -O2 -g -Wall -DOE_NAME='"oe_short_head"' \
+	-DOE_SLICE_MS=1 -DOE_WAKE_FLAG=SCX_ENQ_HEAD -c oe_scx.bpf.c -o oe_short_head.bpf.o
+clang -target bpf -O2 -g -Wall -DOE_NAME='"oe_long_preempt"' \
+	-DOE_SLICE_MS=6 -DOE_WAKE_FLAG=SCX_ENQ_PREEMPT -c oe_scx.bpf.c -o oe_long_preempt.bpf.o
+clang -target bpf -O2 -g -Wall -c oe_resident.bpf.c -o oe_resident.bpf.o
+clang -target bpf -O2 -g -Wall -c oe_service.bpf.c -o oe_service.bpf.o
+make: Leaving directory '/OpenEuler_agent/extensions'
