@@ -41,7 +41,7 @@ def plan(f, baseline=100, mode='auto'):
     return Plan(kind,profile,weight,f'{f.cores:.2f} 核 · 主动切换 {f.voluntary:.0f} 次/s · CPU 等待 {f.cpu_wait:.1%} · I/O 等待 {f.io_wait:.1%}')
 
 
-# 从最后一个右括号之后解析 stat 的数值字段；线程名可含空格或括号，不能对整行直接切词。
+# 线程名可含空格和括号，stat 的数值字段从最后一个右括号之后开始。
 def task_stat(tid):
     p=Path('/proc')/str(tid); raw=(p/'stat').read_text(errors='replace'); end=raw.rindex(')'); fields=raw[end+2:].split()
     name=''.join(c for c in raw[raw.index('(')+1:end] if c.isprintable())[:20]
@@ -79,6 +79,10 @@ def scan(interval=.35):
 
 
 def group_snapshot(group):
+    """Read monotonic seconds, CPU usage in microseconds, threads and CPU/I/O PSI totals.
+
+    Pressure totals are cumulative microseconds, or None for a missing file.
+    """
     usage=dict(line.split() for line in (group/'cpu.stat').read_text().splitlines())
     stats=tasks((group/'cgroup.threads').read_text().split()); now=time.monotonic()
     def psi(name):
@@ -87,8 +91,12 @@ def group_snapshot(group):
     return now,int(usage['usage_usec']),stats,psi('cpu'),psi('io')
 
 
-# CPU 时间差换算为占用核数，不是百分比；压力计数差再除以观测时长，得到等待占比。
 def group_features(a,b):
+    """Derive mean cores used, voluntary switches per second and wait fractions.
+
+    Mean cores can exceed one. A missing pressure counter yields a fallback
+    fraction of zero for that resource.
+    """
     dt=max(.0001,b[0]-a[0]); ctx=0
     for tid,(start,_,n,_) in b[2].items():
         prev=a[2].get(tid)

@@ -26,7 +26,7 @@ class FeedbackTool:
                 and all(type(data.get(k)) in (int, float) and 0 <= data[k] < math.inf for k in self.fields[1:])
                 and data['p99_ms'] > 0 and data['wait_fraction'] <= 1)
 
-    # 仅在身份、时间和指标均有效后推进窗口末端；重复读取不是一次新的应用观测。
+    # 工作组、时间和指标均有效时，才更新最近一次接收的窗口终点。
     def read(self):
         if self.group.stat().st_ino != self.inode:
             raise RuntimeError('feedback cgroup was replaced')
@@ -76,7 +76,7 @@ class BacklogGuard:
         self.clear = 0
         self.alarm = False
 
-    # 即使没有请求完成，未完成请求的等待时间仍能揭示积压；解除保护需连续恢复，不能只看一个低值。
+    # 按最早待处理请求的等待时间判断积压；连续三个窗口达标且距切换满一秒才解除保护。
     def decide(self, observation, active, changed_ns, target_ms):
         self.alarm = False
         if observation['state'] != 'fresh' or observation['start_ns'] < changed_ns:
@@ -149,7 +149,7 @@ class FeedbackGate(Gate):
         self.skill = skill
         self.alarms = 0
 
-    # 轮询同一窗口不增加也不清空普通选票；积压告警另行计数，不能混作正常反馈。
+    # 重复窗口保留原票数，积压告警单独计票。
     def update(self, desired, active, now):
         guard = self.skill.guard
         if guard and guard.alarm:
@@ -193,7 +193,7 @@ class FeedbackSkill:
         self.trial = False
         self.origin = 'application'
 
-    # 跨越策略切换的窗口混有两个策略的效果，不用于验证试探；观测中断时优先撤回未验证的试探。
+    # 用完整落在新策略下的窗口验证试探；反馈中断时回退到先前策略。
     def decide(self, sample):
         self.assessment = None
         report = sample.extras['application']

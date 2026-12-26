@@ -1,4 +1,3 @@
-# 验证完整决策链和执行器所有权，特别区分“建议切换”“切换成功”和“外部调度器已占用”。
 import json, math, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch

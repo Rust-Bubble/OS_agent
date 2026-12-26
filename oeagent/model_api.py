@@ -24,7 +24,7 @@ SYSTEM = ('You select a CPU scheduler profile for a Linux workload. Input consis
 class ApiError(Exception):
     """Safe status label; never attach raw server text, headers or credentials."""
 
-# 模型请求不跟随重定向，避免将携带认证信息的请求转交给其他地址。
+# 遇到 HTTP 重定向时终止请求。
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -123,7 +123,6 @@ class ModelSkill:
         self.error = None
         self.origin = 'rules'
 
-    # 模型输出在策略接口内使用；它不是可在主机上执行的命令。
     def decide(self, sample):
         band, why = self.rules.decide(sample)
         if not self._key:

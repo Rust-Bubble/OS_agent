@@ -1,4 +1,3 @@
-# 覆盖经验衰减、预算补充和负载漂移；未验证、重复及跨越切换的窗口不能形成有效学习记录。
 import json
 from pathlib import Path
 import tempfile

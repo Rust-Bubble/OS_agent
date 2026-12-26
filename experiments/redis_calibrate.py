@@ -8,7 +8,7 @@ from check_interference import check_run
 from oeagent.redis_choice import ARMS, context
 
 
-# 以独立验证过的原生、定向抢占和队首插入结果构造校准数据；这些测量必须具备可比的运行上下文。
+# 用同一负载下的原生、定向抢占和队首插入三组结果校准。
 def build(directories):
     pairs = []
     reference = None

@@ -1,4 +1,4 @@
-# 积压保护有独立的观测时钟；单次尖峰不应触发回退，恢复也不能只看一个正常窗口。
+# 积压按独立窗口计数，连续恢复后解除保护。
 import json
 import tempfile
 import time

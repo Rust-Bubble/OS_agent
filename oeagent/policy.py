@@ -38,7 +38,7 @@ class GoalFeedbackSkill(FeedbackSkill):
             return self.learning.advise(self, sample, desired, reason)
         return desired, reason
 
-    # 区分反馈中断、恢复和正常跟踪，恢复后的数据不能与中断前的窗口拼成连续证据。
+    # 应用反馈恢复后，重新累计有效窗口。
     def _decide(self, sample):
         report = sample.extras['application']
         state = report['state']
@@ -72,7 +72,7 @@ class GoalFeedbackSkill(FeedbackSkill):
         return self.active, 'await reliable application windows after interruption'
 
 
-# run 与 goal 从同一入口组装策略和门控；仅在启用相应功能时引入历史、反馈或学习组件。
+# run 和 goal 共用策略组装入口，按参数加载反馈和历史记录。
 def build_policy(args, cfg, cpus, registry, skill):
     evidence = {}
     if args.experience or args.feedback_memory or args.transfer or args.learning:

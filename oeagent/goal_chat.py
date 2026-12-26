@@ -11,7 +11,7 @@ STAGES = {'tracking': '应用反馈', 'system_only': '系统观测', 'verify_tri
 STATUS = {'met': '达标', 'missed': '未达标', 'unknown': '证据不足'}
 
 
-# 子进程只接收目标参数，通过管道报告阶段变化；不继承会话对象作为执行接口。
+# 子进程通过管道报告目标执行阶段的变化。
 def _worker(options, inode, stop, output):
     # Only pass goal arguments across processes. Never serialize a chat session.
     with output:

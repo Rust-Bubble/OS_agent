@@ -22,7 +22,7 @@ class Lease:
             self.original=self.current=self.read()
         except BaseException: os.close(self.fd);self.fd=None;raise
     def read(self):return int((self.group/'cpu.weight').read_text())
-    # 写入前核对上次确认的值，写入后回读；若其他控制器已修改权重，则拒绝覆盖。
+    # 写入前核对上次回读值，写入后再从内核确认新权重。
     def set(self,val):
         before=self.read()
         if before!=self.current:raise RuntimeError('权重被其他程序修改，已停止写入。')
@@ -32,7 +32,7 @@ class Lease:
         actual=self.read()
         if actual!=val:raise RuntimeError('权重回读与目标不一致。')
         return actual
-    # 恢复也须经过同一套所有权检查，不能在退出时盲写原始权重。
+    # 当前权重仍等于本控制器最后写入的值时，才恢复原权重。
     def restore(self):
         try:return self.set(self.original)
         finally:

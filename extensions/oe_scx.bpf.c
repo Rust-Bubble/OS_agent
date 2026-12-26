@@ -18,7 +18,7 @@ struct sched_ext_ops {
 extern void scx_bpf_dsq_insert(struct task_struct *p, u64 dsq_id, u64 slice,
                                u64 enq_flags) __attribute__((section(".ksyms")));
 
-/* 仅唤醒入队时追加策略标志；普通入队保留内核标志。时间片配置为毫秒，内核接口接收纳秒。 */
+/* 唤醒入队时追加策略标志，时间片从毫秒换算为纳秒。 */
 SEC("struct_ops/oe_enqueue")
 void oe_enqueue(u64 *ctx)
 {

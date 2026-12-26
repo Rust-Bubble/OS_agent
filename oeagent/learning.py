@@ -72,7 +72,7 @@ class TrialHistory:
             raise ValueError('invalid learning history')
         self.records = data['records']
 
-    # 按有效期和数量上限裁剪历史，再以临时文件替换；读者不应看到只写入一半的记录。
+    # 裁剪过期和超量记录后，用临时文件原子替换历史文件。
     def save(self, gain):
         # The actuator lease serializes writers. Atomic replacement also protects observers.
         self.refresh()
@@ -125,7 +125,7 @@ class TrialHistory:
         return dict(mode=mode, at_ns=now, matches=len(weights), confidence=round(abs(score), 6),
                     gains=sum(w > 0 for w in weights), remaining=self.remaining, context=context)
 
-    # 反馈中断或转入积压保护时丢弃尚未验证的试探，避免把外部干扰当成策略的效果。
+    # 反馈中断或进入积压保护时，丢弃待验证的试探。
     def advise(self, skill, sample, desired, reason):
         self.event = None
         report = sample.extras['application']

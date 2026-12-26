@@ -37,7 +37,7 @@ SINGLE_ENTRY(oe_identity, struct identity);
 SINGLE_ENTRY(oe_counts, struct counters);
 static void *(*const lookup)(void *, const unsigned int *) = (void *)BPF_FUNC_map_lookup_elem;
 
-/* 按 TID 区分服务与干扰线程；除非显式启用全体模式，只允许服务线程在唤醒时抢占。 */
+/* 定向模式按 TID 识别服务线程，仅该线程唤醒时可抢占。 */
 static inline u64 service_wake(struct task_struct *task)
 {
     unsigned int key = 0;

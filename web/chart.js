@@ -4,7 +4,7 @@ const blue = '#3167f2';
 const violet = '#8b5ee9';
 const teal = '#009e92';
 
-// 位图尺寸按设备像素比放大，绘制坐标仍以 CSS 像素为单位，避免高分屏模糊或标记错位。
+// 位图按设备像素比缩放，绘图坐标使用 CSS 像素。
 function surface(canvas) {
   const { width: w, height: h } = canvas.getBoundingClientRect();
   const scale = window.devicePixelRatio || 1;

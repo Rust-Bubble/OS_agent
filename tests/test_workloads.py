@@ -1,4 +1,3 @@
-# 覆盖负载分类、PID 复用和 cgroup 计量，还检查失败后能否恢复先前权重。
 import threading
 import unittest
 from pathlib import Path

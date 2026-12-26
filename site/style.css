@@ -1,5 +1,4 @@
 *{box-sizing:border-box}
-/* 官网页面的颜色和导航高度在此统一定义，与运行看板的主题变量独立。 */
 :root{
   color-scheme:dark;
   --bg:#03070f;--line:#1b283c;--ink:#f4f8ff;--muted:#a0b0c7;--cyan:#51d8ff;--orange:#ffab56;

@@ -152,12 +152,12 @@ def drive(client, seconds, rate, snapshot, on_window=None, on_start=None, window
     return sent, received, checkpoints
 
 
-# 非空样本按纳秒记录，按最近秩选取 P99 后转换成毫秒，不进行插值。
+# 输入为纳秒，按最近秩计算 P99 后换算成毫秒。
 def p99_ms(values):
     return sorted(values)[math.ceil(.99 * len(values)) - 1] / 1e6
 
 
-# 端到端延迟以计划发出时刻为起点，而非实际发出时刻，避免漏算客户端已经积累的排队时间。
+# 从计划发送时刻算起，端到端延迟包含客户端排队时间。
 def summarize(sent, received, checkpoints, rate, log, stamps=None, base=0, service='redis'):
     rows = [(i * 10**9 // rate, start, stop)
             for i, (start, stop) in enumerate(zip(sent, received))]

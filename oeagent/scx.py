@@ -73,7 +73,7 @@ class Scx:
     def ops(self):
         try: return (self.root/'root/ops').read_text().strip()
         except FileNotFoundError: return ''
-    # 没有本进程持有的加载器时，内核必须为空闲；不能为完成切换而接管其他调度器。
+    # 启动前检查内核调度器是否空闲，已被占用时报告错误。
     def assert_default(self):
         if self.state() != 'disabled': raise RuntimeError('sched_ext is not idle; refusing to take over an external scheduler')
     def matches(self, label):
@@ -145,7 +145,7 @@ class ResidentScx(Scx):
             raise TimeoutError('scheduler map readback timed out')
         return self.proc.stdout.read(size)
 
-    # 服务模式一次返回四个 64 位计数；不足 32 字节属于协议错误，不能按零补齐。
+    # 响应固定为 32 字节，依次存放四个 64 位计数。
     def service_counters(self):
         if self.ops() != 'oe_service' or self.proc is None:
             raise RuntimeError('service scheduler required')
@@ -155,7 +155,7 @@ class ResidentScx(Scx):
         keys = ('service_wakes', 'other_wakes', 'service_preempts', 'other_preempts')
         return dict(zip(keys, struct.unpack('=4Q', reply)))
 
-    # 除读回映射中的模式外还核对启用序号，以识别同名调度器被卸载后重新挂载的情形。
+    # 同时核对模式和启用序号；同名调度器重新挂载后序号会变化。
     def _verify_mode(self, label, update=False):
         expected = self.modes[label]
         actual = self._exchange(expected if update else b'?', 1)

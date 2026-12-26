@@ -1,5 +1,4 @@
 """Verify actual weight writes only in an empty disposable child cgroup."""
-# 真实权重写入仅针对临时空子组；此测试不同于模拟执行器的单元测试。
 from pathlib import Path
 import json, sys, tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))

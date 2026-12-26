@@ -25,7 +25,7 @@ def cpu_times():
 
 
 
-# 从日志尾部限量读取当前运行的完整事件行，使采样成本不随历史文件持续增长。
+# 从日志尾部限量读取完整事件行。
 def decision_tail(stream):
     """Read complete lines from the current run, bounded independently of log size."""
     size = stream.seek(0, os.SEEK_END)
@@ -165,7 +165,7 @@ def measurements(row):
     return {k: v for k, v in values.items() if metric(v)}
 
 
-# 仅检查显式指定的实验及其约定对照目录，不递归猜测哪些历史结果可配对。
+# 从指定实验目录及其约定的对照子目录读取结果。
 def experiment(directory):
     """Read one run or a pair of explicitly named arms, never scan unrelated folders."""
     runs = []

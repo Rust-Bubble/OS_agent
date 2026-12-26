@@ -5,12 +5,13 @@ from typing import Protocol
 
 PROFILES = ('default', 'throughput', 'latency')
 
-# busy 和 pressure 是 0 到 1 的比例；wake_ms 衡量采样进程自身的迟发，不代表应用请求的 P99。
 @dataclass(frozen=True)
 class Sample:
-    busy: float                 # fraction of busy CPU time on observed CPUs or in group
-    pressure: float             # CPU PSI some stall time / wall time
-    wake_ms: float              # wake-up lateness of agent (a proxy, not application P99)
+    """Capture CPU load, pressure and agent wake-up delay for one window."""
+
+    busy: float      # 观测范围内的 CPU 忙碌时间占比，范围为 0 到 1。
+    pressure: float  # CPU PSI some 等待时间占窗口时长的比例，范围为 0 到 1。
+    wake_ms: float   # 采样进程自身的唤醒延迟，单位为毫秒。
     extras: dict = field(default_factory=dict)
     def __post_init__(self):
         for k in ('busy', 'pressure', 'wake_ms'):
@@ -20,30 +21,48 @@ class Sample:
         if self.busy > 1 or self.pressure > 1: raise ValueError('fractions must be <= 1')
 
 class Sensor(Protocol):
+    """Collect one observation over an interval measured in seconds."""
+
     def sample(self, interval: float) -> Sample: ...
 class Tool(Protocol):
+    """Publish readings under a unique name and release owned resources on close."""
+
     name: str
     api_version: int
     def read(self) -> dict: ...
     def close(self) -> None: ...
 class Actuator(Protocol):
+    """Apply scheduling profiles and expose the currently active profile."""
+
     @property
     def current(self) -> str: ...
     def apply(self, profile: str) -> None: ...
     def close(self) -> None: ...
 class Skill(Protocol):
+    """Return the desired profile and its reason for a sample."""
+
     def decide(self, sample: Sample): ...
 
 class Registry:
     """One namespace per tool; duplicate or incompatible tools are rejected."""
     def __init__(self): self.tools = {}
     def add(self, tool: Tool):
+        """Register a version 1 tool under its unique name.
+
+        Raises:
+            ValueError: The version is unsupported or the name is empty or taken.
+        """
         if tool.api_version != 1 or not tool.name or tool.name in self.tools:
             raise ValueError('invalid/duplicate tool: ' + str(tool.name))
         self.tools[tool.name] = tool
     def read(self): return {name: t.read() for name, t in self.tools.items()}
-    # 按注册的逆序清理。一个工具释放失败也要继续释放其余工具，最后统一报告错误。
     def close(self):
+        """Close all tools in reverse registration order and clear the registry.
+
+        Raises:
+            RuntimeError: A tool failed to close. All tools have been visited
+                and the registry is empty when the error is raised.
+        """
         errors = []
         for t in reversed(list(self.tools.values())):
             try: t.close()
@@ -75,8 +94,11 @@ class Gate:
         if type(votes) is not int or votes < 1 or not math.isfinite(cooldown) or cooldown < 0: raise ValueError('invalid gate')
         self.votes, self.cooldown = votes, cooldown
         self.last, self.candidate, self.count = -math.inf, None, 0
-    # 返回 hold、debounce、cooldown 或 switch，不直接执行切换。now 必须与 committed 使用同一单调时钟。
     def update(self, desired, active, now):
+        """Record a vote and return hold, debounce, cooldown or switch.
+
+        Pass monotonic seconds from the same clock used by committed().
+        """
         if desired == active:
             self.candidate, self.count = None, 0
             return 'hold'
@@ -90,7 +112,6 @@ class Gate:
 class Engine:
     def __init__(self, skill: Skill, gate, actuator: Actuator):
         self.skill, self.gate, self.actuator = skill, gate, actuator
-    # 仅在执行器成功应用策略后提交门控状态；失败不能消耗下一次重试的冷却时间。
     def step(self, s, now, fixed=None):
         active = self.actuator.current  # health check even when there is no policy change
         desired, reason = self.skill.decide(s) if fixed is None else (fixed, 'fixed experiment arm')
@@ -98,5 +119,6 @@ class Engine:
         action = self.gate.update(desired, active, now)
         if action == 'switch':
             self.actuator.apply(desired)
+            # 执行器切换成功后才开始计冷却时间。
             self.gate.committed(now)
         return dict(before=active, desired=desired, active=self.actuator.current, action=action, reason=reason)

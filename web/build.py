@@ -52,7 +52,7 @@ class Archive:
                 self.issue(name, f'第 {number if lines else getattr(error, "lineno", 1)} 行记录损坏')
         return records if lines else {}
 
-    # 读取并检查归档事件边界，保留数据问题供回放展示，避免把残缺记录当成完整试验。
+    # 按首尾事件校验归档，回放时列出缺失记录。
     def events(self, name, target=False):
         rows = self.read(name, lines=True)
         start, stop = ('plan', 'result') if target else ('ready', 'interrupted')
@@ -144,7 +144,7 @@ class Archive:
         return dict(events=events, reports=reports, issues=self.issues)
 
 
-# 将试探决策关联到实际验证其结果的样本，而不是把发起试探当成已获得收益。
+# 按样本关联试探决策和验证结果。
 def learning_archive(folder):
     """Link HTTP trial decisions to the samples where the Agent verified the result."""
     archive = Archive(folder, folder)

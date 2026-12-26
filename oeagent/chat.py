@@ -57,7 +57,7 @@ class Session:
         with self.lock:
             self.records.append((time.strftime('%H:%M:%S'),source,text))
 
-    # 将后续会话操作绑定到选定工作组；绑定目标和执行策略是两个不同步骤。
+    # 后续会话操作使用这里选定的工作组。
     def focus_on(self, source, text, follow_watch=False):
         with self.lock:
             self.control_focus = False; self.focus = (source,text)
@@ -231,7 +231,7 @@ class Session:
             self.focus_on('手动设置',text)
         return text
 
-    # 演示使用合成观测，输出不能作为当前机器的实测证据。
+    # 演示使用合成样本和虚拟时钟。
     def demo(self, arg):
         # A private actuator and virtual clock; replay never leaks into live policy.
         eng=self.make_engine(); n=self.cfg['stable_samples']; cool=self.cfg['cooldown_s']

@@ -22,7 +22,6 @@ def demo():
     for s in [Sample(.12,.01,.1),Sample(.92,.25,.2),Sample(.83,.30,5.),Sample(.08,.01,.1)]:
         for _ in range(5): yield s
 
-# 从指定文件回放采样；与现场采集分开，便于在同一输入上复查策略判断。
 def replay(path):
     with open(path,encoding='utf-8') as f:
         for line in f:
@@ -31,7 +30,7 @@ def replay(path):
                 if 'event' in row and row['event']!='sample': continue
                 yield Sample(**row.get('sample',row))
 
-# 验收以实际策略切换顺序和卸载后的内核状态为准，不能只看子进程是否正常退出。
+# 核对切换顺序，并确认卸载后内核已恢复默认调度。
 def live_trial(emit=emit):
     """Observe a changing job without passing its phase schedule to the agent."""
     from .govern import trial_group

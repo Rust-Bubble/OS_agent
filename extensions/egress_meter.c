@@ -21,7 +21,7 @@
 static int call(enum bpf_cmd cmd, union bpf_attr *a){return (int)syscall(__NR_bpf,cmd,a,sizeof(*a));}
 static void fail(const char *s){perror(s); exit(1);}
 static uint64_t ptr(const void *p){return (uintptr_t)p;}
-/* 仅接受非根 cgroup v2。计数器报告累计字节数，速率由用户态按两次读取的时间差计算。 */
+/* 内核累计出站字节，用户态按两次读数的差值计算速率。 */
 int main(int argc,char **argv){
     if(argc!=2){fprintf(stderr,"usage: egress-meter /sys/fs/cgroup/test-group\n");return 2;}
     char *real=realpath(argv[1],NULL);

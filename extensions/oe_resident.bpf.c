@@ -18,7 +18,7 @@ struct {
 static unsigned int *(*const lookup)(void *, const unsigned int *) =
     (void *)BPF_FUNC_map_lookup_elem;
 
-/* 运行中通过映射切换唤醒模式，无须重新挂载；读取失败时仍可排到队首，但不请求抢占。 */
+/* 从映射读取唤醒模式，读取失败时使用队首插入。 */
 static inline u64 wake_flag(void)
 {
     unsigned int key = 0;

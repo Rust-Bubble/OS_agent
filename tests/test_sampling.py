@@ -1,4 +1,3 @@
-# 核对相邻快照复用与线程身份匹配，防止线程号重用或采样间隔过长造成虚假的唤醒信号。
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -12,6 +11,7 @@ class SamplingTests(unittest.TestCase):
         first = (0., 0, {tid: (10, 0, 0, 'worker') for tid in range(5)})
         last = (.1, 0, {0: (10, 1, 3, 'a'), 1: (10, 8, 3, 'b'), 2: (12, 0, 3, 'c'),
                         3: (10, 0, 1, 'd'), 4: (10, 0, 1, 'e'), 5: (10, 0, 5, 'f')})
+        # 只有 TID 0 达标：TID 2 已换线程，TID 5 是本帧新出现的线程。
         self.assertEqual(light_wakers(first, last, 100), 1)
         self.assertEqual(light_wakers(last, first, 100), 0)
 
@@ -40,6 +40,7 @@ class SamplingTests(unittest.TestCase):
         path.return_value = Path('/group')
         snapshot.side_effect = [(t, int(t * 1e6), {}, 0, 0) for t in (0, .1, .201, .4, .5)]
         sensor = RollingSensor(Registry(), {0}, '/group', 'adaptive')
+        # 首窗取两帧，紧邻的窗口复用一帧，停顿后的窗口重新取两帧。
         for expected in (2, 3, 5):
             self.assertEqual(sensor.sample(.1).extras['light_wakers'], 0)
             self.assertEqual(snapshot.call_count, expected)

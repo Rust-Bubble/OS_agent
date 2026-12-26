@@ -24,7 +24,6 @@ def duration(s):
     if s=='一百': return 100
     return -1
 
-# 将操作名与参数一起校验；能识别出意图并不表示任意参数都可交给会话执行。
 def validated(op,arg=''):
     if not isinstance(op,str) or not isinstance(arg,str):raise ValueError('命令参数必须是文本。')
     if op in NOARG|{'exit', 'apply', 'result'} and arg=='':return op,arg
@@ -47,7 +46,7 @@ def validated(op,arg=''):
     tips={'watch':'/watch 10（1–300 秒）','demo':'/demo cpu 或 /demo latency','policy':'/policy auto、default、throughput 或 latency'}
     raise ValueError('用法：'+tips[op] if op in tips else '未知命令或多余参数。输入 / 查看用法。')
 
-# 离线解析显式给出的延迟和进度目标，不用模型猜测缺失的目标值。
+# 从用户输入中提取延迟上限和进度下限。
 def goal_intent(raw):
     """Offline grammar for an explicitly stated pair of objectives."""
     s = unicodedata.normalize('NFKC', raw).lower()

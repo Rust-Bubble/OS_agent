@@ -20,7 +20,7 @@ def check(condition, message):
         raise RuntimeError(message)
 
 
-# 模型路由使用固定测试输入，目标任务仍通过 Linux 执行路径运行；两部分的证据不能混用。
+# 模型路由用固定输入，目标任务在 Linux 子进程中运行。
 def exercise(group, folder, online):
     parser = argparse.ArgumentParser()
     add_goal_inputs(parser)

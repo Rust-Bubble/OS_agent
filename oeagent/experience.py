@@ -15,7 +15,7 @@ MIXED = '混合争用'
 HISTORY = 9
 
 
-# 经验不仅绑定主机和 CPU 集合，还绑定配置与实际加载的二进制文件，不能只按策略名称复用。
+# 经验按主机、CPU 集合、配置和调度器二进制文件匹配。
 def environment(config, cpus):
     """Scope measurements to this host, CPU set, configuration and loaded binaries."""
     files = [Path(config)]
@@ -38,7 +38,7 @@ def context(features, cpu_count):
     return None
 
 
-# 样本不足或主导负载占比不足时不标注场景，以免把过渡阶段写成可复用经验。
+# 至少采集 10 个样本，同一场景占七成才认定负载稳定。
 def stable_context(samples, cpu_count):
     counts = Counter(context(Features(**s['sample']['extras']['workload_features']), cpu_count)
                      for s in samples)
