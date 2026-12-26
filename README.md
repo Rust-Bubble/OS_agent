@@ -15,6 +15,7 @@
 [快速体验](#快速体验) ·
 [项目官网](https://cronus-agent.top/site/) ·
 [项目文档](https://github.com/Rust-Bubble/OpenEuler_agent/blob/main/Cronus%20Agent%20%E8%AE%BE%E8%AE%A1%E6%8A%A5%E5%91%8A.md) ·
+[AI 工具使用说明](https://github.com/Rust-Bubble/OpenEuler_agent/blob/main/Cronus%20Agent%20%E8%AE%BE%E8%AE%A1%E6%8A%A5%E5%91%8A.md#sec-I) ·
 [演示视频](https://cronus-agent.top/site/demo.html)
 
 ![Cronus Agent 自适应 CPU 调度示意图](assets/cronus-agent.png)
