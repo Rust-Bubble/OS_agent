@@ -73,6 +73,10 @@ python3 -m oeagent chat --offline                       # 进入终端，输入 
 
 要在专用测试机上启用真实调度，请先检查内核、编译扩展并准备工作组。
 
+## 演示视频
+
+完整功能演示视频托管于百度网盘：[Cronus agent视频展示.mp4](https://pan.baidu.com/s/1uGTBMa6wuwhNO1wrUfD5Fg?pwd=4u7y)，提取码 `4u7y`。
+
 ## 仓库导航
 
 | 目录 | 内容 |
