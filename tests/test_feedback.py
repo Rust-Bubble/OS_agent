@@ -1,3 +1,4 @@
+# 重复窗口不能投第二票；试探失败或证据中断时须回退，两者不应留下相同的失败记录。
 import json
 from pathlib import Path
 import tempfile

@@ -152,6 +152,7 @@ def usage(loader):
                 loader_peak_kib=peak)
 
 
+# 把实验策略切换接到实际执行器，供各干扰场景在同一控制接口下比较。
 class TrialScheduler(ResidentScx):
     def apply(self, label):
         if label == 'default' and self.proc is not None:

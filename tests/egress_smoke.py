@@ -2,6 +2,7 @@
 cgroup. Only this test's loopback sender is moved; no existing task/group is edited.
 Run as a user with cgroup delegation + BPF privileges. Exit 77 means unavailable.
 """
+# 真实内核冒烟测试：只把本测试的发送进程移入临时 cgroup，验证出站计数而不改动既有工作负载。
 import argparse,json,os,subprocess,sys,tempfile,time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))

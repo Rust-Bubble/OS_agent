@@ -1,3 +1,4 @@
+# 用模拟入口点区分未安装、可实例化和版本不兼容的插件，不依赖机器上的插件清单。
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch

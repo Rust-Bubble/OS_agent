@@ -31,6 +31,7 @@ def tools(task):
     return ui.panel('Tool / Skill 能力', lines)
 
 
+# 返回供终端展示的操作指引；查询帮助本身不会启动负载或改变调度状态。
 def guide(name):
     if not name:
         return ui.panel('Markdown 技能指南', [

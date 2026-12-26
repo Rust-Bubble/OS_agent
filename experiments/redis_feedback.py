@@ -22,6 +22,7 @@ from redis_load import run_redis
 ARMS = {'throughput': 'short_head', 'latency': 'latency'}
 
 
+# 为后续在线反馈提供实测策略参照；校准与运行时决策属于不同阶段。
 def calibrate(directory):
     info = json.loads((directory / 'environment.json').read_bytes())
     done = json.loads((directory / 'complete.json').read_bytes())

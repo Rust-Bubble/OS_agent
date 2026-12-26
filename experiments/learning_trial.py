@@ -12,6 +12,7 @@ import time
 from goal_trial import ROOT, SCX, worker, workload_group
 
 
+# 生成实验的空闲阶段序列，用重复及变化的负载检验历史试探何时可复用。
 def idle_sequence():
     if (SCX / 'state').read_text().strip() != 'disabled':
         raise RuntimeError('sched_ext is occupied')

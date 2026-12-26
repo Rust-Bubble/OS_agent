@@ -1,3 +1,4 @@
+# 只有同一有效窗口同时满足延迟和进度才算达标；系统指标不能单独证明应用目标已满足。
 import argparse
 import json
 from pathlib import Path

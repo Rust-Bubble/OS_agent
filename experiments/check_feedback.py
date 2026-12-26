@@ -8,6 +8,7 @@ from pathlib import Path
 from statistics import median
 
 
+# 输入为非空的纳秒延迟序列；按最近秩取第 99 百分位，返回毫秒，与窗口报告单位一致。
 def p99(values):
     return sorted(values)[math.ceil(.99 * len(values)) - 1] / 1e6
 

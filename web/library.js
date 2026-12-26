@@ -14,6 +14,7 @@ const recordLabel = {
 const json = (value) => `<pre>${esc(JSON.stringify(value, null, 2))}</pre>`;
 const title = (run) => (run.objective === 'progress' ? 'HTTP 吞吐目标' : 'HTTP 严格延迟目标');
 const plan = (run) => `P99 ≤ ${fmt(run.target, 1)} ms · 进度 ≥ ${fmt(run.floor, 0)} 块/s`;
+// 发起试探、跳过试探和记录验证结果是不同事件；不能仅凭开始事件就显示试探成功。
 function summarize(run) {
   const decisions = run.events.map(([, event]) => event.learning).filter(Boolean);
   const start = decisions.find((d) => d.started);

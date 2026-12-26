@@ -1,3 +1,4 @@
+# 区分 CPU 排队、代理延迟和短时尖峰，并验证吞吐试探的回退条件与重试额度。
 import unittest
 
 from oeagent.core import Engine, Gate, Sample

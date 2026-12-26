@@ -157,6 +157,7 @@ function eventList(h, events, filter, short = false, learning = false) {
 }
 let coreSamples = [];
 let coreSource;
+// 主机、内核、CPU 配置变化或时间倒退时丢弃旧序列，避免把两段不同来源的数据连成趋势。
 function sampleCores(h) {
   const source = JSON.stringify([h.host, h.kernel, h.cpus]);
   const time = h.timestamp;
@@ -235,6 +236,7 @@ function currentPerformance(h, events) {
   return { points, switches, state: 'agent' };
 }
 
+// 两组配置不一致时只展示不匹配提示；缺少有效基线的指标不能计算百分比变化。
 function comparePerformance(view) {
   if (view.mismatch)
     return '<p class="panel results note">两组实验的配置或版本不同，已跳过策略对比。</p>';

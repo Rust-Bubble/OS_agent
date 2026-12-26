@@ -1,3 +1,4 @@
+# 覆盖 PID 复用、多个发布者和快照不可读等情形，避免看板把失效记录当作正在运行的实例。
 import os
 from pathlib import Path
 import tempfile

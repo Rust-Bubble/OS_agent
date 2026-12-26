@@ -73,6 +73,7 @@ def validate(a):
         raise ValueError('各指标和经验文件须使用独立路径')
 
 
+# 路径名不是工作组身份：按 inode 复核叶子工作组，再读取线程及其实际 CPU 亲和性。
 def members(group, inode):
     if group.stat().st_ino != inode or any(p.is_dir() for p in group.iterdir()):
         raise RuntimeError('目标必须是同一个叶工作组')
@@ -99,6 +100,7 @@ def capabilities(cfg, tids, opted):
     return dict(sched_ext=state, threads=len(tids), opted_in=len(opted), blockers=missing)
 
 
+# 核对当前成员和内核的逐线程启用状态；成功加载调度器不等于所有目标线程都已受控。
 def verify_threads(group, inode, cpus, active):
     from .scx import task_enabled
     tids, masks, opted = members(group, inode)
@@ -163,6 +165,7 @@ class GoalResult:
                 self.rollbacks.append(dict(at_ns=self.since, reason=row['reason'], restored=row['active']))
         return measured
 
+    # 以近期窗口给出结论；有效窗口不足时返回 unknown，不能把缺失数据当成达标。
     def assessment(self):
         required = self.recent.maxlen
         met = sum(w['status'] == 'met' for w in self.recent)
