@@ -1,4 +1,4 @@
-"""Verify actual weight writes only in an empty disposable child cgroup."""
+"""在临时创建的空子工作组内验证权重写入。"""
 from pathlib import Path
 import json, sys, tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))

@@ -1,4 +1,4 @@
-"""Compare trial counts on recurring and changing CRC32 workloads on an idle host."""
+"""对比重复及变化的 CRC32 负载下需要的试探次数。"""
 import argparse
 import json
 import multiprocessing as mp

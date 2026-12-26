@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// Keep the enqueue path and slice identical to the fixed 1 ms policies.
+// 入队路径和时间片与固定 1 毫秒策略一致。
 struct task_struct;
 static inline unsigned long long service_wake(struct task_struct *task);
 #define OE_NAME "oe_service"
@@ -7,7 +7,7 @@ static inline unsigned long long service_wake(struct task_struct *task);
 #define OE_WAKE_FLAG service_wake(task)
 #include "oe_scx.bpf.c"
 
-// CO-RE resolves the task_struct flavor against the running kernel.
+// 加载时将本地任务结构匹配到运行内核的实际类型。
 struct task_struct___service {
     int pid;
 } __attribute__((preserve_access_index));

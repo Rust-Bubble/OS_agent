@@ -1,4 +1,4 @@
-"""Run an external application publisher against the ordinary offline agent CLI."""
+"""由外部应用向离线控制器发布反馈窗口。"""
 import argparse
 import json
 from pathlib import Path
@@ -30,7 +30,7 @@ class Publisher(Interference):
         self.on_backlog = self.publish_backlog if args.backlog else None
 
     def publish_backlog(self, start, end, pending, oldest_ns):
-        # schedstat can charge a wait that began before this short window.
+        # 调度统计可能包含本窗口开始前已经发生的等待。
         wait = min(1., (end[2] - start[2]) / (end[0] - start[0]))
         report = dict(cgroup_inode=self.group.stat().st_ino, start_ns=start[0], end_ns=end[0],
                       pending=pending, oldest_ns=oldest_ns, wait_fraction=wait)

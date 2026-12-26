@@ -1,4 +1,4 @@
-"""Reversible control for a single user-selected leaf cgroup. No host-wide writes."""
+"""调整用户选定的叶子工作组，结束时恢复权重。"""
 from contextlib import contextmanager
 import fcntl
 import os
@@ -13,7 +13,7 @@ from .workloads import group_snapshot, group_features, plan
 class Lease:
     def __init__(self, path):
         self.group=group_path(path);self.fd=None;self.original=self.current=None
-        # Directory flock does not create files in cgroupfs. Refuse ancestor/system groups.
+        # 直接锁定工作组目录，锁的作用域限于选定的叶子组。
         if not self.group.name.startswith('oeagent-') or any(p.is_dir() for p in self.group.iterdir()):
             raise ValueError('只能接管以 oeagent- 开头的独立叶工作组。')
         self.fd=os.open(self.group,os.O_DIRECTORY|os.O_RDONLY)
@@ -25,6 +25,7 @@ class Lease:
     # 写入前核对上次回读值，写入后再从内核确认新权重。
     def set(self,val):
         before=self.read()
+        # 外部写入会改变当前权重；此时保留外部值并结束本次写入。
         if before!=self.current:raise RuntimeError('权重被其他程序修改，已停止写入。')
         if not 1<=val<=10000:raise ValueError('权重越界。')
         if val!=before:
@@ -40,7 +41,7 @@ class Lease:
 
 
 def control(group,seconds,stop,emit,mode=lambda:'auto',interval=.35):
-    """Two matching class votes before writes; deadband suppresses noise between windows."""
+    """连续两次分类一致才写权重；相邻窗口的小幅波动落在死区内。"""
     if not .05<=interval<=2 or not 1<=seconds<=300:raise ValueError('观察时间为 1–300 秒。')
     lease=Lease(group);prev=None;votes=0;last_write=-1e9;started=time.monotonic();deadline=started+seconds
     try:
@@ -54,7 +55,7 @@ def control(group,seconds,stop,emit,mode=lambda:'auto',interval=.35):
             votes=votes+1 if key==prev else 1;prev=key
             before=lease.read();now=time.monotonic();action='observe'
             if before!=lease.current: raise RuntimeError('检测到外部修改，保留外部权重。')
-            # Idle must go back exactly to baseline; updates are proportional to observed demand.
+            # 空闲时恢复初始权重，其余阶段按观测需求调整。
             if votes>=2 and now-last_write>=.7 and (abs(p.weight-before)>=10 or (p.weight==lease.original and before!=p.weight)):
                 lease.set(p.weight);last_write=now;action='write'
             emit(dict(event=action,t=round(now-started,3),kind=p.kind,profile=p.profile,cores=round(f.cores,3),
@@ -74,7 +75,7 @@ def trial_group(kind, partial=False):
             cmd.append('--partial')
         child=subprocess.Popen(cmd,
                 cwd=Path(__file__).resolve().parents[1],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
-        # Wait for the child's own cgroup join before starting telemetry. Never move unrelated PIDs.
+        # 等待子进程自行加入工作组后再采样。
         import selectors
         with selectors.DefaultSelector() as sel:
             sel.register(child.stdout,selectors.EVENT_READ)

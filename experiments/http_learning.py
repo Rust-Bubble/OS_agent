@@ -1,4 +1,4 @@
-"""Same-seed comparison of goal policies on real local HTTP/1.1 traffic."""
+"""用同一种子生成本地 HTTP 请求，对比各组目标策略。"""
 import argparse
 from collections import Counter
 import json
@@ -39,7 +39,7 @@ def control(argv, folder, ready, stop):
 
 
 class HttpPublisher(Publisher):
-    """Enroll only the benchmark's own workers between the two native checks."""
+    """两次原生调度检查之间，只将本次实验的工作线程加入调度器。"""
     def __init__(self, args, group, argv):
         super().__init__(args, group)
         ctx = mp.get_context('spawn')
@@ -81,7 +81,7 @@ def exercise(root, objective, seed, arm):
     folder.mkdir()
     history = root / f'{objective}-{arm}.json'
     start = sequence()
-    # Keep the first two seconds free of bursts to observe post-switch windows.
+    # 前两秒保持平稳负载，留出切换后的观测窗口。
     args = argparse.Namespace(out=folder, cpu=0, client_cpu=2, workers=2, seconds=6, warmup=1,
                               rate=3500, sample_hz=5, proxy_us=None, backlog=None, seed=seed,
                               episodes=plan(2, 4000, 20, seed)[1:], target_ms=target, min_progress=floor)

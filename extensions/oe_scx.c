@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// Foreground owner of the struct_ops link. Closing the link releases the policy.
+// 前台进程持有调度链接，关闭链接即卸载策略。
 #include <bpf/libbpf.h>
 #include <limits.h>
 #include <signal.h>
@@ -9,7 +9,7 @@
 #include <string.h>
 #include <unistd.h>
 
-// The controller owns both pipes. Each response is the kernel map readback.
+// 控制器持有两端管道，每次响应均为内核映射的回读值。
 /* H/P 设置模式，? 查询模式，响应值从内核映射读回。 */
 static int wake_mode(struct bpf_map *map, char command)
 {

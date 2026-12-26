@@ -1,4 +1,4 @@
-"""Read-only terminal help for resource capabilities and project guides."""
+"""终端资源查询和项目操作指南。"""
 from pathlib import Path
 
 from . import console_style as ui, dialogue, discovery

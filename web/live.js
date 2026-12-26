@@ -364,7 +364,7 @@ export function drawLive(monitor) {
   );
 }
 export function renderLive(monitor, page, filter) {
-  // A refresh replaces the dashboard DOM. Keep an active drag uninterrupted.
+  // 拖动结束后再刷新页面节点，保留当前拖动位置。
   if ($('#trend-time:active') && (page === 'overview' || page === 'performance')) return;
   const restoreSliderFocus = document.activeElement?.id === 'trend-time';
   if (!$('#live-chart')) pinnedEnd = null;

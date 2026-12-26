@@ -1,7 +1,4 @@
-"""SP3 acceptance in a dedicated VM, not a package installer. Default: checks only.
-With --execute, actual attach and detach each configured foreground scheduler, then
-run the four-arm benchmark. Never stops another program's scheduler.
-"""
+"""检查 SP3 实验环境。显式执行模式依次挂载、卸载前台调度器并运行四组对照实验。"""
 import argparse, hashlib, json, os, shutil, subprocess, sys, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))

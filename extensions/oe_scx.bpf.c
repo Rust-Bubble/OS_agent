@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0
-// CO-RE matches these fields against the running kernel's struct_ops BTF.
+// 加载时按运行内核的 BTF 类型信息匹配调度操作字段。
 #define SEC(section_name) __attribute__((section(section_name), used))
 typedef unsigned long long u64;
-struct task_struct {};  // Opaque to BPF, with a concrete BTF struct type.
+struct task_struct {};  // 在 BTF 中保留具体类型，程序只传递任务指针。
 struct sched_ext_ops {
     void (*enqueue)(struct task_struct *, u64);
     u64 flags;

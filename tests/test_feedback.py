@@ -71,7 +71,7 @@ class FeedbackTests(unittest.TestCase):
         self.assertIsNone(self.skill.previous)
         self.step(3)
         self.assertEqual(self.step(3)['action'], 'cooldown')
-        self.step(3)  # Decimal time 1.4 - 0.4 may round below one second.
+        self.step(3)  # 浮点数 1.4 减 0.4 的结果可能略小于一秒。
         self.assertEqual(self.step(3)['active'], 'latency')
 
     def test_no_progress_is_not_a_gain(self):

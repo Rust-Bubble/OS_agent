@@ -69,7 +69,7 @@
         try {
           await video.play();
         } catch {
-          // Native controls remain available if all autoplay is disabled.
+          // 浏览器禁用自动播放时，可用原生控件手动播放。
           if (video.error) showError();
         }
       }

@@ -1,4 +1,4 @@
-"""scx adapter. Foreground schedulers only; no shell commands, no takeover."""
+"""管理前台局部调度器的挂载、校验和卸载。"""
 import ctypes
 import fcntl
 import json
@@ -25,7 +25,7 @@ def load_config(path):
 
 
 def join_partial():
-    # SCHED_EXT is policy 7 in the Linux UAPI. Only the caller opts in.
+    # Linux 用户接口中 SCHED_EXT 的编号为 7，设置仅作用于调用线程。
     policy = getattr(os, 'SCHED_EXT', 7)
     os.sched_setscheduler(0, policy, os.sched_param(0))
     if os.sched_getscheduler(0) != policy:
@@ -69,7 +69,7 @@ class Scx:
         try:
             return int((self.root / 'enable_seq').read_text())
         except FileNotFoundError:
-            return None  # Older sched_ext kernels may lack this counter.
+            return None  # 旧版内核可能缺少启用序号。
     def ops(self):
         try: return (self.root/'root/ops').read_text().strip()
         except FileNotFoundError: return ''
@@ -115,7 +115,7 @@ class Scx:
         if label=='default': return
         parent=os.getpid(); libc=ctypes.CDLL(None,use_errno=True)
         def guard_parent():
-            # A foreground scheduler must not outlive a killed agent.
+            # 父进程退出时一并终止前台调度器。
             if libc.prctl(1, signal.SIGKILL, 0, 0, 0)!=0 or os.getppid()!=parent: os._exit(127)
             if self.scheduler_cpus: os.sched_setaffinity(0,self.scheduler_cpus)
         self.proc = self.popen(argv, stdin=self.loader_io, stdout=self.loader_io, preexec_fn=guard_parent)
@@ -132,7 +132,7 @@ class Scx:
 
 
 class ResidentScx(Scx):
-    """Keep the partial 1 ms scheduler attached across wake-mode changes."""
+    """切换唤醒模式时保持 1 毫秒局部调度器挂载。"""
     loader_io = subprocess.PIPE
     modes = {'throughput': b'H', 'latency': b'P'}
     wake_mode = None
@@ -161,6 +161,7 @@ class ResidentScx(Scx):
         actual = self._exchange(expected if update else b'?', 1)
         if actual != expected:
             raise RuntimeError('scheduler map readback mismatch or loader exited')
+        # 同名调度器重新挂载后启用序号会变化，须重新确认链接身份。
         if self.enable_seq() != self.sequence:
             raise RuntimeError('scheduler reattached during resident control')
         self.wake_mode = 'preempt' if actual == b'P' else 'head'

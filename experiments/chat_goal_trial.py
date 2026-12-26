@@ -1,4 +1,4 @@
-"""Exercise model routing with a fixture and an actual Linux goal process."""
+"""用固定输入测试模型路由，并启动实际的 Linux 目标任务。"""
 import argparse
 import json
 import multiprocessing as mp

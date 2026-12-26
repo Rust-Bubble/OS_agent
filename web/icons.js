@@ -1,4 +1,4 @@
-// Lucide icons, ISC and MIT licenses in LICENSE-lucide.txt
+// 图标来自 Lucide，ISC 和 MIT 许可见 LICENSE-lucide.txt。
 const icons = {
  "Layers": [
   [

@@ -1,4 +1,4 @@
-"""Independent offline tests; never read a real API key or contact the provider."""
+"""用离线替身测试模型接口，无须真实密钥。"""
 import io
 import json
 import tempfile

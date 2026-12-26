@@ -1,4 +1,4 @@
-"""Best-effort local dashboard telemetry. Never change scheduling on write failure."""
+"""向本地看板发布状态，写入失败时继续原调度流程。"""
 from collections import deque
 import json
 import os

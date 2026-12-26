@@ -1,4 +1,4 @@
-"""Linux workload discovery and bounded per-cgroup policy synthesis (stdlib only)."""
+"""用标准库识别 Linux 负载并计算工作组策略。"""
 from dataclasses import dataclass, asdict
 from pathlib import Path
 import os
@@ -7,8 +7,8 @@ from .linux import psi_total
 
 @dataclass(frozen=True)
 class Features:
-    cores: float      # consumed CPU-seconds / wall second; not whole-machine percent
-    voluntary: float # voluntary switches per second, across observed surviving threads
+    cores: float      # 每秒墙钟时间消耗的 CPU 秒数，即平均占用核数。
+    voluntary: float # 两次观测中持续存在的线程每秒主动切换次数之和。
     io_wait: float = 0.0
     cpu_wait: float = 0.0
 
@@ -24,7 +24,7 @@ def plan(f, baseline=100, mode='auto'):
     if f.io_wait >= .15 and f.cores < .7:
         kind,profile,scale='I/O 等待','default',1.0
     elif f.voluntary >= 60 and f.cpu_wait >= .10 and f.cores >= .70:
-        # A periodic task can share a busy group with CPU-bound threads.
+        # 周期任务和计算密集线程可能位于同一工作组。
         kind,profile,scale='混合争用','latency',1.5
     elif f.voluntary >= 12 and .015 <= f.cores < .70:
         kind,profile='周期唤醒','latency'
@@ -58,7 +58,7 @@ def tasks(ids):
 
 
 def top_snapshot():
-    # /proc/<pid>/stat CPU usage is process-wide; switch count from status is the leader's.
+    # stat 给出进程总 CPU 用时；status 的切换次数属于主线程。
     ids=[int(p.name) for p in Path('/proc').iterdir() if p.name.isdecimal() and int(p.name)!=os.getpid()]
     return tasks(ids)
 
@@ -79,10 +79,7 @@ def scan(interval=.35):
 
 
 def group_snapshot(group):
-    """Read monotonic seconds, CPU usage in microseconds, threads and CPU/I/O PSI totals.
-
-    Pressure totals are cumulative microseconds, or None for a missing file.
-    """
+    """返回单调时钟秒数、累计 CPU 微秒数、线程快照和 CPU、I/O 压力累计微秒数。压力文件缺失时对应项为 None。"""
     usage=dict(line.split() for line in (group/'cpu.stat').read_text().splitlines())
     stats=tasks((group/'cgroup.threads').read_text().split()); now=time.monotonic()
     def psi(name):
@@ -92,14 +89,11 @@ def group_snapshot(group):
 
 
 def group_features(a,b):
-    """Derive mean cores used, voluntary switches per second and wait fractions.
-
-    Mean cores can exceed one. A missing pressure counter yields a fallback
-    fraction of zero for that resource.
-    """
+    """将相邻快照换算为平均占用核数、每秒主动切换次数及等待比例。核数可大于一，缺少压力计数时对应比例按零处理。"""
     dt=max(.0001,b[0]-a[0]); ctx=0
     for tid,(start,_,n,_) in b[2].items():
         prev=a[2].get(tid)
+        # 启动时间一致才累计线程切换增量，线程号可被复用。
         if prev and prev[0]==start:ctx+=max(0,n-prev[2])
     def ratio(i):return 0. if None in (a[i],b[i]) else min(1.,max(0,b[i]-a[i])/(dt*1e6))
     return Features(max(0,b[1]-a[1])/(dt*1e6),ctx/dt,ratio(4),ratio(3))

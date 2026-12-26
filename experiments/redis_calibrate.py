@@ -1,4 +1,4 @@
-"""Build local Redis calibration from independently verified native/target/head pairs."""
+"""从已核验的原生、定向抢占和队首插入结果生成本机 Redis 校准数据。"""
 import argparse
 import json
 import math

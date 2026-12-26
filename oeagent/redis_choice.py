@@ -1,4 +1,4 @@
-"""Select a Redis wake policy from paired measurements, then guard it online."""
+"""从配对测量中选择 Redis 唤醒策略，并在线跟踪效果。"""
 import math
 from statistics import median
 
@@ -8,7 +8,7 @@ PROFILES = {'default': 'default', 'target': 'latency', 'head': 'throughput'}
 
 
 def context(info):
-    """Match workload shape, not the schedule or the outcome of the next run."""
+    """以负载参数和运行环境识别可复用的校准结果。"""
     args = info['args']
     keys = ('rate', 'workers', 'cpu', 'client_cpu', 'control_cpu', 'proxy_cpu', 'proxy_us',
             'period_us', 'blocks', 'sample_hz', 'phase_seconds', 'warmup')
@@ -21,7 +21,7 @@ def context(info):
 
 # 每轮的延迟和吞吐均须达标，且至少三分之二的轮次比原生调度降低 10% 的 P99。
 def select(history, current, target, floor):
-    """Require repeated paired gains over native and protect both objectives."""
+    """选择多轮优于原生调度且同时满足延迟和吞吐目标的策略。"""
     native = dict(initial='default', fallback='default')
     if history is None:
         return dict(native, reason='no calibration')
@@ -41,6 +41,7 @@ def select(history, current, target, floor):
                     raise ValueError('invalid calibration measurement')
     eligible = []
     for arm in ARMS[1:]:
+        # 每轮分别与同一轮的原生基线比较，再统计延迟改善的轮数。
         wins = sum(r[arm]['p99_ms'] <= .9 * r['default']['p99_ms'] for r in pairs)
         if (wins * 3 >= 2 * len(pairs) and
                 all(r[arm]['p99_ms'] <= target and r[arm]['blocks_per_s'] >= floor for r in pairs)):
@@ -54,7 +55,7 @@ def select(history, current, target, floor):
 
 
 class ChoiceSkill:
-    """Keep a proven winner. Never retry a rejected mode during this run."""
+    """保持实测胜出的模式，本轮已淘汰的模式留到后续运行再评估。"""
     api_version = 1
 
     def __init__(self, choice, target, floor, hz):
@@ -73,11 +74,12 @@ class ChoiceSkill:
         if not (math.isfinite(p99) and 0 < p99 and math.isfinite(batch) and batch >= 0
                 and math.isfinite(wait) and wait >= 0 and 0 <= proxy <= p99):
             return 'default', 'invalid observations'
-        # schedstat can charge wait that began before this window.
+        # 调度统计可能把上个窗口开始的等待记入本窗口。
         if proxy > self.target:
             residual = data.get('residual_p99_ms', math.nan)
             if not 0 < residual <= p99:
                 return 'default', 'invalid proxy observations'
+            # 扣除代理耗时后已达标，保留策略并清空连续退化记录。
             if residual <= self.target:
                 self.windows.clear()
                 self.bad_seconds = 0
@@ -85,8 +87,8 @@ class ChoiceSkill:
             p99 = residual
         if active == 'throughput' and wait >= .01 and p99 > self.target:
             return self.choice['fallback'], 'queued service missed target'
-        # Compare like-sized short windows with the native short-window reference.
-        # Two consecutive seconds of sustained regression trigger a real detach.
+        # 短窗口与相同时长的原生调度窗口对比。
+        # 连续两秒退化时卸载当前调度器。
         self.windows.append((p99, batch))
         if len(self.windows) == self.hz:
             latency, progress = zip(*self.windows)

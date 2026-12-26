@@ -1,4 +1,4 @@
-"""Optional real eBPF sensor and reversible cgroup v2 resource tool."""
+"""出站流量采样器和可恢复的 cgroup v2 权重工具。"""
 import os
 from pathlib import Path
 import selectors

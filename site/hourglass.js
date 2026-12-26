@@ -1,5 +1,5 @@
-// Restore the dark space behind the moving glass, including the blue orbit
-// and the CPU's light beam. The original artwork stays unchanged on disk.
+// 重绘沙漏背后的星空、蓝色轨道和处理器光束。
+// 背景只在画布上补绘，原图保留。
 const drawGlassBackdrop = (() => {
   const backdrop = document.createElement('canvas');
   backdrop.width = 260;
@@ -59,8 +59,8 @@ const drawHourglass = (() => {
     'Q0 113 52 99 C73 37 6 29 6 0 C6 -29 73 -37 52 -99 Q0 -113 -52 -99Z'
   );
 
-  // Horizontal slices from the neck up. The volume unit omits π on both
-  // sides. This makes the upper level fall faster near the narrow throat.
+  // 从颈部向上按水平截面累加体积，两侧约去相同的圆周率因子。
+  // 越接近颈部，截面越小，相同流量下沙面下降越快。
   const widths = [3,5,11,20,31,41,48,52,53,53];
   const slices = [0];
   function radius(h) {
@@ -75,8 +75,8 @@ const drawHourglass = (() => {
     return i-1+(volume-slices[i-1])/(slices[i]-slices[i-1]);
   }
 
-  // The pile expands radially until it reaches the wall. From there the
-  // conical top rides on a rising cylindrical layer.
+  // 沙堆先向四周铺开，触壁后底部半径固定。
+  // 新落下的沙子抬高圆柱底层和顶部沙锥。
   function levels(ms) {
     const drain = 10000, fall = 380, turnStart = 10600, period = 12400;
     const t = (ms+450)%period;
@@ -90,7 +90,7 @@ const drawHourglass = (() => {
     return {t,drain,fall,h:topHeight(upper*total),r,base,apex:base-r*slope,angle,turn};
   }
 
-  // Reuse the same grain texture throughout a cycle so the sand doesn't flicker.
+  // 整个周期复用颗粒纹理，保持沙面稳定。
   const flecks = Array.from({length:820},()=>({
     x:Math.random()*108-54, y:Math.random()*104,
     size:.35+Math.random()*.85, alpha:.2+Math.random()*.65
@@ -162,8 +162,8 @@ const drawHourglass = (() => {
   }
 
 
-  // Integrate circular segments along the bulb axis to find the horizontal
-  // free surface that holds the same volume at each tilt angle.
+  // 沿瓶身轴线累加圆弓形截面的体积，
+  // 找到当前倾角下保持体积不变的水平沙面。
   function gravityLevel(sin,cos) {
     let low = -115, high = 115;
     for(let step=0;step<12;step++){
@@ -183,8 +183,8 @@ const drawHourglass = (() => {
   function tipSand({angle,turn,base,apex,r}) {
     const sin = Math.sin(angle), cos = Math.cos(angle);
     const level = gravityLevel(sin,cos);
-    // Let the resting cone settle as the glass inclines, then slide along
-    // the wall. During the turn the filled bulb stays on local +Y.
+    // 瓶身倾斜时，沙锥先摊平再沿内壁滑动。
+    // 翻转时装沙的一端始终位于局部坐标的正 Y 方向。
     const settle = Math.min(1,turn*4);
     const edge = level+(1-settle)*(base-level);
     ctx.save();
@@ -230,8 +230,8 @@ const drawHourglass = (() => {
     return g;
   }
 
-  // The circular ends project to ellipses. At the midpoint they are
-  // edge-on, then the opposite cap comes into view.
+  // 圆形端盖投影成椭圆；转到侧面时只剩一条边，
+  // 越过中点后显示另一端盖。
   function cap(side,cos,back) {
     ctx.save();
     ctx.scale(1,side);
@@ -251,7 +251,7 @@ const drawHourglass = (() => {
       ctx.restore();
       return;
     }
-    // Stack lathed rings along the axis with the highlights in world space.
+    // 沿轴线叠加环形截面，高光固定在场景坐标中。
     ctx.fillStyle = '#070e1d';
     ctx.beginPath();
     ctx.ellipse(0,99,67,depth,0,near?0:Math.PI,near?Math.PI:2*Math.PI);

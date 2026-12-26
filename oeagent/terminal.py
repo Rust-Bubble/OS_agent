@@ -1,6 +1,4 @@
-"""Drive GNU readline callbacks on the foreground thread so background notices do not eat input.
-No pip packages. Without a TTY/readline, use ordinary line input and defer notices until a line boundary.
-"""
+"""在前台处理终端输入，保留后台通知到达时的编辑内容。缺少交互终端或行编辑库时，改用逐行输入并在行间显示通知。"""
 import ctypes
 import ctypes.util
 import getpass
@@ -16,7 +14,7 @@ class Console:
         self.notices=notices; self.rl=None; self.installed=False; self.signal_flag=None
         if not (sys.stdin.isatty() and sys.stdout.isatty()): return
         try:
-            # Minimal openEuler images ship readline without an ldconfig cache.
+            # 精简版 openEuler 可能已安装行编辑库，但缺少动态链接缓存。
             libname = ctypes.util.find_library('readline') or 'libreadline.so.8'
             rl=ctypes.CDLL(libname); libc=ctypes.CDLL(None)
             libc.free.argtypes=[ctypes.c_void_p];libc.free.restype=None

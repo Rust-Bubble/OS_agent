@@ -1,4 +1,4 @@
-"""Assemble the same local policy for the run and goal commands."""
+"""为 run 和 goal 命令组装共用的本地策略。"""
 from .core import Gate
 from .experience import ExperienceSkill, environment, read_history
 from .feedback import (BacklogGuard, BacklogTool, FeedbackGate, FeedbackSkill,
@@ -9,7 +9,7 @@ from .sampling import WakeSkill
 
 
 class GoalFeedbackSkill(FeedbackSkill):
-    """Keep a lost application feed from turning into an unrelated CPU-only trial."""
+    """应用反馈中断时进入恢复流程。"""
     def __init__(self, *args, window_count, learning=None):
         self.learning = learning
         super().__init__(*args)
@@ -27,7 +27,7 @@ class GoalFeedbackSkill(FeedbackSkill):
         super().confirmed(decision, now_ns)
         if self.learning and (decision.get('learning', {}).get('gain') is False
                               or (self.phase == 'interrupted' and decision['action'] == 'switch')):
-            # A failed trial blocks only comparable retries in learning mode.
+            # 学习模式只暂停与失败试探条件相近的重试。
             self.blocked = False
         if self.lost:
             self.changed_ns = now_ns
@@ -52,7 +52,7 @@ class GoalFeedbackSkill(FeedbackSkill):
         if self.phase == 'tracking':
             return super().decide(sample)
 
-        # Finish a pending rollback even if the producer comes back between votes.
+        # 即使两次投票之间恢复上报，也先完成已开始的回退。
         self.origin = 'recovery'
         self.trial = self.duplicate = False
         self.assessment = None

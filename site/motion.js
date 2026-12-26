@@ -1,4 +1,4 @@
-// Decorative signal illustrations, independent of the benchmark observations.
+// 波形用于页面装饰，数据为模拟信号。
 const waves = [...document.querySelectorAll('.proof a')].map(item => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 130 70');
@@ -45,7 +45,7 @@ let visible = true;
 let frameId, lastTime, elapsed = reduced.matches ? 4200 : 0;
 const blue = '#2fcaff', gold = '#ff8b22';
 
-// Coordinates follow the etched paths in the 944 × 704 artwork.
+// 坐标取自 944 × 704 原图的线路。
 function route(d, color, period, count) {
   const path = document.createElementNS('http://www.w3.org/2000/svg','path');
   path.setAttribute('d',d);
@@ -74,8 +74,8 @@ function glowSprite(color) {
 }
 const glow = {[gold]:glowSprite(gold),[blue]:glowSprite(blue)};
 
-// Match the 640 × 760 wireframe. The neck is at (320, 380) and the
-// receiving pile starts at (320, 570), also marked by .hourglass i.
+// 线框尺寸为 640 × 760，瓶颈位于 (320, 380)。
+// 下方沙堆从 (320, 570) 开始，与页面标记对齐。
 const glass = document.querySelector('.hourglass');
 const sandCtx = glass.querySelector('canvas').getContext('2d');
 const wires = document.querySelector('.connections');
@@ -92,7 +92,7 @@ function drawSand(time) {
     const t = (grain.phase + time*grain.rate/3400)%1;
     let x, y, alpha;
     if(t < .5) {
-      // Funnel the top layer towards the neck.
+      // 上层沙粒向瓶颈汇聚。
       const u = t*2;
       x = 320 + grain.spread*(6+151*(1-u)**1.7);
       y = 246 + 134*u**1.3;
@@ -103,7 +103,7 @@ function drawSand(time) {
       y = 380 + 190*(u*.32+u*u*.68);
       alpha = .72;
     } else {
-      // Scatter down the two sides of the lower cone.
+      // 落下的沙粒沿下方沙锥两侧散开。
       const u = (t-.74)/.26;
       x = 320 + Math.sign(grain.spread)*u*(88+Math.abs(grain.spread)*94);
       y = 570 + u*(96+Math.abs(grain.spread)*12);
@@ -117,11 +117,11 @@ function drawSand(time) {
   c.drawImage(glow[blue],286,536,68,68);
 }
 
-// Project the fixed sand pile and the scrolling CPU into the hero SVG.
+// 将固定沙堆和随滚动移动的处理器映射到首屏矢量图。
 let wireOpacity = 1;
 function updateOpacity(time) {
   const strength = .29+.71*(.5+.5*Math.cos(time*Math.PI/4800-1));
-  // Keep moving grains subdued behind the long-form sections.
+  // 正文区域后方的沙粒使用较低亮度。
   glass.style.opacity = strength*(.58+.42*wireOpacity);
   wires.style.opacity = wireOpacity*strength;
 }
@@ -175,7 +175,7 @@ const dust = Array.from({length:145}, () => ({
   x:Math.random()*944, y:Math.random()*575, speed:.009+Math.random()*.022,
   phase:Math.random()*Math.PI*2, size:3+Math.random()*8
 }));
-// Four die centers in the original illustration.
+// 原图中四个芯片的中心坐标。
 const cores = [[479,381],[363,437],[593,437],[479,493]];
 function drawCores(time) {
   ctx.strokeStyle = blue;
@@ -196,7 +196,7 @@ function drawCores(time) {
     }
   }
 }
-// Synthetic samples for the scheduling diagram. Each spike represents a wakeup.
+// 调度示意图使用模拟样本，每个尖峰表示一次唤醒。
 const trace = document.querySelector('.trace');
 const waveform = trace.querySelector('path');
 const tip = trace.querySelector('circle');

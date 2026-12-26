@@ -114,7 +114,7 @@ class ResidentTests(unittest.TestCase):
 
 
 class ScxContractTests(unittest.TestCase):
-    """Simulated sysfs and foreground processes; never evidence of a real kernel attach."""
+    """模拟内核文件和前台加载器，用于验证控制器流程。"""
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.fs=Path(self.tmp.name);(self.fs/'root').mkdir();(self.fs/'state').write_text('disabled');self.names=iter(['simple','lavd']);self.cfg={k:{'argv':[sys.executable],'ops':n} for k,n in [('throughput','simple'),('latency','lavd')]}
     def adapter(self): return Scx(self.cfg,self.fs,str(self.fs/'lock'),.03,lambda *a,**kw:FakeProc(self.fs,next(self.names)))

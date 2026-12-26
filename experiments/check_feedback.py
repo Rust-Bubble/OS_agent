@@ -1,4 +1,4 @@
-"""Recompute Redis deadlines and verify scheduler transitions from saved traces."""
+"""从保存的 Redis 请求记录复算延迟并核对策略切换。"""
 import argparse
 import csv
 import gzip
@@ -42,7 +42,7 @@ def check_run(path):
 
     missed = [0] * len(targets)
     late = [0] * len(targets)
-    # Use the planned arrival clock, including any time waiting for telemetry.
+    # 以计划到达时刻计时，包含等待采样产生的排队时间。
     first_100ms = [0] * len(targets)
     switches = []
     sample_to_verified = []

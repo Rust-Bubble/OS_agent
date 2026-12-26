@@ -1,4 +1,4 @@
-"""Rolling cgroup observations and contention-aware per-thread wake detection."""
+"""滚动采样工作组，并在线程级识别争用时的低占用唤醒。"""
 from dataclasses import asdict
 import os
 import time
@@ -14,7 +14,7 @@ def add_sampling(parser):
 
 
 def light_wakers(first, last, hz):
-    """Count repeated sleeps on individual low-CPU threads, allowing one tick of rounding."""
+    """统计低占用且反复休眠的线程，CPU 用时允许一个时钟节拍的舍入误差。"""
     elapsed = last[0] - first[0]
     count = 0
     if elapsed <= 0:
@@ -26,6 +26,7 @@ def light_wakers(first, last, hz):
             continue
         sleeps = switches - old[2]
         ticks = cpu - old[1]
+        # 每窗至少观察两次主动切换；CPU 用时额外允许一个节拍的计量误差。
         if sleeps >= max(2, 15 * elapsed) and 0 <= ticks <= 1 + .10 * hz * elapsed:
             count += 1
     return count
@@ -64,7 +65,7 @@ def make_sensor(args, registry, cpus):
 
 
 class WakeSkill:
-    """Protect small sleepers hidden in a busy group, below the group-wide wake threshold."""
+    """识别忙碌工作组内被整体平均值掩盖的低占用唤醒线程。"""
     api_version = 1
 
     def __init__(self, fallback):

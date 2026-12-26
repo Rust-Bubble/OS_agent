@@ -1,4 +1,4 @@
-"""One bounded, real workload: hashing, OCR-like periodic compute bursts, then idle."""
+"""依次产生哈希计算、周期性计算突发和空闲阶段，运行时长有上限。"""
 import hashlib
 import os
 from pathlib import Path

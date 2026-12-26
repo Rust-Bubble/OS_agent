@@ -1,4 +1,4 @@
-"""Build a static, read-only replay bundle from the Stage 2 archive."""
+"""从第二阶段归档构建只读的静态回放数据。"""
 import argparse
 import json
 import math
@@ -146,7 +146,7 @@ class Archive:
 
 # 按样本关联试探决策和验证结果。
 def learning_archive(folder):
-    """Link HTTP trial decisions to the samples where the Agent verified the result."""
+    """将 HTTP 试探决策关联到验证其结果的采样窗口。"""
     archive = Archive(folder, folder)
     complete = archive.read('complete.json')
     runs = []
@@ -173,7 +173,7 @@ def learning_archive(folder):
                     if 'at_ns' in decision:
                         decision['at_ns'] = str(decision['at_ns'])
                     events.append([line, event])
-            # Only attribute individual matches when every prior record was used.
+            # 所有历史记录都被使用时，才逐条标记匹配关系。
             decision = next((event['learning'] for _, event in events if event.get('learning', {}).get('started')
                              or event.get('learning', {}).get('mode') == 'skip'), {})
             sources = []

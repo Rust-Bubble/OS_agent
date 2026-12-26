@@ -1,7 +1,4 @@
-"""Optional Linux integration test: attach an allow-only BPF counter to a disposable
-cgroup. Only this test's loopback sender is moved; no existing task/group is edited.
-Run as a user with cgroup delegation + BPF privileges. Exit 77 means unavailable.
-"""
+"""在临时工作组挂载放行型 BPF 计数器，仅移动测试发送进程。需要工作组委派和 BPF 权限，退出码 77 表示环境不可用。"""
 # 将测试发送进程放入临时 cgroup，读取实际出站计数。
 import argparse,json,os,subprocess,sys,tempfile,time
 from pathlib import Path

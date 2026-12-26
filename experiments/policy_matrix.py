@@ -1,4 +1,4 @@
-"""Fixed-policy ablation. Run as root on an idle sched_ext development host."""
+"""在支持 sched_ext 的空闲主机上以管理员权限对比固定策略。"""
 import argparse
 import csv
 import hashlib
@@ -14,8 +14,8 @@ from oeagent.linux import doctor, parse_cpus
 from oeagent.scx import Scx
 from workload import run_load
 
-# The normal Agent has two policy slots. Use the matching slice slot with
-# a specific loader argument for each experimental build.
+# 控制器有两个策略槽位，按时间片选择槽位，
+# 再用加载器参数指定对应的实验构建。
 POLICIES = {
     'default': ('default', 0, 'kernel'),
     'short_head': ('latency', 1, 'head'),
@@ -95,7 +95,7 @@ def main():
     writer = None
     with (args.out / 'raw.csv').open('x', newline='') as stream:
         for repeat in range(args.repeat):
-            # Each arm occupies every position once per full rotation.
+            # 完整轮换一遍后，每组在每个顺序位置各出现一次。
             for arm in order:
                 log = args.out / f'{repeat}-{arm}.jsonl'
                 with workload_group(True) as group:

@@ -1,4 +1,4 @@
-"""Run one bounded, offline goal against an existing cgroup v2 workload."""
+"""针对已有 cgroup v2 工作组执行有时限的离线目标任务。"""
 from collections import Counter, deque
 from copy import copy
 from contextlib import ExitStack
@@ -51,7 +51,7 @@ def select_reports(a):
     directory = a.reports_dir.resolve(strict=True)
     if not directory.is_dir():
         raise ValueError('--reports-dir 需要目录')
-    # A late publisher must not silently turn application control into CPU-only control.
+    # 发布者可稍后启动，仍按已配置的应用反馈路径等待报告。
     a.feedback = directory / 'application.json'
     backlog = directory / 'backlog.json'
     if backlog.is_file():
@@ -113,7 +113,7 @@ def verify_threads(group, inode, cpus, active):
 
 
 class GoalResult:
-    """Attribute only complete windows to the policy active before the decision."""
+    """只将完整窗口归入决策前正在使用的策略。"""
     def __init__(self, target, floor, start_ns, window_count=3):
         self.target, self.floor = target, floor
         self.since = start_ns
@@ -170,6 +170,7 @@ class GoalResult:
         required = self.recent.maxlen
         met = sum(w['status'] == 'met' for w in self.recent)
         status = 'unknown'
+        # 窗口数凑齐才判定目标结果，采样期间保留“证据不足”。
         if len(self.recent) == required:
             status = 'met' if met == required else 'missed'
         result = dict(status=status, required=required, available=len(self.recent), met=met)
@@ -264,7 +265,7 @@ def run_goal(a, emit, *, expected_inode=None, stop=None):
             engine = Engine(skill, gate, act)
         started = time.monotonic_ns()
         if a.feedback:
-            # A report from before acquiring the lease cannot describe our initial policy.
+            # 取得租约后重新划定窗口起点，后续报告才归入当前策略。
             skill.changed_ns = started
         results = GoalResult(a.target_ms, a.min_progress, started, a.window_count)
         last_stage = None

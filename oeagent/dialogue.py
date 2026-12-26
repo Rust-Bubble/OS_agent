@@ -1,4 +1,4 @@
-"""Chinese intents and a narrowly typed chat API. Model text is never executable."""
+"""解析中文指令，将模型建议转换为限定的操作和参数。"""
 import json
 import math
 import re
@@ -48,7 +48,7 @@ def validated(op,arg=''):
 
 # 从用户输入中提取延迟上限和进度下限。
 def goal_intent(raw):
-    """Offline grammar for an explicitly stated pair of objectives."""
+    """离线解析用户给出的延迟和进度目标。"""
     s = unicodedata.normalize('NFKC', raw).lower()
     latency = re.search(r'p99\s*(?:延迟|时延)?\s*(?:控制在|不超过|低于|上限|<=|≤)?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:ms|毫秒)', s)
     progress = re.search(r'(?:进度|吞吐量?|每秒)\s*(?:每秒)?\s*(?:至少|不低于|达到|下限|>=|≥)?\s*([0-9]+(?:\.[0-9]+)?)(?![.0-9万千])', s)

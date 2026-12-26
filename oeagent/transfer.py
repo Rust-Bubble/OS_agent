@@ -1,11 +1,11 @@
-"""Estimate latency risk before a throughput trial using other measured runs."""
+"""借助其他运行记录评估吞吐试探的延迟风险。"""
 import json
 import math
 from pathlib import Path
 
 
-# Maximum per-feature differences. Rates use a log scale, progress uses the
-# application's own objective, and delays remain in milliseconds.
+# 各特征单独设容差：速率用对数尺度，进度按应用目标归一化，
+# 延迟保留毫秒单位。
 LIMITS = dict(cores=.2, cpu_wait=.2, io_wait=.05, wake_log=.25, request_log=.6,
               queue=.1, progress=.25, delay=1.5)
 
@@ -24,8 +24,8 @@ def fingerprint(sample, floor):
 
 
 def wake_share(point):
-    # Bounded transform of wake rate / request rate. Near 0.5 means about
-    # one voluntary switch per request, even if a service wakes in stages.
+    # 将唤醒率与请求率之比映射到有限区间。
+    # 接近 0.5 表示平均每个请求约有一次主动切换。
     delta = point['request_log'] - point['wake_log']
     if delta >= 0:
         ratio = math.exp(-delta)
@@ -41,7 +41,7 @@ def distance(left, right):
 
 
 class TrialIndex:
-    """Read-only, explicitly selected snapshot. Never change policy by itself."""
+    """从指定快照读取历史试探，供决策层评估风险。"""
     def __init__(self, path, environment):
         data = json.loads(Path(path).read_bytes())
         if not isinstance(data, dict) or data.get('schema') != 'oeagent-risk-v1':
@@ -71,11 +71,12 @@ class TrialIndex:
             return None
         neighbors = []
         for run, trials in self.runs.items():
-            # Repeated attempts from one load plan must not dominate the vote.
+            # 每个负载计划只贡献一票。
             closest = min(trials, key=lambda t: distance(point, t['features']))
             gap = distance(point, closest['features'])
             if math.isfinite(gap):
                 neighbors.append((gap, run, min(closest['after_ms'])))
+        # 只取距离最近的来源，为当前负载判断延迟风险。
         nearest = sorted(neighbors)[:5]
         votes = sum(delay > target for _, _, delay in nearest)
         return dict(sources=[run for _, run, _ in nearest], late=votes,

@@ -1,4 +1,4 @@
-"""Freeze measured latency-to-throughput trials from the Redis application archive."""
+"""从 Redis 实验归档提取延迟策略转向吞吐策略的试探记录。"""
 import argparse
 import json
 from pathlib import Path

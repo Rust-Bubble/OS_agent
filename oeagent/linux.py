@@ -1,4 +1,4 @@
-"""Read-only telemetry; no intrusive probes. Target a CPU affinity mask or cgroup v2."""
+"""按 CPU 亲和性或 cgroup v2 工作组采集只读指标。"""
 import os
 import platform
 import shutil
@@ -47,8 +47,8 @@ class ProcSensor:
         self.group = group_path(cgroup) if cgroup else None
         self.psi = self.group/'cpu.pressure' if self.group else Path('/proc/pressure/cpu')
     def pressure_counter(self):
-        # Some supported kernels or containers do not expose CPU PSI. Keep CPU
-        # accounting usable and report zero pressure until the kernel provides it.
+        # 部分内核和容器没有 CPU 压力文件。
+        # 此时保留 CPU 用量采样，压力读数暂取零。
         try:
             return psi_total(self.psi.read_text())
         except FileNotFoundError:

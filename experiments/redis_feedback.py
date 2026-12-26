@@ -1,4 +1,4 @@
-"""Live P99 feedback trial on one Redis process with a fixed-rate client."""
+"""使用固定请求速率测量单个 Redis 进程的实时 P99。"""
 import argparse
 import csv
 import hashlib
@@ -71,11 +71,11 @@ def control(args, group, scheduler, skill, cfg):
                 windows += 1
                 active = scheduler.current
                 data.update(active=active, target_ms=target)
-                # The skill uses only application counters in extras.
+                # 策略只读取 extras 中的应用计数。
                 sample = Sample(0, 0, 0, {'service': data})
                 before = time.monotonic_ns()
-                # An operator's new objective takes effect at the boundary.
-                # Never evaluate the previous window against the new objective.
+                # 新目标从窗口边界开始生效。
+                # 上一个窗口仍按原目标评估。
                 next_target = args.targets[windows // args.phase_seconds]
                 if next_target != target and not args.defer_target:
                     desired, reason = skill.set_target(next_target)
@@ -108,7 +108,7 @@ def control(args, group, scheduler, skill, cfg):
                           'ms ->', ops, decision['active'], round(event['control_ms'], 3), 'ms', flush=True)
         raise TimeoutError('service telemetry timed out')
     finally:
-        # A closed receiver makes the client leave through run_redis cleanup.
+        # 关闭接收端后，客户端经 run_redis 的清理路径退出。
         client.join(timeout=10)
         if client.is_alive():
             client.terminate()
@@ -169,7 +169,7 @@ def main():
             scheduler.apply(initial)
             initial_seq = scheduler.enable_seq()
             initial_pid = scheduler.proc.pid
-            # The spawned client inherits the original mask, then pins its own threads.
+            # 客户端先继承原亲和性掩码，再分别绑定自己的线程。
             summary = control(args, group, scheduler, skill, cfg)
             final_profile = scheduler.current
             final_seq = scheduler.enable_seq()

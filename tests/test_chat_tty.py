@@ -1,4 +1,4 @@
-"""Exercise a real PTY: a background notification must not consume a partially typed command."""
+"""在伪终端检查后台通知到达时已输入的半行命令是否保留。"""
 # 在伪终端输入半行命令，再检查后台通知后的输入缓冲区。
 import os
 import pty

@@ -1,4 +1,4 @@
-"""Local application telemetry and verified, reversible progress trials."""
+"""采集应用反馈，验证吞吐试探并在必要时回退。"""
 import json
 import math
 from pathlib import Path
@@ -49,6 +49,7 @@ class FeedbackTool:
             return {'state': 'stale'}
         if end == self.last_end:
             return {'state': 'duplicate'}
+        # 起点落在上一窗口内时，两份报告包含重叠的请求。
         if start < self.last_end:
             return {'state': 'overlap'}
         self.last_end = end
@@ -59,7 +60,7 @@ class FeedbackTool:
 
 
 class BacklogTool(FeedbackTool):
-    """Independent of completed request windows, including during a stall."""
+    """独立上报待处理请求，服务停顿时仍能观测积压。"""
     name = 'backlog'
     fields = ('pending', 'oldest_ns', 'wait_fraction')
 
@@ -70,7 +71,7 @@ class BacklogTool(FeedbackTool):
 
 
 class BacklogGuard:
-    """Track overload and recovery separately from normal application votes."""
+    """分别跟踪积压和恢复，普通应用投票单独计数。"""
     def __init__(self):
         self.draining = False
         self.clear = 0
@@ -89,6 +90,7 @@ class BacklogGuard:
         if self.draining:
             self.clear = self.clear + 1 if age_ms <= target_ms else 0
             elapsed = observation['end_ns'] - changed_ns
+            # 连续三个窗口达标且距切换满一秒，才解除积压保护。
             if self.clear < 3 or elapsed < 1_000_000_000:
                 return 'default', 'drain pending requests on default scheduler'
             self.draining = False
@@ -101,7 +103,7 @@ class BacklogGuard:
 
 
 class TrialMemory:
-    """Keep the last verified failed trial for a user-selected workload and objectives."""
+    """保存指定负载和目标下最近一次已验证的失败试探。"""
     def __init__(self, path, env, target, floor):
         self.path = Path(path)
         self.scope = dict(environment=env, target_ms=target, min_progress=floor)
@@ -130,7 +132,7 @@ class TrialMemory:
     def remember(self, profile, progress):
         failure = dict(profile=profile, progress=progress, created=time.time_ns())
         record = dict(schema='oeagent-trial-v1', scope=self.scope, failure=failure)
-        # The scx lease serializes controllers. Readers only see complete records.
+        # 调度租约串行化写入，临时文件替换保证读到完整记录。
         with tempfile.NamedTemporaryFile(dir=self.path.parent, delete=False) as tmp:
             pending = Path(tmp.name)
             try:
@@ -143,7 +145,7 @@ class TrialMemory:
 
 
 class FeedbackGate(Gate):
-    """Polling faster than the producer must not add or erase votes."""
+    """同一个应用窗口只计一次票。"""
     def __init__(self, skill, votes, cooldown):
         super().__init__(votes, cooldown)
         self.skill = skill
@@ -218,6 +220,7 @@ class FeedbackSkill:
             result = self.fallback.decide(sample)
             self.origin = getattr(self.fallback, 'origin', 'rules')
             return result
+        # 切换前开始的窗口横跨两种策略，等下一份完整报告再评估。
         if report['start_ns'] < self.changed_ns:
             return self.active, 'ignore window spanning policy switch'
         late = report['p99_ms'] > self.target
@@ -233,11 +236,13 @@ class FeedbackSkill:
                 return self.previous, 'rollback: latency or progress objective missed'
             self.failures = 0
             self.improved += 1
+            # 第一次改善先保留试探，第二个窗口用于确认收益。
             if self.improved < 2:
                 return self.active, 'confirm progress gain in another window'
             self.previous = None
             return self.active, 'verified progress gain within latency target'
         if late:
+            # 尾延迟超标且观测到 CPU 排队时，转向延迟优先策略。
             if report['wait_fraction'] >= .01:
                 return 'latency', 'application P99 missed with CPU queueing'
             return self.active, 'application late without CPU queueing'

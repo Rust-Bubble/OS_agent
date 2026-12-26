@@ -1,4 +1,4 @@
-"""Small responsive terminal layout. Colour is optional; labels always carry meaning."""
+"""终端布局随窗口宽度调整，状态由文字标明。"""
 import os,shutil,sys
 import unicodedata
 

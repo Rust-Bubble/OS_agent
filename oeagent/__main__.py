@@ -18,7 +18,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def emit(**d): print(json.dumps(d,ensure_ascii=False,allow_nan=False),flush=True)
 
 def demo():
-    # Five observations per stage span the default five-second cooldown on replay.
+    # 每个阶段回放五个样本，覆盖默认的五秒冷却期。
     for s in [Sample(.12,.01,.1),Sample(.92,.25,.2),Sample(.83,.30,5.),Sample(.08,.01,.1)]:
         for _ in range(5): yield s
 
@@ -32,7 +32,7 @@ def replay(path):
 
 # 核对切换顺序，并确认卸载后内核已恢复默认调度。
 def live_trial(emit=emit):
-    """Observe a changing job without passing its phase schedule to the agent."""
+    """观察负载变化，由控制器根据采样结果识别阶段。"""
     from .govern import trial_group
     cfg = load_config(ROOT / 'configs/partial.json')
     transitions = []

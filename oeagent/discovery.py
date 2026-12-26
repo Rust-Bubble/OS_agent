@@ -1,4 +1,4 @@
-"""Opt-in discovery of locally INSTALLED, trusted Python plugins; no downloads."""
+"""按需发现本机已安装的可信插件。"""
 from collections import Counter
 from importlib import metadata
 
@@ -7,7 +7,7 @@ def _entries(group):
     return list(all_entries.select(group=group) if hasattr(all_entries,'select') else all_entries.get(group,()))
 
 def installed(kind):
-    """Report entry point names and counts without importing plugin code."""
+    """从安装元数据读取入口名称和数量。"""
     return sorted(Counter(entry.name for entry in _entries('oeagent.' + kind)).items())
 
 # 按已安装的入口点加载插件，并核对接口版本。

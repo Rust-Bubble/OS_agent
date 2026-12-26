@@ -1,4 +1,4 @@
-"""Paired, cold-start comparison with a genuine SCHED_OTHER reference."""
+"""各组冷启动配对运行，使用原生 SCHED_OTHER 作为基线。"""
 import argparse
 from contextlib import nullcontext
 import hashlib
@@ -84,7 +84,7 @@ def measure(group, agent, workers, duration, period, delay):
                 ops = (SCX / 'root/ops').read_text().strip() if enabled else ''
                 trace.append([time.monotonic_ns() - start.value, enabled, ops])
             except (FileNotFoundError, ProcessLookupError):
-                pass  # A detach can race this read. Check completed snapshots below.
+                pass  # 读取时可能恰逢卸载，随后以完整快照复核。
             time.sleep(.04)
         after = accounting(agent)
         rows = [results.get(timeout=3) for job in jobs]

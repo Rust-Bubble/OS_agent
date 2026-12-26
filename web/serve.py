@@ -1,4 +1,4 @@
-"""Serve the read-only dashboard on loopback, optionally with a Linux host probe."""
+"""通过本地回环地址提供只读看板，可连接 Linux 主机探针。"""
 import argparse
 from collections import deque
 import json
@@ -42,7 +42,7 @@ class Monitor:
             argument = ' ' + shlex.quote(directory) if directory else ''
             script = "python3 -B -" + argument + " <<'OE_PROBE'\n" + probe + '\nOE_PROBE\n'
             if self.ssh:
-                # Keep the SSH transport open. Each request runs a fresh, read-only probe.
+                # 复用 SSH 连接，每次请求启动一次只读探针。
                 script = 'set -e\nwhile read -r request; do\n' + script + 'done\n'
             self.script = script.encode()
         elif args.local:
@@ -84,7 +84,7 @@ class Monitor:
         if not self.command:
             return {'mode': 'offline'}
         with self.lock:
-            # Coalesce concurrent viewers, allowing some jitter on the 1 s poll.
+            # 合并多个看板的并发读取，为一秒轮询留出时间抖动余量。
             now = time.monotonic()
             if self.started is None or now - self.started >= .8:
                 self.started = now

@@ -1,6 +1,4 @@
-"""Reproducible local load: fixed-size SHA-256 work and periodic timer probe.
-No network, no disk workload. Always bounded. Throughput counts blocks/s.
-"""
+"""以定长数据块计算和周期定时器产生可复现的本地负载，吞吐按每秒完成的块数统计。"""
 import argparse, hashlib, json, math, multiprocessing as mp, os, statistics, time
 
 def worker(mode, start, cpu, seconds, out, group, partial):
@@ -22,8 +20,8 @@ def worker(mode, start, cpu, seconds, out, group, partial):
             if remaining > 0:
                 time.sleep(remaining)
             now = time.monotonic()
-            # Account for every missed tick at the actual wake time. sleep(0)
-            # would yield again for each missed tick and amplify a single stall.
+            # 在实际醒来时一次结算全部错过的节拍。
+            # 逐次让出 CPU 会把一次停顿扩大成多次延迟。
             while deadline <= min(now, end):
                 lateness.append((now - deadline) * 1000)
                 deadline += period
@@ -48,7 +46,7 @@ def run_load(cpus,seconds,nworkers,scenario,group=None,partial=False):
         if group:
             from oeagent.linux import SCX
             from oeagent.scx import task_enabled
-            # Verify the workers, not just the presence of a system-wide BPF link.
+            # 逐个核验工作线程的调度状态。
             while all(p.is_alive() for p in jobs) and time.monotonic() < end - 10:
                 try:
                     enabled = [task_enabled(p.pid) for p in jobs]
@@ -59,7 +57,7 @@ def run_load(cpus,seconds,nworkers,scenario,group=None,partial=False):
                         if ops:
                             observed_ops.add(ops)
                 except (FileNotFoundError, ProcessLookupError):
-                    pass  # The agent can detach while a snapshot is in flight.
+                    pass  # 读取快照期间控制器可能卸载调度器。
                 time.sleep(.05)
         for _ in jobs: rows.append(q.get(timeout=max(.1,end-time.monotonic())))
         for p in jobs:

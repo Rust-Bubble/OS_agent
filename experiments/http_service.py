@@ -1,4 +1,4 @@
-"""Single-process HTTP/1.1 endpoint for local, persistent benchmark traffic."""
+"""为本地压测提供单进程 HTTP 长连接服务。"""
 from http.server import BaseHTTPRequestHandler
 from socketserver import UnixStreamServer
 import sys
