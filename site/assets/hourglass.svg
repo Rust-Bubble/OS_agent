@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" fill="none">
+  <defs>
+    <linearGradient id="light" gradientUnits="userSpaceOnUse" x1="12" y1="30" x2="580" y2="390">
+      <stop stop-color="#468aff"/>
+      <stop offset=".32" stop-color="#71ccff" stop-opacity=".55"/>
+      <stop offset=".62" stop-color="#407aca" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#78d9ff"/>
+    </linearGradient>
+    <g id="glass">
+      <path d="M40 72C40 273 302 311 302 380S40 487 40 688" stroke-width="1.6"/>
+      <path d="M50 87C50 274 303 311 303 380S50 486 50 673"/>
+      <g opacity=".65">
+        <path d="M78 100C78 273 305 315 305 380S78 487 78 660"/>
+        <path d="M122 112C122 278 308 320 308 380S122 482 122 648"/>
+        <path d="M180 121C180 280 311 325 311 380S180 480 180 639"/>
+        <path d="M248 126C248 281 315 328 315 380S248 479 248 634"/>
+      </g>
+    </g>
+    <g id="rim">
+      <ellipse cx="320" cy="72" rx="280" ry="56" stroke-width="1.6"/>
+      <ellipse cx="320" cy="72" rx="263" ry="48"/>
+      <g opacity=".5">
+        <ellipse cx="320" cy="152" rx="264" ry="50"/>
+        <ellipse cx="320" cy="222" rx="215" ry="40"/>
+        <ellipse cx="320" cy="280" rx="141" ry="28"/>
+        <ellipse cx="320" cy="327" rx="68" ry="14"/>
+      </g>
+    </g>
+  </defs>
+  <g stroke="url(#light)" stroke-width="1.1">
+    <use href="#glass"/>
+    <use href="#glass" transform="translate(640 0) scale(-1 1)"/>
+    <use href="#rim"/>
+    <use href="#rim" transform="translate(0 760) scale(1 -1)"/>
+    <path d="M320 245V560" stroke-dasharray="1 8" stroke-linecap="round" stroke-width="2"/>
+  </g>
+</svg>

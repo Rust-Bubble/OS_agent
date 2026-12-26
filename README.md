@@ -9,7 +9,7 @@
 根据应用尾延迟与后台任务进度，动态选择 Linux CPU 调度策略
 
 ![Platform](https://img.shields.io/badge/openEuler-24.03%20LTS%20SP3-2450A4)
-![Scheduler](https://img.shields.io/badge/Linux-sched__ext-167D73)
+![Linux 7.0.0-44-generic](https://img.shields.io/badge/Linux-7.0.0--44--generic-167D73)
 ![Runtime](https://img.shields.io/badge/Python-标准库-3776AB)
 
 [快速体验](#快速体验) ·
