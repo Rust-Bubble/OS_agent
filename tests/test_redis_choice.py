@@ -1,3 +1,4 @@
+# 覆盖校准上下文失配、配对数据稀疏及在线性能退化；检验何时应保留策略、何时回到原生调度。
 import unittest
 
 from oeagent.core import Engine, Gate, Sample

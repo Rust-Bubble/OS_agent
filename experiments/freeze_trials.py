@@ -14,6 +14,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+# 沿事件序列配对试探与后续观测；一个切换事件本身不能证明新策略有效。
 def extract(events, floor, ops):
     trials = []
     pending = None

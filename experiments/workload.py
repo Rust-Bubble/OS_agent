@@ -29,6 +29,7 @@ def worker(mode, start, cpu, seconds, out, group, partial):
                 deadline += period
         out.put((mode,lateness))
 
+# 定时探针记录唤醒延迟，后台计算按完成的数据块计数；两种指标描述不同的性能目标。
 def run_load(cpus,seconds,nworkers,scenario,group=None,partial=False):
     if seconds<.1 or seconds>600 or nworkers<1 or nworkers>64: raise ValueError('invalid load parameters')
     ctx=mp.get_context('fork'); start=ctx.Event(); q=ctx.Queue(); jobs=[]; rows=[]

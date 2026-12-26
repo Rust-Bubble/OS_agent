@@ -1,5 +1,6 @@
 // Restore the dark space behind the moving glass, including the blue orbit
 // and the CPU's light beam. The original artwork stays unchanged on disk.
+// 单独绘制沙漏背后的装饰背景，动画不修改原始图片，也不代表采集到的调度数据。
 const drawGlassBackdrop = (() => {
   const backdrop = document.createElement('canvas');
   backdrop.width = 260;

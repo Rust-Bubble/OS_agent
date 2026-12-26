@@ -41,6 +41,7 @@ def plan(f, baseline=100, mode='auto'):
     return Plan(kind,profile,weight,f'{f.cores:.2f} 核 · 主动切换 {f.voluntary:.0f} 次/s · CPU 等待 {f.cpu_wait:.1%} · I/O 等待 {f.io_wait:.1%}')
 
 
+# 从最后一个右括号之后解析 stat 的数值字段；线程名可含空格或括号，不能对整行直接切词。
 def task_stat(tid):
     p=Path('/proc')/str(tid); raw=(p/'stat').read_text(errors='replace'); end=raw.rindex(')'); fields=raw[end+2:].split()
     name=''.join(c for c in raw[raw.index('(')+1:end] if c.isprintable())[:20]
@@ -86,6 +87,7 @@ def group_snapshot(group):
     return now,int(usage['usage_usec']),stats,psi('cpu'),psi('io')
 
 
+# CPU 时间差换算为占用核数，不是百分比；压力计数差再除以观测时长，得到等待占比。
 def group_features(a,b):
     dt=max(.0001,b[0]-a[0]); ctx=0
     for tid,(start,_,n,_) in b[2].items():

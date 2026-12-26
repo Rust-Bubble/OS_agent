@@ -25,6 +25,7 @@ POLICIES = {
 }
 
 
+# 固定策略之间的对比用于分离策略设置的影响，不应解读为自适应控制器的在线收益。
 def trial(args, arm, cpus, group, log):
     slot, slice_ms, wake = POLICIES[arm]
     partial = arm != 'default'

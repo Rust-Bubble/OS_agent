@@ -197,6 +197,7 @@ def batch_trials(events, finish, delays, args):
     return results
 
 
+# 离线交叉检查请求记录、后台工作量和调度计数；校验归档不会再次运行 Redis 负载。
 def check_run(path):
     info = json.loads((path / 'environment.json').read_bytes())
     args = info['args']

@@ -273,6 +273,7 @@ function frame(now) {
   paint(elapsed);
   frameId = requestAnimationFrame(frame);
 }
+// 恢复动画前先取消旧的帧请求；页面隐藏或用户偏好减少动态效果时不再安排下一帧。
 function syncMotion() {
   cancelAnimationFrame(frameId);
   document.documentElement.classList.toggle('paused', reduced.matches);

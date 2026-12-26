@@ -12,6 +12,7 @@ class RollbackGate(Gate):
         super().__init__(votes=2, cooldown=.25)
         self.skill = skill
 
+    # 回退与普通优化的时效要求不同；先走常规投票，再判断是否需要放行冷却中的回退。
     def update(self, desired, active, now):
         action = super().update(desired, active, now)
         # Gate only returns cooldown once the consecutive votes are complete.
@@ -50,6 +51,7 @@ class ServiceSkill:
             self.target = target
         return self.preferred()
 
+    # 先用实测最坏 P99 筛选能满足目标的策略，再比较候选，不能仅按平均性能选取。
     def preferred(self):
         target = self.target
         eligible = [m for m in self.options if m.worst_p99_ms <= target

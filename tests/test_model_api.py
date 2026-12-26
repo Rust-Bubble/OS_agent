@@ -1,4 +1,5 @@
 """Independent offline tests; never read a real API key or contact the provider."""
+# 使用离线替身检查请求和响应契约、限流回退及重定向处理，不依赖真实模型服务。
 import io
 import json
 import tempfile

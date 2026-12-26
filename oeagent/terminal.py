@@ -57,6 +57,7 @@ class Console:
             self.notices_now()
         return self.value
 
+    # 凭证输入与普通命令读取分开，避免将敏感文本作为普通交互内容回显。
     def read_secret(self, prompt):
         if not sys.stdin.isatty() or not sys.stderr.isatty():
             raise OSError('A terminal is required for hidden input')

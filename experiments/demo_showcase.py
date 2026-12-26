@@ -66,6 +66,7 @@ def counters(cpus):
     return [totals(stat, {cpu}) for cpu in cpus]
 
 
+# 双核现场演示驱动；运行依赖专用 Linux 主机，不能用回放数据代替现场观测。
 def run(args, cpus, peaks):
     cfg = load_config(ROOT / 'configs/partial.json')
     if any(p.get('scope') != 'partial' for p in cfg['profiles'].values()):

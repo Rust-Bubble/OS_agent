@@ -13,6 +13,7 @@ def add_sampling(parser):
                         help='工作组采样模式，lean 复用相邻快照，adaptive 另识别低占用唤醒线程')
 
 
+# TID 可被复用，必须同时匹配线程启动时间，才能用两次快照相减计算主动切换次数。
 def light_wakers(first, last, hz):
     """Count repeated sleeps on individual low-CPU threads, allowing one tick of rounding."""
     elapsed = last[0] - first[0]
@@ -37,6 +38,7 @@ class RollingSensor(ProcSensor):
         self.previous = None
         self.hz = os.sysconf('SC_CLK_TCK')
 
+    # 两个窗口足够接近才复用上一窗口的终点，否则重新取起点，以免把采样间隙算作负载。
     def sample(self, interval):
         first = self.previous
         # Avoid attributing a long pause or a scheduler reload to the next window.

@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 // The controller owns both pipes. Each response is the kernel map readback.
+/* H/P 请求更新模式，? 只查询。响应取自内核映射，而不是原样回显请求字节。 */
 static int wake_mode(struct bpf_map *map, char command)
 {
     unsigned int key = 0, value = 0;
@@ -40,6 +41,7 @@ static int bind_service(struct bpf_object *obj, const char *tid, const char *sco
     return memcmp(requested, actual, sizeof(actual));
 }
 
+/* 控制流以单字节命令分帧。S 的二进制响应与用户态 service_counters 的四个计数顺序一致。 */
 static int serve(struct bpf_map *map, struct bpf_map *counts, const sigset_t *signals)
 {
     if (sigprocmask(SIG_UNBLOCK, signals, NULL))
