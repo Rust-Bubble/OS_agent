@@ -29,6 +29,7 @@ class LiveStatus:
             pass
         return self
 
+    # 发布供看板读取的旁路状态；发布者以自身 PID 区分实例，不让派生进程覆盖父进程状态。
     def publish(self, event):
         if not self.enabled or os.getpid() != self.pid:
             return

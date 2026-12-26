@@ -74,6 +74,7 @@ class HttpPublisher(Publisher):
             raise RuntimeError('controller failed')
 
 
+# 配对比较使用相同种子生成 HTTP 负载，避免把请求序列差异误判为学习策略收益。
 def exercise(root, objective, seed, arm):
     target, floor = OBJECTIVES[objective]
     folder = root / f'{objective}-{seed}-{arm}'

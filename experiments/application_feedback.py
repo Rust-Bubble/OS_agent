@@ -18,6 +18,7 @@ def publish_json(path, report):
     pending.replace(path)
 
 
+# 应用侧独立发布完成窗口和积压信息；控制器读的是外部报告，而非直接调用负载内部状态。
 class Publisher(Interference):
     def __init__(self, args, group):
         super().__init__(args, None)

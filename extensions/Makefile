@@ -8,6 +8,7 @@ matrix: all oe_short_head.bpf.o oe_long_preempt.bpf.o oe_resident.bpf.o oe_servi
 oe-scx: oe_scx.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) -O2 -Wall -Wextra $< -o $@ $(LDFLAGS) $(LDLIBS)
 
+# 时间片与唤醒标志是两个独立的实验变量；matrix 目标保留交叉组合，便于区分两者的影响。
 oe_latency.bpf.o oe_short_head.bpf.o: SLICE_MS = 1
 oe_throughput.bpf.o oe_long_preempt.bpf.o: SLICE_MS = 6
 oe_latency.bpf.o oe_long_preempt.bpf.o: WAKE_FLAG = SCX_ENQ_PREEMPT

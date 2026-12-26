@@ -5,6 +5,7 @@ from typing import Protocol
 
 PROFILES = ('default', 'throughput', 'latency')
 
+# busy 和 pressure 是 0 到 1 的比例；wake_ms 衡量采样进程自身的迟发，不代表应用请求的 P99。
 @dataclass(frozen=True)
 class Sample:
     busy: float                 # fraction of busy CPU time on observed CPUs or in group
@@ -41,6 +42,7 @@ class Registry:
             raise ValueError('invalid/duplicate tool: ' + str(tool.name))
         self.tools[tool.name] = tool
     def read(self): return {name: t.read() for name, t in self.tools.items()}
+    # 按注册的逆序清理。一个工具释放失败也要继续释放其余工具，最后统一报告错误。
     def close(self):
         errors = []
         for t in reversed(list(self.tools.values())):
@@ -73,6 +75,7 @@ class Gate:
         if type(votes) is not int or votes < 1 or not math.isfinite(cooldown) or cooldown < 0: raise ValueError('invalid gate')
         self.votes, self.cooldown = votes, cooldown
         self.last, self.candidate, self.count = -math.inf, None, 0
+    # 返回 hold、debounce、cooldown 或 switch，不直接执行切换。now 必须与 committed 使用同一单调时钟。
     def update(self, desired, active, now):
         if desired == active:
             self.candidate, self.count = None, 0
@@ -87,6 +90,7 @@ class Gate:
 class Engine:
     def __init__(self, skill: Skill, gate, actuator: Actuator):
         self.skill, self.gate, self.actuator = skill, gate, actuator
+    # 仅在执行器成功应用策略后提交门控状态；失败不能消耗下一次重试的冷却时间。
     def step(self, s, now, fixed=None):
         active = self.actuator.current  # health check even when there is no policy change
         desired, reason = self.skill.decide(s) if fixed is None else (fixed, 'fixed experiment arm')

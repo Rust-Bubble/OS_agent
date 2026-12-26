@@ -156,6 +156,7 @@ export function median(nums) {
   return (a[Math.floor((a.length - 1) / 2)] + a[Math.floor(a.length / 2)]) / 2;
 }
 
+// 返回相对基线的改善百分比：延迟下降、吞吐上升均为正。基线为零时返回 null 而非零收益。
 export function change(run, ref, key) {
   if (!Number.isFinite(run?.[key]) || !Number.isFinite(ref?.[key]) || !ref[key]) return null;
   return 100 * (run[key] / ref[key] - 1) * (key === 'p99' ? -1 : 1);

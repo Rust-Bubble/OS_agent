@@ -80,6 +80,7 @@ class Monitor:
         finally:
             timeout.cancel()
 
+    # 监控入口协调探针读取和样本历史，与静态归档的读取路径分开。
     def fetch(self):
         if not self.command:
             return {'mode': 'offline'}
@@ -118,6 +119,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         self.serve(False)
 
+    # 先核对请求的 Host，再区分探针接口与静态资源；GET 与 HEAD 共用这条路径。
     def serve(self, body):
         port = self.server.server_port
         if self.headers.get('Host') not in (f'127.0.0.1:{port}', f'localhost:{port}'):

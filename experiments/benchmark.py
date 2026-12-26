@@ -49,6 +49,7 @@ def workload_group(enabled):
                 time.sleep(.05)
 
 
+# 将同一批次的测量作为配对证据处理；切勿把不同运行条件下的单项最好值拼成一次结果。
 def update_history(history, rows):
     # The scenario groups matched runs only. Context comes from controller telemetry.
     groups = defaultdict(list)

@@ -9,11 +9,13 @@ from .core import Sample
 CGROOT = Path('/sys/fs/cgroup')
 SCX = Path('/sys/kernel/sched_ext')
 
+# 解析真实路径后只接受 cgroup 根目录下的非根工作组，防止将局部操作扩大到整机。
 def group_path(path, root=CGROOT):
     p, root = Path(path).resolve(strict=True), root.resolve(strict=True)
     if root not in p.parents or not (p/'cgroup.procs').is_file(): raise ValueError('require a non-root cgroup v2 directory')
     return p
 
+# 按指定 CPU 汇总累计计数。缺少任何一个 CPU 都拒绝本次观测，避免两端采样范围不同。
 def totals(text, cpus):
     total = idle = 0; seen = set()
     for line in text.splitlines():

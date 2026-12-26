@@ -19,6 +19,7 @@ def context(info):
                 redis=info['redis'], hashes={k: info['sha256'][k] for k in inputs})
 
 
+# 先检查上下文和种子，再逐对比较；多数轮次延迟改善还不够，每轮的尾延迟和吞吐也必须达标。
 def select(history, current, target, floor):
     """Require repeated paired gains over native and protect both objectives."""
     native = dict(initial='default', fallback='default')
@@ -61,6 +62,7 @@ class ChoiceSkill:
         self.windows = []
         self.bad_seconds = 0
 
+    # 代理延迟超标时单看端到端 P99 会误判；使用有效的剩余延迟判断调度能否改善问题。
     def decide(self, sample):
         data = sample.extras['service']
         active = data['active']

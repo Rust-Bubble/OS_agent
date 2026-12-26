@@ -1,3 +1,4 @@
+# 一轮运行最多贡献一票；检查缺失、冲突或不同负载的记录不能单独否决新试探。
 import json
 from pathlib import Path
 import tempfile

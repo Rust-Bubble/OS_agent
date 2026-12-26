@@ -9,6 +9,7 @@ REPLY = (b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 
          + str(len(BODY)).encode() + b'\r\n\r\n' + BODY)
 
 
+# 在同一进程处理本地 HTTP/1.1 实验请求，使客户端可以测量持续连接上的表现。
 class StatusHandler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 

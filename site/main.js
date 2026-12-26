@@ -18,6 +18,7 @@ document.addEventListener('keydown', event => {
   }
 });
 const links = all('nav a');
+// 到达页面底部时选中最后一节，避免短章节始终无法成为当前导航项。
 function highlightSection() {
   const last = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   const active = last ? links.at(-1) : links.filter(link => $(link.hash).getBoundingClientRect().top < innerHeight * .35).at(-1) || links[0];

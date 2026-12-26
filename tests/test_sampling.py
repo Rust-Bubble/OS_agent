@@ -1,3 +1,4 @@
+# 核对相邻快照复用与线程身份匹配，防止线程号重用或采样间隔过长造成虚假的唤醒信号。
 import unittest
 from pathlib import Path
 from unittest.mock import patch
