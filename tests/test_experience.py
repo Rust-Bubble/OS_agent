@@ -1,4 +1,3 @@
-# 经验必须来自重复的配对收益；环境不匹配、负载不稳定或证据不足时不得沿用结论。
 import json
 from pathlib import Path
 import tempfile

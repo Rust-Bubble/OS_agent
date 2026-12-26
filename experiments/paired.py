@@ -1,4 +1,4 @@
-"""Paired, cold-start comparison with a genuine SCHED_OTHER reference."""
+"""各组冷启动配对运行，使用原生 SCHED_OTHER 作为基线。"""
 import argparse
 from contextlib import nullcontext
 import hashlib
@@ -19,7 +19,7 @@ CONFIG = ROOT / 'configs/partial.json'
 ARMS = ('native', 'throughput', 'latency', 'rules', 'memory', 'lean', 'adaptive')
 
 
-# 原生对照保留原生调度类型；仅实验组主动加入 partial 调度，共用开始时刻以对齐测量窗口。
+# 各组共用起始时刻，只有实验组加入 partial 调度。
 def worker(group, partial, cpu, ready, start, duration, period, delay, results):
     (group / 'cgroup.procs').write_text(str(os.getpid()))
     os.sched_setaffinity(0, {cpu})
@@ -84,7 +84,7 @@ def measure(group, agent, workers, duration, period, delay):
                 ops = (SCX / 'root/ops').read_text().strip() if enabled else ''
                 trace.append([time.monotonic_ns() - start.value, enabled, ops])
             except (FileNotFoundError, ProcessLookupError):
-                pass  # A detach can race this read. Check completed snapshots below.
+                pass  # 读取时可能恰逢卸载，随后以完整快照复核。
             time.sleep(.04)
         after = accounting(agent)
         rows = [results.get(timeout=3) for job in jobs]

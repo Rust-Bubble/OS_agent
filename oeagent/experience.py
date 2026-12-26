@@ -1,4 +1,4 @@
-"""Choose partial schedulers from paired, measured outcomes on the same machine."""
+"""依据同机配对实验选择局部调度策略。"""
 from collections import Counter
 import hashlib
 import json
@@ -15,9 +15,9 @@ MIXED = '混合争用'
 HISTORY = 9
 
 
-# 经验不仅绑定主机和 CPU 集合，还绑定配置与实际加载的二进制文件，不能只按策略名称复用。
+# 经验按主机、CPU 集合、配置和调度器二进制文件匹配。
 def environment(config, cpus):
-    """Scope measurements to this host, CPU set, configuration and loaded binaries."""
+    """按主机、CPU 集合、配置和二进制文件标识实验环境。"""
     files = [Path(config)]
     root = Path(__file__).resolve().parents[1] / 'extensions'
     files.extend(root / name for name in ('oe-scx', 'oe_latency.bpf.o', 'oe_throughput.bpf.o'))
@@ -26,7 +26,7 @@ def environment(config, cpus):
 
 
 def context(features, cpu_count):
-    # Only transfer between saturated groups in the measured wake-rate range.
+    # 只在已测唤醒频率范围内匹配饱和工作组。
     if not (.8 * cpu_count <= features.cores <= 1.1 * cpu_count
             and .5 <= features.cpu_wait <= 1 and 0 <= features.io_wait < .05):
         return None
@@ -38,10 +38,11 @@ def context(features, cpu_count):
     return None
 
 
-# 样本不足或主导负载占比不足时不标注场景，以免把过渡阶段写成可复用经验。
+# 至少采集 10 个样本，同一场景占七成才认定负载稳定。
 def stable_context(samples, cpu_count):
     counts = Counter(context(Features(**s['sample']['extras']['workload_features']), cpu_count)
                      for s in samples)
+    # 先积累十个样本，再用占比最高的场景代表本轮负载。
     if len(samples) < 10:
         return None
     kind, votes = counts.most_common(1)[0]
@@ -80,7 +81,7 @@ def read_history(path, expected):
 def save_history(path, env, history):
     data = dict(version=1, environment=env, pairs=history)
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2)
-    # The benchmark owns a fresh directory. Publish only a complete snapshot.
+    # 实验目录由本轮独占，完整快照一次发布。
     pending = path.with_suffix('.tmp')
     with pending.open('x', encoding='utf-8') as stream:
         stream.write(payload + '\n')
@@ -88,7 +89,7 @@ def save_history(path, env, history):
 
 
 def choose(kind, pairs):
-    """Require repeatable paired improvement, including a throughput floor for timers."""
+    """筛选多轮配对收益稳定的策略；定时负载还须满足吞吐下限。"""
     if len(pairs) < 3:
         return None
     candidates = []
@@ -112,7 +113,7 @@ def choose(kind, pairs):
             latency_rejected = True
         if 3 * wins >= 2 * len(pairs):
             candidates.append((median(gains), wins, profile))
-    # Ambiguous timer evidence should not suppress the live latency safeguard.
+    # 定时负载结果尚不明确时，保留现场延迟保护规则。
     if not candidates and kind == MIXED and not latency_rejected:
         return None
     if not candidates:

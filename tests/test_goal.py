@@ -1,4 +1,4 @@
-# 只有同一有效窗口同时满足延迟和进度才算达标；系统指标不能单独证明应用目标已满足。
+# 延迟和进度在同一个有效窗口内同时达标才算通过。
 import argparse
 import json
 from pathlib import Path

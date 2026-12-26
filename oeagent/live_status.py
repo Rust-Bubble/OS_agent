@@ -1,4 +1,4 @@
-"""Best-effort local dashboard telemetry. Never change scheduling on write failure."""
+"""向本地看板发布状态，写入失败时继续原调度流程。"""
 from collections import deque
 import json
 import os
@@ -29,7 +29,7 @@ class LiveStatus:
             pass
         return self
 
-    # 发布供看板读取的旁路状态；发布者以自身 PID 区分实例，不让派生进程覆盖父进程状态。
+    # 每个实例按 PID 发布自己的状态快照。
     def publish(self, event):
         if not self.enabled or os.getpid() != self.pid:
             return

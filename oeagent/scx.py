@@ -1,4 +1,4 @@
-"""scx adapter. Foreground schedulers only; no shell commands, no takeover."""
+"""管理前台局部调度器的挂载、校验和卸载。"""
 import ctypes
 import fcntl
 import json
@@ -25,7 +25,7 @@ def load_config(path):
 
 
 def join_partial():
-    # SCHED_EXT is policy 7 in the Linux UAPI. Only the caller opts in.
+    # Linux 用户接口中 SCHED_EXT 的编号为 7，设置仅作用于调用线程。
     policy = getattr(os, 'SCHED_EXT', 7)
     os.sched_setscheduler(0, policy, os.sched_param(0))
     if os.sched_getscheduler(0) != policy:
@@ -69,11 +69,11 @@ class Scx:
         try:
             return int((self.root / 'enable_seq').read_text())
         except FileNotFoundError:
-            return None  # Older sched_ext kernels may lack this counter.
+            return None  # 旧版内核可能缺少启用序号。
     def ops(self):
         try: return (self.root/'root/ops').read_text().strip()
         except FileNotFoundError: return ''
-    # 没有本进程持有的加载器时，内核必须为空闲；不能为完成切换而接管其他调度器。
+    # 启动前检查内核调度器是否空闲，已被占用时报告错误。
     def assert_default(self):
         if self.state() != 'disabled': raise RuntimeError('sched_ext is not idle; refusing to take over an external scheduler')
     def matches(self, label):
@@ -115,7 +115,7 @@ class Scx:
         if label=='default': return
         parent=os.getpid(); libc=ctypes.CDLL(None,use_errno=True)
         def guard_parent():
-            # A foreground scheduler must not outlive a killed agent.
+            # 父进程退出时一并终止前台调度器。
             if libc.prctl(1, signal.SIGKILL, 0, 0, 0)!=0 or os.getppid()!=parent: os._exit(127)
             if self.scheduler_cpus: os.sched_setaffinity(0,self.scheduler_cpus)
         self.proc = self.popen(argv, stdin=self.loader_io, stdout=self.loader_io, preexec_fn=guard_parent)
@@ -132,7 +132,7 @@ class Scx:
 
 
 class ResidentScx(Scx):
-    """Keep the partial 1 ms scheduler attached across wake-mode changes."""
+    """切换唤醒模式时保持 1 毫秒局部调度器挂载。"""
     loader_io = subprocess.PIPE
     modes = {'throughput': b'H', 'latency': b'P'}
     wake_mode = None
@@ -145,7 +145,7 @@ class ResidentScx(Scx):
             raise TimeoutError('scheduler map readback timed out')
         return self.proc.stdout.read(size)
 
-    # 服务模式一次返回四个 64 位计数；不足 32 字节属于协议错误，不能按零补齐。
+    # 响应固定为 32 字节，依次存放四个 64 位计数。
     def service_counters(self):
         if self.ops() != 'oe_service' or self.proc is None:
             raise RuntimeError('service scheduler required')
@@ -155,12 +155,13 @@ class ResidentScx(Scx):
         keys = ('service_wakes', 'other_wakes', 'service_preempts', 'other_preempts')
         return dict(zip(keys, struct.unpack('=4Q', reply)))
 
-    # 除读回映射中的模式外还核对启用序号，以识别同名调度器被卸载后重新挂载的情形。
+    # 同时核对模式和启用序号；同名调度器重新挂载后序号会变化。
     def _verify_mode(self, label, update=False):
         expected = self.modes[label]
         actual = self._exchange(expected if update else b'?', 1)
         if actual != expected:
             raise RuntimeError('scheduler map readback mismatch or loader exited')
+        # 同名调度器重新挂载后启用序号会变化，须重新确认链接身份。
         if self.enable_seq() != self.sequence:
             raise RuntimeError('scheduler reattached during resident control')
         self.wake_mode = 'preempt' if actual == b'P' else 'head'

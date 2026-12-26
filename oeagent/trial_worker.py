@@ -1,4 +1,4 @@
-"""One bounded, real workload: hashing, OCR-like periodic compute bursts, then idle."""
+"""依次产生哈希计算、周期性计算突发和空闲阶段，运行时长有上限。"""
 import hashlib
 import os
 from pathlib import Path
@@ -6,7 +6,6 @@ import sys
 import time
 from .linux import group_path
 
-# 此进程产生有时限的实验负载；计算突发和空闲阶段用于观察控制器如何响应负载变化。
 def main():
     group=group_path(sys.argv[1]); kind=sys.argv[2]
     if not group.name.startswith('oeagent-job-') or kind not in ('cpu','latency','mixed'):return 2

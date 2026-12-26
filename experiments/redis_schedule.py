@@ -1,4 +1,4 @@
-"""Deterministic CPU burst plans shared by the workload and offline verifier."""
+"""生成工作负载与离线验证共用的确定性计算突发计划。"""
 import random
 
 

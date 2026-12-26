@@ -4,7 +4,7 @@ const blue = '#3167f2';
 const violet = '#8b5ee9';
 const teal = '#009e92';
 
-// 位图尺寸按设备像素比放大，绘制坐标仍以 CSS 像素为单位，避免高分屏模糊或标记错位。
+// 位图按设备像素比缩放，绘图坐标使用 CSS 像素。
 function surface(canvas) {
   const { width: w, height: h } = canvas.getBoundingClientRect();
   const scale = window.devicePixelRatio || 1;
@@ -41,7 +41,7 @@ function area(ctx, points, bottom, color, top) {
   ctx.fill();
 }
 
-// Application windows use elapsed seconds, independently of the host polling clock.
+// 应用窗口按实验经过的秒数绘制，主机采样使用独立时钟。
 export function windowPlot(canvas, points, key, target, switches) {
   const { ctx, w, h } = surface(canvas);
   const values = points.map(p => p[key]).filter(Number.isFinite);
@@ -135,7 +135,7 @@ export function plot(canvas, run, cursor, zoom, mode, visibility, hover) {
     : percent
       ? [0, 25, 50, 75, 100]
       : [0, step, step * 2, step * 3, step * 4];
-  // A labelled axis break reserves the bottom band for the cold-start sample.
+  // 纵轴底部留给冷启动样本，断轴处标明刻度变化。
   const split = tight && ticks[0] < 97;
   if (tight && !split) ticks[0] = 97.5;
   const y = (value) => {
@@ -281,7 +281,7 @@ export function plot(canvas, run, cursor, zoom, mode, visibility, hover) {
   };
 }
 
-// Use server sample times so a hidden tab or failed connection leaves a real gap.
+// 按服务器采样时刻绘制，切换标签页或断线留下的空档原样保留。
 export const LIVE_TICK_MS = 2000;
 
 export function resourcePlot(canvas, series, minutes, pinnedEnd = null, detail = false) {
@@ -291,7 +291,7 @@ export function resourcePlot(canvas, series, minutes, pinnedEnd = null, detail =
     right = w - 25,
     top = 15,
     bottom = h - 30;
-  // Pan a viewport over the history rather than allocating a 450-tick canvas.
+  // 平移历史数据的可视区域，画布保持视口大小。
   const latest = series.at(-1).time;
   const history = minutes * 60000;
   const capacity = Math.max(1, Math.floor((right - left) / 64));
@@ -302,7 +302,7 @@ export function resourcePlot(canvas, series, minutes, pinnedEnd = null, detail =
   const earliest = latest - history;
   const end = Math.min(latest, Math.max(earliest + duration, pinnedEnd ?? latest));
   const start = end - duration;
-  // Include adjacent samples to draw the line through both viewport edges.
+  // 两侧各取一个相邻样本，将折线延伸到视口边缘。
   const first = series.findIndex(p => p.time >= start);
   const after = series.findIndex(p => p.time > end);
   const points = series.slice(Math.max(0, first - 1), after < 0 ? series.length : after + 1);

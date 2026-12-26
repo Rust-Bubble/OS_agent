@@ -1,4 +1,4 @@
-"""Counterbalanced benchmark, fails closed; never substitutes dry-run for scx."""
+"""轮换对照组顺序，核验实际调度器并采集基准结果。"""
 import tempfile
 import argparse, contextlib, csv, hashlib, json, os, random, selectors, signal, statistics, subprocess, sys, time
 from collections import defaultdict
@@ -12,7 +12,7 @@ from workload import run_load
 @contextlib.contextmanager
 def running(cmd,log):
     with log.open('x') as f, log.with_suffix('.stderr').open('x') as err:
-        # Direct file output avoids a full stdout pipe stalling long benchmark arms.
+        # 长时间运行的输出直接写文件，避免管道写满后阻塞采样。
         p=subprocess.Popen(cmd,cwd=ROOT,stdout=f,stderr=err,text=True)
         try:
             end=time.monotonic()+12
@@ -49,9 +49,9 @@ def workload_group(enabled):
                 time.sleep(.05)
 
 
-# 将同一批次的测量作为配对证据处理；切勿把不同运行条件下的单项最好值拼成一次结果。
+# 同一批次的测量结果配对写入历史。
 def update_history(history, rows):
-    # The scenario groups matched runs only. Context comes from controller telemetry.
+    # 场景名只用于配对，负载类型以控制器实测数据为准。
     groups = defaultdict(list)
     for row in rows:
         if row['arm'] in ('default', 'throughput', 'latency'):
@@ -101,7 +101,7 @@ def main():
     (a.out/'environment.json').write_text(json.dumps(dict(environment=info,config=json.loads(cfg.read_text()),config_sha256=hashlib.sha256(cfg.read_bytes()).hexdigest(),args=opts,cpus=cpus,performance_evidence=performance),indent=2)); rows=[]
     arms=['default','throughput','latency','adaptive'] if actual else ['dry-run']; scenarios=['compute','mixed']
     if a.experience:
-        # Freeze the inputs across repeats. No measurement from this run enters its decisions.
+        # 各轮共用冻结的输入，本轮测量留给后续实验。
         experience.save_history(a.out / 'input.json', env, history)
         arms.append('learned')
     interval = config.get('benchmark_interval_s', .25)

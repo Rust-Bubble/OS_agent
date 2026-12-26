@@ -1,4 +1,4 @@
-"""Single-process HTTP/1.1 endpoint for local, persistent benchmark traffic."""
+"""为本地压测提供单进程 HTTP 长连接服务。"""
 from http.server import BaseHTTPRequestHandler
 from socketserver import UnixStreamServer
 import sys
@@ -9,7 +9,6 @@ REPLY = (b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 
          + str(len(BODY)).encode() + b'\r\n\r\n' + BODY)
 
 
-# 在同一进程处理本地 HTTP/1.1 实验请求，使客户端可以测量持续连接上的表现。
 class StatusHandler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 

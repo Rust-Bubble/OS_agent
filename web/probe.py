@@ -1,4 +1,4 @@
-"""Read Linux hardware and scheduler telemetry. Runs on the monitored host."""
+"""在被监测主机上读取 Linux 硬件和调度指标。"""
 import json
 import os
 import platform
@@ -25,9 +25,9 @@ def cpu_times():
 
 
 
-# 从日志尾部限量读取当前运行的完整事件行，使采样成本不随历史文件持续增长。
+# 从日志尾部限量读取完整事件行。
 def decision_tail(stream):
-    """Read complete lines from the current run, bounded independently of log size."""
+    """从当前运行日志尾部限量读取完整事件行。"""
     size = stream.seek(0, os.SEEK_END)
     offset = max(0, size - 512 * 1024)
     stream.seek(offset)
@@ -52,7 +52,7 @@ def decision_tail(stream):
 
 
 def read_status(process, path):
-    # PID alone is insufficient after a crash and PID reuse.
+    # 同时比对启动时间，区分崩溃后复用同一 PID 的新进程。
     fields = (process / 'stat').read_bytes().rsplit(b')', 1)[1].split()
     if fields[0] == b'Z':
         return None
@@ -113,7 +113,7 @@ def agent_status(proc=Path('/proc'), directory=Path('/run/oeagent')):
     if report:
         status.update(age=report[1], events=report[2])
         return status
-    # Only reopen an active Agent's regular JSONL output. Never consume a pipe or terminal.
+    # 只读取运行中实例写入的普通日志文件。
     stdout = proc / str(agents[0]['pid']) / 'fd/1'
     try:
         if not os.readlink(stdout).endswith('.jsonl') or not stdout.is_file():
@@ -127,7 +127,7 @@ def agent_status(proc=Path('/proc'), directory=Path('/run/oeagent')):
     return status
 
 
-# The experiment directory is supplied by the operator, never by the browser.
+# 实验目录由本机操作者指定。
 def result_file(path, limit, tail=False):
     if path.is_symlink() or not path.is_file():
         return b''
@@ -165,9 +165,9 @@ def measurements(row):
     return {k: v for k, v in values.items() if metric(v)}
 
 
-# 仅检查显式指定的实验及其约定对照目录，不递归猜测哪些历史结果可配对。
+# 从指定实验目录及其约定的对照子目录读取结果。
 def experiment(directory):
-    """Read one run or a pair of explicitly named arms, never scan unrelated folders."""
+    """读取指定的单轮实验或一对具名对照组。"""
     runs = []
     for folder in (directory, directory / 'default', directory / 'adaptive'):
         if folder.is_symlink():
@@ -203,8 +203,8 @@ def experiment(directory):
             view['comparison'] = [r[4] for r in runs]
         else:
             view['mismatch'] = True
-    # Completed runs have per-second windows. During collection the controller
-    # flushes subsecond samples, so keep their distinct time base and semantics.
+    # 已完成的实验按秒保存窗口。
+    # 采集中的样本间隔小于一秒，按其原始时间戳展示。
     points, switches = [], []
     updated = stamp
     for name in ('actions.jsonl', 'windows.jsonl'):

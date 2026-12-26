@@ -1,4 +1,4 @@
-"""A key-only model Skill. No external SDK, command execution or endpoint override."""
+"""通过固定服务地址和密钥获取模型建议，使用标准库通信。"""
 import http.client
 import json
 import socket
@@ -22,9 +22,9 @@ SYSTEM = ('You select a CPU scheduler profile for a Linux workload. Input consis
           '{"profile":"default"}. The only permitted values are default, throughput, latency. No explanation.')
 
 class ApiError(Exception):
-    """Safe status label; never attach raw server text, headers or credentials."""
+    """只携带可展示的状态标签，响应正文和凭证留在传输层。"""
 
-# 模型请求不跟随重定向，避免将携带认证信息的请求转交给其他地址。
+# 遇到 HTTP 重定向时终止请求。
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -52,7 +52,7 @@ def validate_key(key):
 def save_key(key, path=None):
     validate_key(key)
     path = KEY_FILE if path is None else Path(path)
-    # A private temporary file keeps the old key intact until the write succeeds.
+    # 先写私有临时文件，写完后再替换旧密钥。
     with tempfile.NamedTemporaryFile(mode='w', encoding='ascii', dir=path.parent,
                                      prefix='.oeagent-key-', delete=False) as stream:
         temporary = Path(stream.name)
@@ -82,7 +82,7 @@ def request_profile(key, sample, *, model=MODEL, opener=None):
 
 
 def post_content(key, body, *, opener=None):
-    """Shared fixed-host transport; never exposes provider error text or auth headers."""
+    """向固定主机发送请求，对外只返回经过筛选的错误信息。"""
     req = urllib.request.Request(ENDPOINT, data=json.dumps(body).encode(), method='POST',
                                  headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
     if opener is None:
@@ -113,7 +113,7 @@ def post_content(key, body, *, opener=None):
 
 
 class ModelSkill:
-    """Bounded frequency, decision provenance and deterministic offline recovery."""
+    """限制请求频率，记录建议来源，服务不可用时回到离线策略。"""
     api_version = 1
     def __init__(self, rules, key, client=None, clock=None):
         self.rules, self._key = rules, key
@@ -123,7 +123,6 @@ class ModelSkill:
         self.error = None
         self.origin = 'rules'
 
-    # 模型输出在策略接口内使用；它不是可在主机上执行的命令。
     def decide(self, sample):
         band, why = self.rules.decide(sample)
         if not self._key:
@@ -144,7 +143,7 @@ class ModelSkill:
         if self.cached is not None and self.band == band:
             self.origin = 'model_cache'
             return self.cached, 'recent model decision for same load class'
-        # A previous recommendation is no longer fresh once the workload changes.
+        # 负载变化后重新获取建议。
         self.cached = self.band = None
         self.origin = 'rules_fallback'
         return band, (self.error or 'load_changed') + '; ' + why

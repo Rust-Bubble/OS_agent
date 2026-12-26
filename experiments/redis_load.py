@@ -1,4 +1,4 @@
-"""Fixed-rate Redis GET load over a private Unix socket with same-CPU batch jobs."""
+"""通过私有套接字定速发送 Redis 请求，后台任务与服务共用 CPU。"""
 import gzip
 import hashlib
 import json
@@ -69,7 +69,7 @@ def initialize_redis(client):
 
 def drive(client, seconds, rate, snapshot, on_window=None, on_start=None, windows_per_s=1, stamps=None,
           *, request=GET, reply=REPLY, on_backlog=None):
-    # Pipeline on a fixed clock. Deadlines continue advancing during slow replies.
+    # 按固定时钟安排流水线请求，响应变慢时仍依次推进计划时刻。
     total = seconds * rate
     if windows_per_s < 1 or rate % windows_per_s:
         raise ValueError('each sample must cover a whole number of requests')
@@ -95,8 +95,8 @@ def drive(client, seconds, rate, snapshot, on_window=None, on_start=None, window
             on_backlog(last_queue, current, count, oldest)
             last_queue = current
         due = len(sent) * 10**9 // rate
-        # A full request queue can coincide with replies waiting for us.
-        # Drain the socket before sending again, retaining the original deadlines.
+        # 发送队列满时，套接字里可能已有待取的响应。
+        # 先读完响应再继续发送，沿用原定时刻。
         backpressure = False
         if len(sent) < total and now >= due and len(sent) > len(received):
             _, writable, _ = select.select([], [client], [], 0)
@@ -126,8 +126,8 @@ def drive(client, seconds, rate, snapshot, on_window=None, on_start=None, window
         if (len(checkpoints) < window_count and
                 (time.monotonic_ns() - base) * windows_per_s >= len(checkpoints) * 10**9):
             checkpoints.append(snapshot())
-        # Publish only complete windows. The controller runs in a separate
-        # process so attach/detach never blocks the request clock.
+        # 只发布完整窗口，控制器在独立进程中切换策略，
+        # 请求发生器使用自己的发送时钟。
         if (on_window and window < len(checkpoints) and len(received) >= window * window_size):
             first, last = checkpoints[window - 1:window + 1]
             elapsed_ns = last[0] - first[0]
@@ -152,12 +152,12 @@ def drive(client, seconds, rate, snapshot, on_window=None, on_start=None, window
     return sent, received, checkpoints
 
 
-# 非空样本按纳秒记录，按最近秩选取 P99 后转换成毫秒，不进行插值。
+# 输入为纳秒，按最近秩计算 P99 后换算成毫秒。
 def p99_ms(values):
     return sorted(values)[math.ceil(.99 * len(values)) - 1] / 1e6
 
 
-# 端到端延迟以计划发出时刻为起点，而非实际发出时刻，避免漏算客户端已经积累的排队时间。
+# 从计划发送时刻算起，端到端延迟包含客户端排队时间。
 def summarize(sent, received, checkpoints, rate, log, stamps=None, base=0, service='redis'):
     rows = [(i * 10**9 // rate, start, stop)
             for i, (start, stop) in enumerate(zip(sent, received))]
@@ -172,6 +172,7 @@ def summarize(sent, received, checkpoints, rate, log, stamps=None, base=0, servi
 
     def metrics(data, first, last):
         elapsed = (last[0] - first[0]) / 1e9
+        # 从计划发送时刻算起，客户端排队时间也计入延迟。
         latency = [stop - plan for plan, start, stop in data]
         return dict(requests=len(data), p99_ms=p99_ms(latency),
                     wire_p99_ms=p99_ms([stop - start for plan, start, stop in data]),
@@ -247,7 +248,7 @@ def run_service(args, cpus, group, partial, log, on_window, scenario, service):
                     samples = drive(client, args.seconds, args.rate, snapshot, on_window, **protocol)
                 expected = getattr(scenario, 'final_partial', partial)
                 if getattr(args, 'backlog', None) == 'protect':
-                    # A recovery may still be draining at measurement end.
+                    # 测量结束时，恢复阶段可能仍在处理积压。
                     expected = (SCX / 'state').read_text().strip() == 'enabled'
                 final_ops = check_workers(server, jobs, expected, cpu)
                 if on_window is None and final_ops != ops:

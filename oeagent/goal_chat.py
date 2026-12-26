@@ -1,4 +1,4 @@
-"""Run the chat-bound goal in a single-threaded process with no model client."""
+"""在独立的单线程进程中执行会话绑定的目标任务。"""
 from copy import copy
 import multiprocessing as mp
 
@@ -11,9 +11,9 @@ STAGES = {'tracking': '应用反馈', 'system_only': '系统观测', 'verify_tri
 STATUS = {'met': '达标', 'missed': '未达标', 'unknown': '证据不足'}
 
 
-# 子进程只接收目标参数，通过管道报告阶段变化；不继承会话对象作为执行接口。
+# 子进程通过管道报告目标执行阶段的变化。
 def _worker(options, inode, stop, output):
-    # Only pass goal arguments across processes. Never serialize a chat session.
+    # 进程间只传目标参数，会话保留在主进程。
     with output:
         last_stage = None
 

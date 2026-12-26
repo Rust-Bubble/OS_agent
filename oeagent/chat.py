@@ -1,4 +1,4 @@
-"""Interactive control plane. Live, synthetic and model facts stay separate."""
+"""交互控制台，分别维护现场采样、演示数据和模型建议。"""
 import json
 import queue
 import re
@@ -57,7 +57,7 @@ class Session:
         with self.lock:
             self.records.append((time.strftime('%H:%M:%S'),source,text))
 
-    # 将后续会话操作绑定到选定工作组；绑定目标和执行策略是两个不同步骤。
+    # 后续会话操作使用这里选定的工作组。
     def focus_on(self, source, text, follow_watch=False):
         with self.lock:
             self.control_focus = False; self.focus = (source,text)
@@ -90,7 +90,7 @@ class Session:
         for pid,name,f,p in rows:
             lines.append(f'{pid:<8} {name}   {f.cores:.2f} 核   {p.kind}')
         lines+=['','短窗观测；1.00 核表示占满一个逻辑核。']
-        # Process names stay local: do not append the listing to model context.
+        # 进程名只在本地展示。
         self.focus_on('进程发现',f'完成一次进程扫描，显示 {len(rows)} 个目标；仅观测，未调整权重。')
         return ui.panel('工作负载  /  按 CPU 用量排序',lines)
 
@@ -168,7 +168,7 @@ class Session:
                                         target_ms=targets[0], min_progress=targets[1],
                                         rollbacks=len(result['rollbacks']), mode=plan['mode'])
             except (RuntimeError, OSError, ValueError) as exc:
-                # File names and other local diagnostics belong only on the terminal.
+                # 文件名和诊断详情只输出到本地终端。
                 self.notices.put('本机诊断 · ' + dlg.clean(exc))
                 text = '目标任务未完成，请查看本机诊断。'
             finally:
@@ -231,9 +231,9 @@ class Session:
             self.focus_on('手动设置',text)
         return text
 
-    # 演示使用合成观测，输出不能作为当前机器的实测证据。
+    # 演示使用合成样本和虚拟时钟。
     def demo(self, arg):
-        # A private actuator and virtual clock; replay never leaks into live policy.
+        # 回放使用独立执行器和虚拟时钟。
         eng=self.make_engine(); n=self.cfg['stable_samples']; cool=self.cfg['cooldown_s']
         s=Sample(.94,.04,.2) if arg=='cpu' else Sample(.82,.31,5.)
         expected,_=self.rules.decide(s); start=eng.actuator.current
@@ -448,7 +448,7 @@ def launch(offline=False, goal_options=None):
     if goal_options:
         print(f'目标工作组 {goal_options.cgroup} · 输入 /goal 2.5 10500 只读诊断。', flush=True)
     if note:print(note,flush=True)
-    # Prompt is rendered by Console.
+    # 提示符由 Console 绘制。
     try:
         while not session.closed:
             line=console.read()

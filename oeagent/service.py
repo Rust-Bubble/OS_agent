@@ -1,4 +1,4 @@
-"""Choose a measured partial policy for a service latency objective."""
+"""根据实测结果为服务的延迟目标选择局部策略。"""
 from dataclasses import dataclass
 import math
 
@@ -6,16 +6,16 @@ from .core import Gate
 
 
 class RollbackGate(Gate):
-    """Allow a failed batch-progress trial to end after two service votes."""
+    """连续两次服务投票可结束失败的后台吞吐试探。"""
 
     def __init__(self, skill):
         super().__init__(votes=2, cooldown=.25)
         self.skill = skill
 
-    # 回退与普通优化的时效要求不同；先走常规投票，再判断是否需要放行冷却中的回退。
+    # 回退先经过常规投票，再按回退条件决定是否跳过冷却期。
     def update(self, desired, active, now):
         action = super().update(desired, active, now)
-        # Gate only returns cooldown once the consecutive votes are complete.
+        # 进入冷却状态说明连续票数已达到门槛。
         if (action == 'cooldown' and active == 'throughput' and desired == 'latency'
                 and self.skill.tried_release):
             return 'switch'
@@ -51,7 +51,7 @@ class ServiceSkill:
             self.target = target
         return self.preferred()
 
-    # 先用实测最坏 P99 筛选能满足目标的策略，再比较候选，不能仅按平均性能选取。
+    # 按实测最坏 P99 筛选满足延迟目标的策略。
     def preferred(self):
         target = self.target
         eligible = [m for m in self.options if m.worst_p99_ms <= target
@@ -81,7 +81,7 @@ class ServiceSkill:
         return preferred
 
     def confirmed(self, decision, data):
-        # A single noisy window must not bypass the Engine's consecutive votes.
+        # 单个波动窗口仍须经过连续投票。
         if decision['action'] == 'switch' and data['p99_ms'] > data['target_ms']:
             self.rejected.add(decision['before'])
 
@@ -91,7 +91,7 @@ ROLLBACK_ARMS = ('rollback', 'feasible')
 
 
 class InterferenceSkill:
-    """Escalate on queue-backed latency, release when competing wakes subside."""
+    """排队造成延迟时提高优先级，竞争线程唤醒减少后解除保护。"""
     api_version = 1
 
     @classmethod
@@ -131,8 +131,8 @@ class InterferenceSkill:
                 or p99 == 0 or wait > 1):
             self.low_progress = 0
             return active, 'incomplete sample'
-        # Proxy residence alone can exceed the budget even while Redis queues.
-        # Only use the per-request residual when this is actually observed.
+        # 即使 Redis 正在排队，代理停留时间也可能独自耗尽预算。
+        # 确认代理超时后，按每个请求的剩余延迟判断。
         external = False
         if not self.legacy and 'proxy_p99_ms' in data:
             proxy = data['proxy_p99_ms']
@@ -143,8 +143,8 @@ class InterferenceSkill:
             external = proxy > self.target
             if external:
                 p99 = residual
-        # A competitor can stay runnable and stop generating wake events.
-        # Require the metered batch job to regain its pre-burst rate as well.
+        # 竞争线程持续可运行时，唤醒事件也会减少。
+        # 同时检查后台吞吐是否恢复到突发前水平。
         if wakes >= 80:
             self.competing = True
         progress_dip = self.baseline is not None and batch < .9 * self.baseline
@@ -160,13 +160,13 @@ class InterferenceSkill:
             if wait < .01:
                 return active, 'insufficient CPU queueing evidence'
             if self.guarded and active == 'throughput':
-                # A short window can contain only one outlier. With no independent
-                # sign of contention, wait two extra windows before voting.
+                # 短窗口可能只有一个异常值。
+                # 缺少独立的争用信号时，多观察两个窗口再投票。
                 self.queued_late = previous_late + 1
                 if wakes < 80 and not progress_dip and self.queued_late <= 2:
                     return active, 'await sustained queueing or competing work'
-            # The last throughput vote before switching observes the same work
-            # with preemption off. Never refresh this estimate while it is on.
+            # 切换前最后一个吞吐窗口是关闭抢占时的基准。
+            # 开启抢占期间保留这个基准。
             if active == 'throughput':
                 self.entry_rate = batch
             return 'latency', 'late requests with service queueing'

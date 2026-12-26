@@ -1,4 +1,4 @@
-// Lucide icons, ISC and MIT licenses in LICENSE-lucide.txt
+// 图标来自 Lucide，ISC 和 MIT 许可见 LICENSE-lucide.txt。
 const icons = {
  "Layers": [
   [
@@ -1948,7 +1948,7 @@ const icons = {
   ]
  ]
 };
-// name 必须来自本地图标表。输出是装饰性 SVG，按钮的可访问名称应由调用方提供。
+// SVG 作为装饰图标，按钮的可访问名称由调用方提供。
 export function icon(name, size=18) {
   const shapes = icons[name].map(([kind, attrs]) => {
     const properties = Object.entries(attrs).map(([key, value]) => key + '="' + value + '"').join(' ');

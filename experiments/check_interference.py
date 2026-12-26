@@ -1,4 +1,4 @@
-"""Verify recorded Redis requests, CPU work and per-role scheduling counters offline."""
+"""离线核对 Redis 请求、CPU 工作量和各角色的调度计数。"""
 import argparse
 import gzip
 import json
@@ -168,14 +168,14 @@ def check_usage(done):
 
 
 def batch_trials(events, finish, delays, args):
-    """Count requests planned between a verified trial release and recovery or burst end."""
+    """统计试探解除到恢复或突发结束之间计划发出的请求数。"""
     changes = [e for e in events if e['decision']['action'] == 'switch']
     results = []
     rate = args['rate']
     base = finish['base_ns']
 
     def first_request(stamp):
-        # The load generator schedules request i at floor(i * 1e9 / rate).
+        # 第 i 个请求的计划时刻为 i 乘十亿除以速率后向下取整，单位为纳秒。
         return ((stamp - base) * rate + 10**9 - 1) // 10**9
 
     for i, event in enumerate(changes):
@@ -197,7 +197,7 @@ def batch_trials(events, finish, delays, args):
     return results
 
 
-# 离线交叉检查请求记录、后台工作量和调度计数；校验归档不会再次运行 Redis 负载。
+# 从归档核对请求记录、后台工作量和调度计数。
 def check_run(path):
     info = json.loads((path / 'environment.json').read_bytes())
     args = info['args']

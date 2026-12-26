@@ -1,4 +1,4 @@
-"""Small responsive terminal layout. Colour is optional; labels always carry meaning."""
+"""终端布局随窗口宽度调整，状态由文字标明。"""
 import os,shutil,sys
 import unicodedata
 
@@ -6,7 +6,6 @@ def tint(s,code):
     return f'\033[{code}m{s}\033[0m' if sys.stdout.isatty() and 'NO_COLOR' not in os.environ and os.environ.get('TERM')!='dumb' else s
 
 def rule():return '─'*min(66,max(16,shutil.get_terminal_size((72,24)).columns-4))
-# 面板负责终端排版；状态含义由文字表达，不要求终端支持颜色。
 def panel(title, rows):return '\n'.join([tint(title,'1;36'),tint(rule(),'2'),*('  '+r for r in rows)])
 ACCENT = '38;5;173'
 MUTED = '38;5;245'

@@ -1,4 +1,4 @@
-"""Read-only telemetry; no intrusive probes. Target a CPU affinity mask or cgroup v2."""
+"""按 CPU 亲和性或 cgroup v2 工作组采集只读指标。"""
 import os
 import platform
 import shutil
@@ -9,13 +9,13 @@ from .core import Sample
 CGROOT = Path('/sys/fs/cgroup')
 SCX = Path('/sys/kernel/sched_ext')
 
-# 解析真实路径后只接受 cgroup 根目录下的非根工作组，防止将局部操作扩大到整机。
+# 将路径解析为 cgroup 根目录下的子工作组。
 def group_path(path, root=CGROOT):
     p, root = Path(path).resolve(strict=True), root.resolve(strict=True)
     if root not in p.parents or not (p/'cgroup.procs').is_file(): raise ValueError('require a non-root cgroup v2 directory')
     return p
 
-# 按指定 CPU 汇总累计计数。缺少任何一个 CPU 都拒绝本次观测，避免两端采样范围不同。
+# 按指定 CPU 集合汇总计数，缺少成员时报告采样错误。
 def totals(text, cpus):
     total = idle = 0; seen = set()
     for line in text.splitlines():
@@ -47,8 +47,8 @@ class ProcSensor:
         self.group = group_path(cgroup) if cgroup else None
         self.psi = self.group/'cpu.pressure' if self.group else Path('/proc/pressure/cpu')
     def pressure_counter(self):
-        # Some supported kernels or containers do not expose CPU PSI. Keep CPU
-        # accounting usable and report zero pressure until the kernel provides it.
+        # 部分内核和容器没有 CPU 压力文件。
+        # 此时保留 CPU 用量采样，压力读数暂取零。
         try:
             return psi_total(self.psi.read_text())
         except FileNotFoundError:

@@ -1,4 +1,4 @@
-"""Assemble the same local policy for the run and goal commands."""
+"""为 run 和 goal 命令组装共用的本地策略。"""
 from .core import Gate
 from .experience import ExperienceSkill, environment, read_history
 from .feedback import (BacklogGuard, BacklogTool, FeedbackGate, FeedbackSkill,
@@ -9,7 +9,7 @@ from .sampling import WakeSkill
 
 
 class GoalFeedbackSkill(FeedbackSkill):
-    """Keep a lost application feed from turning into an unrelated CPU-only trial."""
+    """应用反馈中断时进入恢复流程。"""
     def __init__(self, *args, window_count, learning=None):
         self.learning = learning
         super().__init__(*args)
@@ -27,7 +27,7 @@ class GoalFeedbackSkill(FeedbackSkill):
         super().confirmed(decision, now_ns)
         if self.learning and (decision.get('learning', {}).get('gain') is False
                               or (self.phase == 'interrupted' and decision['action'] == 'switch')):
-            # A failed trial blocks only comparable retries in learning mode.
+            # 学习模式只暂停与失败试探条件相近的重试。
             self.blocked = False
         if self.lost:
             self.changed_ns = now_ns
@@ -38,7 +38,7 @@ class GoalFeedbackSkill(FeedbackSkill):
             return self.learning.advise(self, sample, desired, reason)
         return desired, reason
 
-    # 区分反馈中断、恢复和正常跟踪，恢复后的数据不能与中断前的窗口拼成连续证据。
+    # 应用反馈恢复后，重新累计有效窗口。
     def _decide(self, sample):
         report = sample.extras['application']
         state = report['state']
@@ -52,7 +52,7 @@ class GoalFeedbackSkill(FeedbackSkill):
         if self.phase == 'tracking':
             return super().decide(sample)
 
-        # Finish a pending rollback even if the producer comes back between votes.
+        # 即使两次投票之间恢复上报，也先完成已开始的回退。
         self.origin = 'recovery'
         self.trial = self.duplicate = False
         self.assessment = None
@@ -72,7 +72,7 @@ class GoalFeedbackSkill(FeedbackSkill):
         return self.active, 'await reliable application windows after interruption'
 
 
-# run 与 goal 从同一入口组装策略和门控；仅在启用相应功能时引入历史、反馈或学习组件。
+# run 和 goal 共用策略组装入口，按参数加载反馈和历史记录。
 def build_policy(args, cfg, cpus, registry, skill):
     evidence = {}
     if args.experience or args.feedback_memory or args.transfer or args.learning:

@@ -1,14 +1,11 @@
-"""SP3 acceptance in a dedicated VM, not a package installer. Default: checks only.
-With --execute, actual attach and detach each configured foreground scheduler, then
-run the four-arm benchmark. Never stops another program's scheduler.
-"""
+"""检查 SP3 实验环境。显式执行模式依次挂载、卸载前台调度器并运行四组对照实验。"""
 import argparse, hashlib, json, os, shutil, subprocess, sys, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from oeagent.linux import doctor
 from oeagent.scx import load_config
 
-# 默认只检查环境；显式执行模式才实际挂载、卸载并跑对照实验，应在专用虚拟机中使用。
+# 默认检查环境；加 --execute 后挂载并卸载调度器，再跑对照实验。
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--execute', action='store_true')

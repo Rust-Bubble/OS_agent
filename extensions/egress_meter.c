@@ -1,7 +1,7 @@
-/* Linux cgroup v2 egress meter. No packet parsing, dropping or modification.
- * Build: cc -O2 -Wall -Wextra -std=c11 -o egress-meter egress_meter.c
- * One BPF link FD owns the attachment: all kernel objects released on exit.
- * ABI: print READY, then for each input line print cumulative byte count.
+/* 统计工作组的累计出站字节，所有数据包照常放行。
+ * 编译：cc -O2 -Wall -Wextra -std=c11 -o egress-meter egress_meter.c
+ * 附加关系由 BPF 链接描述符持有，进程退出时释放。
+ * 通信约定：先输出 READY，之后每收到一行就返回累计字节数。
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -21,7 +21,7 @@
 static int call(enum bpf_cmd cmd, union bpf_attr *a){return (int)syscall(__NR_bpf,cmd,a,sizeof(*a));}
 static void fail(const char *s){perror(s); exit(1);}
 static uint64_t ptr(const void *p){return (uintptr_t)p;}
-/* 仅接受非根 cgroup v2。计数器报告累计字节数，速率由用户态按两次读取的时间差计算。 */
+/* 内核累计出站字节，用户态按两次读数的差值计算速率。 */
 int main(int argc,char **argv){
     if(argc!=2){fprintf(stderr,"usage: egress-meter /sys/fs/cgroup/test-group\n");return 2;}
     char *real=realpath(argv[1],NULL);

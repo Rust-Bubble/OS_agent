@@ -1,4 +1,4 @@
-"""Bounded two-CPU live demo. Run on a dedicated Linux test host as root."""
+"""在两个 CPU 上运行有时限的现场演示，需要管理员权限。"""
 import argparse
 from contextlib import ExitStack
 from dataclasses import asdict
@@ -17,7 +17,7 @@ from oeagent.live_status import LiveStatus
 from oeagent.linux import CGROOT, ProcSensor, SCX, totals
 from oeagent.scx import Scx, join_partial, load_config, task_enabled
 
-# Seconds, phase, fraction of each CPU's configured peak.
+# 各项依次为时长（秒）、阶段名和各 CPU 的峰值负载比例。
 PLAN = [(30, '空闲', 0), (40, '轻载', .43), (60, '中载', .75),
         (60, '计算', 1), (60, '混合', .9), (40, '降载', .43), (30, '恢复', 0)]
 
@@ -31,7 +31,7 @@ def worker(group, cpu, role, peak, phase, ready, limit):
     join_partial()
     data = bytes(65536)
     ready.value = 1
-    # Align contenders to the same 100 ms window. Never carry missed work forward.
+    # 竞争任务共用 100 毫秒窗口，逾期的工作随窗口结束而丢弃。
     period = .1
     end = time.monotonic() + limit
     tick = time.monotonic()
@@ -66,7 +66,6 @@ def counters(cpus):
     return [totals(stat, {cpu}) for cpu in cpus]
 
 
-# 双核现场演示驱动；运行依赖专用 Linux 主机，不能用回放数据代替现场观测。
 def run(args, cpus, peaks):
     cfg = load_config(ROOT / 'configs/partial.json')
     if any(p.get('scope') != 'partial' for p in cfg['profiles'].values()):

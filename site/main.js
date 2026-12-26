@@ -18,7 +18,7 @@ document.addEventListener('keydown', event => {
   }
 });
 const links = all('nav a');
-// 到达页面底部时选中最后一节，避免短章节始终无法成为当前导航项。
+// 滚动到底部时选中最后一节，即使该节不足一屏。
 function highlightSection() {
   const last = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   const active = last ? links.at(-1) : links.filter(link => $(link.hash).getBoundingClientRect().top < innerHeight * .35).at(-1) || links[0];
@@ -30,7 +30,7 @@ window.addEventListener('scroll', highlightSection, {passive:true});
 window.addEventListener('resize',highlightSection);
 highlightSection();
 
-// Reveal content once. Keep section boxes stationary for anchor navigation.
+// 内容只在首次进入视口时显现，保留章节位置供锚点导航。
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const reveal = new IntersectionObserver((entries, observer) => {
     for (const entry of entries) {
@@ -45,7 +45,7 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   }
 }
 
-// A common single-choice control for the four interactive sections.
+// 四个交互区共用单选逻辑。
 function choices(selector, render) {
   const buttons = all(selector + ' button');
   function select(index) {
@@ -69,7 +69,7 @@ const selectTrial = choices('.workloads', index => {
   const trial = trials[index];
   $('.chart h3').textContent = trial.redis ? 'Redis 请求延迟 · P99' : '定时器唤醒迟发 · P99';
   $('.chart .row span').textContent = trial.redis ? '固定 1 ms 抢占' : '自适应调度';
-  // Keep all three workloads on the same 0–4 ms scale.
+  // 三组负载共用 0 到 4 毫秒的刻度。
   const labels = all('.chart strong');
   const bars = all('.chart .track div');
   [trial.before, trial.after].forEach((value,i) => {

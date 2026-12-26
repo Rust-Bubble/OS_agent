@@ -1,4 +1,4 @@
-"""Rolling cgroup observations and contention-aware per-thread wake detection."""
+"""滚动采样工作组，并在线程级识别争用时的低占用唤醒。"""
 from dataclasses import asdict
 import os
 import time
@@ -13,19 +13,20 @@ def add_sampling(parser):
                         help='工作组采样模式，lean 复用相邻快照，adaptive 另识别低占用唤醒线程')
 
 
-# TID 可被复用，必须同时匹配线程启动时间，才能用两次快照相减计算主动切换次数。
 def light_wakers(first, last, hz):
-    """Count repeated sleeps on individual low-CPU threads, allowing one tick of rounding."""
+    """统计低占用且反复休眠的线程，CPU 用时允许一个时钟节拍的舍入误差。"""
     elapsed = last[0] - first[0]
     count = 0
     if elapsed <= 0:
         return 0
     for tid, (start, cpu, switches, _) in last[2].items():
+        # TID 可复用，启动时间相同才属于同一线程。
         old = first[2].get(tid)
         if not old or old[0] != start:
             continue
         sleeps = switches - old[2]
         ticks = cpu - old[1]
+        # 每窗至少观察两次主动切换；CPU 用时额外允许一个节拍的计量误差。
         if sleeps >= max(2, 15 * elapsed) and 0 <= ticks <= 1 + .10 * hz * elapsed:
             count += 1
     return count
@@ -38,10 +39,9 @@ class RollingSensor(ProcSensor):
         self.previous = None
         self.hz = os.sysconf('SC_CLK_TCK')
 
-    # 两个窗口足够接近才复用上一窗口的终点，否则重新取起点，以免把采样间隙算作负载。
     def sample(self, interval):
         first = self.previous
-        # Avoid attributing a long pause or a scheduler reload to the next window.
+        # 停顿超过四分之一个周期就重取快照，新窗口从恢复采样时算起。
         if first is None or time.monotonic() - first[0] > interval / 4:
             first = group_snapshot(self.group)
         started = time.monotonic()
@@ -65,7 +65,7 @@ def make_sensor(args, registry, cpus):
 
 
 class WakeSkill:
-    """Protect small sleepers hidden in a busy group, below the group-wide wake threshold."""
+    """识别忙碌工作组内被整体平均值掩盖的低占用唤醒线程。"""
     api_version = 1
 
     def __init__(self, fallback):

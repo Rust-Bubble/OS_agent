@@ -1,4 +1,4 @@
-"""Redis GETs, a metered batch job and a fixed amount of periodic CPU work."""
+"""同时运行 Redis 请求、后台计量任务和周期性定量计算。"""
 import argparse
 import hashlib
 import json
@@ -42,7 +42,7 @@ def periodic_job(args, group, partial, base, record):
                 hashlib.sha256(data).digest()
             record[3 * slot + 1] += 1
         record[3 * slot + 2] = time.monotonic_ns()
-    # Stay in the group until final thread verification.
+    # 保留组内线程，直到完成最后一次身份核验。
     time.sleep(args.seconds + 10)
 
 
@@ -127,7 +127,7 @@ def verify(scheduler, group, identity, partial, checked_active=None):
         raise RuntimeError('trial thread missing')
     if any(task_enabled(t) != partial for t in members):
         raise RuntimeError('unexpected scheduling class')
-    # Engine.step already reads the kernel and mode map after its decision.
+    # 决策完成后，Engine.step 已回读内核状态和模式映射。
     active = scheduler.current if checked_active is None else checked_active
     ops = scheduler.ops()
     if ops != ('oe_service' if partial else ''):
@@ -138,8 +138,8 @@ def verify(scheduler, group, identity, partial, checked_active=None):
 
 
 def usage(loader):
-    # Sample both ends of the control loop. Redis and the load driver run
-    # in separate processes and are excluded from these CPU clocks.
+    # 在控制循环两端读取本进程 CPU 时钟。
+    # Redis 和负载发生器独立运行，分别计时。
     runtime = 0
     peak = 0
     if loader is not None:
@@ -152,7 +152,6 @@ def usage(loader):
                 loader_peak_kib=peak)
 
 
-# 把实验策略切换接到实际执行器，供各干扰场景在同一控制接口下比较。
 class TrialScheduler(ResidentScx):
     def apply(self, label):
         if label == 'default' and self.proc is not None:
@@ -168,7 +167,7 @@ def control(args, group, scheduler, pipe, log):
     gate = RollbackGate(skill) if args.arm in ROLLBACK_ARMS else Gate(2, .25)
     if args.arm == 'choice':
         skill = ChoiceSkill(args.selection, args.target_ms, args.batch_floor, args.sample_hz)
-        gate = Gate(1, 0)  # ChoiceSkill already requires sustained evidence for rollback.
+        gate = Gate(1, 0)  # 选择策略内部已累计回退所需的连续证据。
     engine = Engine(skill, gate, scheduler)
     result = {}
     while pipe.poll(15):

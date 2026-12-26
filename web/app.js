@@ -628,7 +628,7 @@ function render() {
   updatePosition();
   draw();
 }
-// 游标可在样本之间平滑移动；只有跨过样本边界或抵达终点时，才刷新离散指标卡片。
+// 游标连续移动，指标卡片在跨过样本边界或抵达终点时刷新。
 function seekTo(t) {
   const before = atIndex();
   state.cursor = Math.max(0, Math.min(t, run.duration));
@@ -1033,7 +1033,7 @@ document.addEventListener('input', (event) => {
     seekTo(v);
   }
 });
-// 悬停详情取时间最近的真实样本，不把图上的连续位置解释为一次新的观测。
+// 悬停详情取时间上最近的样本。
 function nearestSample(x) {
   const t = chart.at(x);
   return run.samples.reduce((best, e) => (Math.abs(e.t - t) < Math.abs(best.t - t) ? e : best));

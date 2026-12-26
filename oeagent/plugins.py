@@ -1,4 +1,4 @@
-"""Optional real eBPF sensor and reversible cgroup v2 resource tool."""
+"""出站流量采样器和可恢复的 cgroup v2 权重工具。"""
 import os
 from pathlib import Path
 import selectors
@@ -22,7 +22,7 @@ class EgressTool:
         if not line: raise RuntimeError('eBPF helper exited; see stderr')
         return line.strip()
     def total(self): self.p.stdin.write('read\n'); self.p.stdin.flush(); return int(self.line())
-    # 将累计出站字节换算为采样速率，区分计数器的总量与供策略使用的流量信号。
+    # 用累计字节的增量除以采样时长，得到每秒出站字节数。
     def read(self):
         n=self.total(); t=time.monotonic(); rate=(n-self.prev)/max(t-self.t,1e-9); self.prev,self.t=n,t
         return {'bytes':n,'bytes_per_sec':round(rate,2)}
@@ -45,7 +45,7 @@ class WeightTool:
         if value!=self.last:
             self.path.write_text(str(value)); self.last=value
     def read(self): return {'cpu_weight':int(self.path.read_text())}
-    # 关闭时处理本次控制的权重；释放逻辑与普通采样分开，避免每次读取都改变资源配置。
+    # 权重仍等于本工具最后写入的值时，退出时恢复原值。
     def close(self):
         if self.last!=self.original:
             if int(self.path.read_text())!=self.last: raise RuntimeError('external cpu.weight kept; not restored')

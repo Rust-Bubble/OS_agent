@@ -1,4 +1,4 @@
-# 一轮运行最多贡献一票；检查缺失、冲突或不同负载的记录不能单独否决新试探。
+# 每轮运行最多为迁移判断贡献一票。
 import json
 from pathlib import Path
 import tempfile

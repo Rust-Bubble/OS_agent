@@ -1,4 +1,4 @@
-"""Bounded evidence for verified throughput trials of one application."""
+"""为单个应用保存有时效和数量上限的吞吐试探记录。"""
 import hashlib
 import json
 import math
@@ -72,9 +72,9 @@ class TrialHistory:
             raise ValueError('invalid learning history')
         self.records = data['records']
 
-    # 按有效期和数量上限裁剪历史，再以临时文件替换；读者不应看到只写入一半的记录。
+    # 裁剪过期和超量记录后，用临时文件原子替换历史文件。
     def save(self, gain):
-        # The actuator lease serializes writers. Atomic replacement also protects observers.
+        # 执行器租约串行化写入，原子替换让并发读取获得完整记录。
         self.refresh()
         now = time.time_ns()
         records = [r for r in self.records if 0 <= now - r['at_ns'] < 6 * HOUR]
@@ -94,7 +94,7 @@ class TrialHistory:
         self.pending = None
 
     def assess(self, context):
-        # Leave room for later phases even when run is started with --samples 0.
+        # 按时间补充试探额度，持续运行时后续阶段仍有预算。
         elapsed = time.monotonic_ns() - self.refill_ns
         minutes = elapsed // (60 * 10**9)
         if minutes:
@@ -110,7 +110,8 @@ class TrialHistory:
                 weights.append(weight if record['gain'] else -weight)
                 if len(weights) == 6:
                     break
-        # A neutral prior shrinks sparse and contradictory evidence toward zero.
+        # 中性先验使稀疏或相互矛盾的证据趋近零分。
+        # 分母保留一个单位的先验权重，样本少时评分更接近零。
         score = sum(weights) / (1 + sum(map(abs, weights)))
         if any(0 <= now - r['at_ns'] < HOUR and comparable(r, context) for r in self.failed):
             mode = 'local_skip'
@@ -125,7 +126,7 @@ class TrialHistory:
         return dict(mode=mode, at_ns=now, matches=len(weights), confidence=round(abs(score), 6),
                     gains=sum(w > 0 for w in weights), remaining=self.remaining, context=context)
 
-    # 反馈中断或转入积压保护时丢弃尚未验证的试探，避免把外部干扰当成策略的效果。
+    # 反馈中断或进入积压保护时，丢弃待验证的试探。
     def advise(self, skill, sample, desired, reason):
         self.event = None
         report = sample.extras['application']

@@ -1,4 +1,4 @@
-"""An independent Unix socket relay for the Redis fixed-size GET experiment."""
+"""为定长 Redis 读取实验提供独立的本地套接字中继。"""
 from collections import deque
 from contextlib import contextmanager
 import multiprocessing as mp
@@ -44,7 +44,7 @@ def relay(args, upstream, downstream, base, stamps, ready):
                 seen += count
                 if seen > total:
                     raise RuntimeError('excess replies')
-        # Keep FIFO order even across the falling edge of the delay.
+        # 延迟减小时仍按请求入队顺序转发响应。
         while queued and queued[0][0] <= time.monotonic_ns():
             _, arrived, count, payload = queued.popleft()
             released = time.monotonic_ns()

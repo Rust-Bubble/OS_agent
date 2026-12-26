@@ -1,4 +1,4 @@
-"""Freeze measured latency-to-throughput trials from the Redis application archive."""
+"""从 Redis 实验归档提取延迟策略转向吞吐策略的试探记录。"""
 import argparse
 import json
 from pathlib import Path
@@ -14,7 +14,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-# 沿事件序列配对试探与后续观测；一个切换事件本身不能证明新策略有效。
+# 将每次策略试探与切换后的观测配对。
 def extract(events, floor, ops):
     trials = []
     pending = None

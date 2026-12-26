@@ -1,4 +1,4 @@
-"""Bounded integration test for the public goal CLI on a dedicated Linux host."""
+"""在专用 Linux 主机上通过 goal 命令运行限时集成测试。"""
 import argparse
 import json
 import math
@@ -56,7 +56,6 @@ def worker(group, case, folder, ready, stop, block_mib=1):
             ready.set()
 
 
-# 从公共 goal 接口驱动有限时长的试验，用于验证集成行为，而非单独评估规则函数。
 def exercise(case, folder, transfer, sampling='standard'):
     folder.mkdir()
     ready, stop = mp.Event(), mp.Event()
@@ -66,7 +65,7 @@ def exercise(case, folder, transfer, sampling='standard'):
         try:
             if not ready.wait(3):
                 raise RuntimeError('workload startup failed')
-            # Leave three complete assessment windows even after a delayed rollback.
+            # 即使回退延后，也为目标评估预留三个完整窗口。
             samples = {'resume': 13, 'unmet': 12}.get(case, 8)
             cmd = [sys.executable, '-B', '-m', 'oeagent', 'goal', '--offline', '--cgroup', str(group),
                    '--target-ms', '10', '--min-progress', '1000000000' if case in ('interrupt', 'resume', 'unmet') else '100',

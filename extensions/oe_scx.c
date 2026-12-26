@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// Foreground owner of the struct_ops link. Closing the link releases the policy.
+// 前台进程持有调度链接，关闭链接即卸载策略。
 #include <bpf/libbpf.h>
 #include <limits.h>
 #include <signal.h>
@@ -9,8 +9,8 @@
 #include <string.h>
 #include <unistd.h>
 
-// The controller owns both pipes. Each response is the kernel map readback.
-/* H/P 请求更新模式，? 只查询。响应取自内核映射，而不是原样回显请求字节。 */
+// 控制器持有两端管道，每次响应均为内核映射的回读值。
+/* H/P 设置模式，? 查询模式，响应值从内核映射读回。 */
 static int wake_mode(struct bpf_map *map, char command)
 {
     unsigned int key = 0, value = 0;
@@ -41,7 +41,7 @@ static int bind_service(struct bpf_object *obj, const char *tid, const char *sco
     return memcmp(requested, actual, sizeof(actual));
 }
 
-/* 控制流以单字节命令分帧。S 的二进制响应与用户态 service_counters 的四个计数顺序一致。 */
+/* 命令占一个字节；S 按 service_counters 的字段顺序返回四个计数。 */
 static int serve(struct bpf_map *map, struct bpf_map *counts, const sigset_t *signals)
 {
     if (sigprocmask(SIG_UNBLOCK, signals, NULL))

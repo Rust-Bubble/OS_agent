@@ -1,16 +1,17 @@
-"""Stable v1 tool/skill contracts and pure decision logic."""
+"""第一版工具和策略接口，以及调度决策逻辑。"""
 from dataclasses import dataclass, field
 import math
 from typing import Protocol
 
 PROFILES = ('default', 'throughput', 'latency')
 
-# busy 和 pressure 是 0 到 1 的比例；wake_ms 衡量采样进程自身的迟发，不代表应用请求的 P99。
 @dataclass(frozen=True)
 class Sample:
-    busy: float                 # fraction of busy CPU time on observed CPUs or in group
-    pressure: float             # CPU PSI some stall time / wall time
-    wake_ms: float              # wake-up lateness of agent (a proxy, not application P99)
+    """记录单个窗口的 CPU 负载、压力和采样进程的唤醒延迟。"""
+
+    busy: float      # 观测范围内的 CPU 忙碌时间占比，范围为 0 到 1。
+    pressure: float  # CPU PSI some 等待时间占窗口时长的比例，范围为 0 到 1。
+    wake_ms: float   # 采样进程自身的唤醒延迟，单位为毫秒。
     extras: dict = field(default_factory=dict)
     def __post_init__(self):
         for k in ('busy', 'pressure', 'wake_ms'):
@@ -20,30 +21,39 @@ class Sample:
         if self.busy > 1 or self.pressure > 1: raise ValueError('fractions must be <= 1')
 
 class Sensor(Protocol):
+    """按给定时长采集一个窗口，时长单位为秒。"""
+
     def sample(self, interval: float) -> Sample: ...
 class Tool(Protocol):
+    """按唯一名称提供读数，关闭时释放占用的资源。"""
+
     name: str
     api_version: int
     def read(self) -> dict: ...
     def close(self) -> None: ...
 class Actuator(Protocol):
+    """应用调度策略并提供当前生效的策略名。"""
+
     @property
     def current(self) -> str: ...
     def apply(self, profile: str) -> None: ...
     def close(self) -> None: ...
 class Skill(Protocol):
+    """根据样本返回目标策略和选择理由。"""
+
     def decide(self, sample: Sample): ...
 
 class Registry:
-    """One namespace per tool; duplicate or incompatible tools are rejected."""
+    """按工具名管理读数，各工具使用独立的名称空间。"""
     def __init__(self): self.tools = {}
     def add(self, tool: Tool):
+        """注册接口版本为 1 的工具；名称为空、重名或版本不符时抛出 ValueError。"""
         if tool.api_version != 1 or not tool.name or tool.name in self.tools:
             raise ValueError('invalid/duplicate tool: ' + str(tool.name))
         self.tools[tool.name] = tool
     def read(self): return {name: t.read() for name, t in self.tools.items()}
-    # 按注册的逆序清理。一个工具释放失败也要继续释放其余工具，最后统一报告错误。
     def close(self):
+        """按注册逆序关闭全部工具并清空注册表。清理错误汇总为 RuntimeError，抛出时注册表已清空。"""
         errors = []
         for t in reversed(list(self.tools.values())):
             try: t.close()
@@ -70,16 +80,17 @@ class LoadSkill:
         return 'default', 'no qualifying contention or saturation'
 
 class Gate:
-    """Changes require consecutive votes and cooldown (monotonic seconds)."""
+    """连续投票达到门槛且冷却结束时允许切换，时间按单调时钟的秒数计算。"""
     def __init__(self, votes=3, cooldown=5):
         if type(votes) is not int or votes < 1 or not math.isfinite(cooldown) or cooldown < 0: raise ValueError('invalid gate')
         self.votes, self.cooldown = votes, cooldown
         self.last, self.candidate, self.count = -math.inf, None, 0
-    # 返回 hold、debounce、cooldown 或 switch，不直接执行切换。now 必须与 committed 使用同一单调时钟。
     def update(self, desired, active, now):
+        """记录本次投票，返回保持、等待票数、冷却或切换状态。时间戳与 committed 使用同一时钟。"""
         if desired == active:
             self.candidate, self.count = None, 0
             return 'hold'
+        # 候选策略变化，连续票数从本次重新起算。
         if desired != self.candidate: self.candidate, self.count = desired, 0
         self.count += 1
         if self.count < self.votes: return 'debounce'
@@ -90,13 +101,13 @@ class Gate:
 class Engine:
     def __init__(self, skill: Skill, gate, actuator: Actuator):
         self.skill, self.gate, self.actuator = skill, gate, actuator
-    # 仅在执行器成功应用策略后提交门控状态；失败不能消耗下一次重试的冷却时间。
     def step(self, s, now, fixed=None):
-        active = self.actuator.current  # health check even when there is no policy change
+        active = self.actuator.current  # 保持现状时也检查执行器状态。
         desired, reason = self.skill.decide(s) if fixed is None else (fixed, 'fixed experiment arm')
         if desired not in PROFILES: raise ValueError('unknown profile: ' + str(desired))
         action = self.gate.update(desired, active, now)
         if action == 'switch':
             self.actuator.apply(desired)
+            # 执行器切换成功后才开始计冷却时间。
             self.gate.committed(now)
         return dict(before=active, desired=desired, active=self.actuator.current, action=action, reason=reason)

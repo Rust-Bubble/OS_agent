@@ -1,4 +1,4 @@
-"""Recompute Redis deadlines and verify scheduler transitions from saved traces."""
+"""从保存的 Redis 请求记录复算延迟并核对策略切换。"""
 import argparse
 import csv
 import gzip
@@ -8,7 +8,7 @@ from pathlib import Path
 from statistics import median
 
 
-# 输入为非空的纳秒延迟序列；按最近秩取第 99 百分位，返回毫秒，与窗口报告单位一致。
+# 输入延迟以纳秒计，按最近秩取 P99，返回毫秒。
 def p99(values):
     return sorted(values)[math.ceil(.99 * len(values)) - 1] / 1e6
 
@@ -42,7 +42,7 @@ def check_run(path):
 
     missed = [0] * len(targets)
     late = [0] * len(targets)
-    # Use the planned arrival clock, including any time waiting for telemetry.
+    # 以计划到达时刻计时，包含等待采样产生的排队时间。
     first_100ms = [0] * len(targets)
     switches = []
     sample_to_verified = []

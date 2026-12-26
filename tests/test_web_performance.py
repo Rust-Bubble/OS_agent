@@ -1,4 +1,3 @@
-# 用临时实验目录区分等待、现场窗口和完成态，并验证不同配置的结果不会被错误配对。
 import json
 import os
 from pathlib import Path
