@@ -13,11 +13,12 @@ const waves = [...document.querySelectorAll('.proof a')].map(item => {
   return [...svg.children];
 });
 let lastWave = -Infinity;
+const wavePeriods = [12000,19000,8500];
 function drawWaves(time) {
-  if(time-lastWave<65) return;
+  if(time-lastWave<32) return;
   lastWave = time;
   waves.forEach((lines,index) => {
-    const drift = time*2*Math.PI/(32000+index*4000);
+    const drift = time*2*Math.PI/wavePeriods[index];
     lines.forEach((line,n) => {
       let path = '';
       for(let x = 0; x <= 130; x+=2) {
@@ -39,9 +40,7 @@ new IntersectionObserver(([entry]) => {
 const art = document.querySelector('.art');
 const canvas = art.querySelector('canvas');
 const ctx = canvas.getContext('2d');
-const pause = document.getElementById('motion');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let paused = reduced.matches;
 let visible = true;
 let frameId, lastTime, elapsed = reduced.matches ? 4200 : 0;
 const blue = '#2fcaff', gold = '#ff8b22';
@@ -276,12 +275,9 @@ function frame(now) {
 }
 function syncMotion() {
   cancelAnimationFrame(frameId);
-  document.documentElement.classList.toggle('paused', paused);
-  pause.title = paused ? '播放动效' : '暂停动效';
-  pause.setAttribute('aria-label', pause.title);
-  pause.querySelector('path').setAttribute('d',paused?'M6 4l9 6-9 6Z':'M7 5v10M13 5v10');
+  document.documentElement.classList.toggle('paused', reduced.matches);
   lastTime = performance.now();
-  if(!paused && !document.hidden) frameId = requestAnimationFrame(frame);
+  if(!reduced.matches && !document.hidden) frameId = requestAnimationFrame(frame);
 }
 new ResizeObserver(() => {
   const ratio = Math.min(2,Math.max(1.5,devicePixelRatio)) * canvas.clientWidth/944;
@@ -292,10 +288,9 @@ new ResizeObserver(() => {
 }).observe(canvas);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
+  if(visible && reduced.matches) paint(elapsed);
   syncMotion();
 }).observe(canvas);
 document.addEventListener('visibilitychange',syncMotion);
-pause.onclick = () => { paused = !paused; syncMotion(); };
-reduced.onchange = () => { paused = reduced.matches; syncMotion(); };
+reduced.onchange = syncMotion;
 syncMotion();
-

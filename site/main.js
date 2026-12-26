@@ -20,7 +20,7 @@ document.addEventListener('keydown', event => {
 const links = all('nav a');
 function highlightSection() {
   const last = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  const active = last ? links.at(-1) : links.filter(link => $(link.hash).getBoundingClientRect().top < innerHeight * .35).at(-1);
+  const active = last ? links.at(-1) : links.filter(link => $(link.hash).getBoundingClientRect().top < innerHeight * .35).at(-1) || links[0];
   if (!active || active.hasAttribute('aria-current')) return;
   links.forEach(link => link.removeAttribute('aria-current'));
   active.setAttribute('aria-current','location');
@@ -28,6 +28,21 @@ function highlightSection() {
 window.addEventListener('scroll', highlightSection, {passive:true});
 window.addEventListener('resize',highlightSection);
 highlightSection();
+
+// Reveal content once. Keep section boxes stationary for anchor navigation.
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reveal = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.remove('awaiting-entry');
+      observer.unobserve(entry.target);
+    }
+  }, {rootMargin:'0px 0px -7% 0px', threshold:.08});
+  for (const part of all('main > .block > *')) {
+    part.classList.add('awaiting-entry');
+    reveal.observe(part);
+  }
+}
 
 // A common single-choice control for the four interactive sections.
 function choices(selector, render) {
@@ -44,7 +59,6 @@ choices('.steps', index => {
   $('.diagram').dataset.step = index;
 });
 // Redis调度实验.md — 第二阶段配对性能与消融 / 固定策略对照
-const timerNote = '每组 4 秒，比较三轮 P99 的中位数。延迟降幅和吞吐变化先按轮配对计算，再取中位数。';
 const trials = [
   {before:'2.385',after:'0.102',throughput:'+0.63%',description:'每 25 ms 唤醒一次。识别到低频唤醒后，自适应调度将 P99 迟发降低了 94.58%。'},
   {before:'3.019',after:'0.218',throughput:'−0.44%',description:'每秒 2,000 次 GET。固定 1 ms 抢占将请求 P99 降低了 92.78%，后台吞吐从每秒 16,023 块变为 15,953 块。',redis:true},
@@ -54,13 +68,15 @@ const selectTrial = choices('.workloads', index => {
   const trial = trials[index];
   $('.chart h3').textContent = trial.redis ? 'Redis 请求延迟 · P99' : '定时器唤醒迟发 · P99';
   $('.chart .row span').textContent = trial.redis ? '固定 1 ms 抢占' : '自适应调度';
-  $('.chart strong').textContent = trial.before + ' ms';
-  $('.row span + strong').textContent = trial.after + ' ms';
-  $('.chart .track:last-child div').style.width = trial.after / trial.before * 100 + '%';
+  // Keep all three workloads on the same 0–4 ms scale.
+  const labels = all('.chart strong');
+  const bars = all('.chart .track div');
+  [trial.before, trial.after].forEach((value,i) => {
+    labels[i].textContent = value + ' ms';
+    bars[i].style.width = (Number(value)/4*100) + '%';
+  });
   $('.trade strong').textContent = trial.throughput;
   $('.trade p').textContent = trial.description;
-  $('.note').textContent = trial.redis ?
-    '每组预热 2 秒、测量 6 秒，变化率由五轮中位数计算。这组实验单独验证固定抢占机制。' : timerNote;
 });
 all('[data-result]').forEach(link => link.onclick = () => selectTrial(Number(link.dataset.result)));
 

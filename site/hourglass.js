@@ -102,10 +102,10 @@ const drawHourglass = (() => {
     const reach = 50*Math.sin(rotation);
     const gradient = ctx.createLinearGradient(-reach,top*(1-turn)+72*turn,
       reach,bottom*(1-turn));
-    gradient.addColorStop(0,'#157eff');
-    gradient.addColorStop(.32,'#064bcd');
-    gradient.addColorStop(.83,'#032f92');
-    gradient.addColorStop(1,'#078dff');
+    gradient.addColorStop(0,'#00baff');
+    gradient.addColorStop(.25,'#0059fb');
+    gradient.addColorStop(.72,'#052081');
+    gradient.addColorStop(1,'#009cff');
     ctx.fillStyle = gradient;
     ctx.fillRect(-58,-104,116,208);
     ctx.fillStyle = '#83eaff';
@@ -119,9 +119,10 @@ const drawHourglass = (() => {
 
   function surface(y,r,depth,apex) {
     const gradient = ctx.createRadialGradient(0,y,0,0,y,r);
-    gradient.addColorStop(0,'#0649d2cc');
-    gradient.addColorStop(.78,'#158bff77');
-    gradient.addColorStop(1,'#67faffbb');
+    gradient.addColorStop(0,'#37ddffce');
+    gradient.addColorStop(.55,'#0534ebac');
+    gradient.addColorStop(.9,'#007affaa');
+    gradient.addColorStop(1,'#97ffffdf');
     ctx.fillStyle = gradient;
     ctx.strokeStyle = '#50dfff';
     ctx.lineWidth = .9;
@@ -297,8 +298,17 @@ const drawHourglass = (() => {
     const {h,base,apex,r,angle,turn} = state;
     const cos = Math.cos(angle);
     ctx.save();
-    ctx.translate(479,193-13*Math.sin(angle));
+    const lift = Math.sin(angle);
+    const hover = 2*Math.sin(ms*Math.PI/2400);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.translate(479,331);
+    ctx.scale(1,.34);
+    spark(0,0,222,blue,.92);
+    ctx.restore();
+    ctx.translate(479,193-12*lift+hover);
     ctx.rotate(angle);
+    ctx.scale(.94,.94);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     cap(-1,cos,true);
@@ -306,8 +316,9 @@ const drawHourglass = (() => {
     ctx.save();
     ctx.clip(chamber);
     const glass = ctx.createLinearGradient(-58,0,58,0);
-    for(const [pos,color] of [[0,'#95caff'],[.05,'#0e2342'],[.14,'#041530'],
-      [.31,'#020919'],[.5,'#032254'],[.76,'#03091b'],[.93,'#172d49'],[1,'#b89f88']]){
+    for(const [pos,color] of [[0,'#baddff'],[.05,'#0552a3'],[.12,'#000d26'],
+      [.31,'#020818'],[.48,'#00134c'],[.5,'#044398'],[.52,'#001754'],
+      [.76,'#02091b'],[.93,'#0d3578'],[1,'#efb577']]){
       glass.addColorStop(pos,color);
     }
     ctx.fillStyle = glass;
@@ -342,23 +353,27 @@ const drawHourglass = (() => {
     }
     ctx.globalCompositeOperation = 'lighter';
     stream(state);
-    spark(0,0,27,blue,.55);
-    spark(0,93*cos,42,blue,.7*Math.abs(cos));
-    ctx.globalAlpha = .5*Math.abs(cos);
+    spark(0,0,58,blue,.88);
+    spark(0,93*cos,83,blue,.85*Math.abs(cos));
+    ctx.globalAlpha = .64*Math.abs(cos);
     ctx.fillStyle = '#c8e6ff';
     ctx.scale(cos<0?-1:1,cos<0?-1:1);
     ctx.fill(reflections);
     ctx.restore();
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5;
     ctx.strokeStyle = metalGradient(cos<0?-1:1);
     ctx.stroke(chamber);
     ctx.lineWidth = 1.2;
-    ctx.strokeStyle = '#b2dcffcc';
+    ctx.strokeStyle = '#c3edff';
     ctx.stroke(chamber);
     ctx.save();
     ctx.scale(.94,1);
-    ctx.lineWidth = .7;
-    ctx.strokeStyle = '#76caffaa';
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = '#007fff';
+    ctx.stroke(chamber);
+    ctx.scale(.94,1);
+    ctx.lineWidth = .8;
+    ctx.strokeStyle = '#5aeaff';
     ctx.stroke(chamber);
     ctx.restore();
     cap(-1,cos,false);

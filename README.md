@@ -13,8 +13,9 @@
 ![Runtime](https://img.shields.io/badge/Python-标准库-3776AB)
 
 [快速体验](#快速体验) ·
-[Wiki 主页](https://github.com/Rust-Bubble/OS_agent/wiki)（筹备中）
-<!-- 后续导航 · [项目官网](URL) · [技术报告](URL) · [演示视频](URL) -->
+[项目官网](site/index.html) ·
+[项目文档](https://github.com/Rust-Bubble/OpenEuler_agent/blob/main/Cronus%20Agent%20%E8%AE%BE%E8%AE%A1%E6%8A%A5%E5%91%8A.md) ·
+[演示视频](site/demo.html)
 
 ![Cronus Agent 自适应 CPU 调度示意图](assets/cronus-agent.png)
 
